@@ -513,7 +513,7 @@ public class Instruction implements Serializable
 	public void setPredicate(boolean isPredicate) {
 		this.isPredicate = isPredicate;
 	}
-	
+
 	public boolean isPredicateAndNotExecuted() {
 		return isPredicateAndNotExecuted;
 	}
@@ -521,7 +521,7 @@ public class Instruction implements Serializable
 	public void setPredicateAndNotExecuted(boolean isPredicateAndNotExecuted) {
 		this.isPredicateAndNotExecuted = isPredicateAndNotExecuted;
 	}
-	
+
 	/**
 	 * strInstruction method returns the instruction information in a string.
 	 * @return String describing the instruction
@@ -530,7 +530,7 @@ public class Instruction implements Serializable
 	{
 		return 
 		(
-			String.format("%-20s", "S.No. = " + Long.toString(serialNo)) +
+			String.format("%-20s", "s.no = " + serialNo) +
 			String.format("%-20s", "IP = " + Long.toHexString(ciscProgramCounter)) +
 			String.format("%-20s", "Op = " + type) +
 			String.format("%-60s", "srcOp1 = " + sourceOperand1) +

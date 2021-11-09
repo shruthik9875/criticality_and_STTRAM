@@ -463,9 +463,9 @@ TDP = 15W
 			<Cache name="L2" nextLevel="L3" type="L2Cache_256K_4"/>
 			
 			<Criticality>
-				<GraphModel>Proposed1</GraphModel>
+				<GraphModel>Fields</GraphModel>
 				<WindowSize>448</WindowSize>
-				<ApportioningStrategy>FixedEquallyApportioned</ApportioningStrategy>
+				<ApportioningStrategy>None</ApportioningStrategy>
 				<CounterModel>Fields</CounterModel>
 				<CounterWidth>6</CounterWidth>
 				<NumEntriesPredictorTable>16384</NumEntriesPredictorTable>

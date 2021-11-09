@@ -30,7 +30,7 @@ public class FetchLogic extends SimulationElement {
 	OperationType[] instructionsToBeDropped;
 	boolean sleep;
 	
-	int serialNo;
+	long serialNo;
 
 	public FetchLogic(Core core, OutOrderExecutionEngine execEngine)
 	{
@@ -46,6 +46,8 @@ public class FetchLogic extends SimulationElement {
 															OperationType.interrupt,
 															OperationType.sync
 													};
+		
+		serialNo = 0;
 	}
 	
 	public void performFetch()

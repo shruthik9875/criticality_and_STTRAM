@@ -429,6 +429,11 @@ public class Cache extends SimulationElement {
 					event.update(0);
 					event.update(this, this);
 					this.getPort().put(event);
+					//to correct the double counting of stats
+					noOfAccesses--;
+					noOfRequests--;
+					noOfWritesReceived--;
+					hits--;
 			}
 			else
 			{
