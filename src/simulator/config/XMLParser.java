@@ -1048,16 +1048,108 @@ public class XMLParser
 		
 		//System.out.println(cache.writeMode);
 		
-		cache.blockSize = Integer.parseInt(getImmediateString("BlockSize", CacheType));
-		cache.assoc = Integer.parseInt(getImmediateString("Associativity", CacheType));
+		cache.numPartitions = Integer.parseInt(getImmediateString("NumPartitions", CacheType));
 		
-		if(isElementPresent("Size", CacheType)) {
-			cache.size = Integer.parseInt(getImmediateString("Size", CacheType));
-		} else {
-			cache.size = 0;
+		cache.blockSize = new int[cache.numPartitions];
+		NodeList nodeLst = CacheType.getElementsByTagName("BlockSize");
+		if (nodeLst.item(0) == null)
+		{
+			System.err.println("XML Configuration error : Item \"BlockSize\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+			System.exit(1);
 		}
+	    Element NodeElmnt = (Element) nodeLst.item(0);
+	    NodeList resultNode = NodeElmnt.getChildNodes();
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	cache.blockSize[i] = Integer.parseInt(((Node) resultNode.item(i)).getNodeValue());
+	    }
 		
-		NodeList nodeLst = CacheType.getElementsByTagName("IsDirectory");
+		cache.assoc = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("Associativity");
+		if (nodeLst.item(0) == null)
+		{
+			System.err.println("XML Configuration error : Item \"Associativity\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+			System.exit(1);
+		}
+	    NodeElmnt = (Element) nodeLst.item(0);
+	    resultNode = NodeElmnt.getChildNodes();
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	cache.assoc[i] = Integer.parseInt(((Node) resultNode.item(i)).getNodeValue());
+	    }
+		
+		cache.size = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("Size");
+		if (nodeLst.item(0) == null)
+		{
+			System.err.println("XML Configuration error : Item \"Size\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+			System.exit(1);
+		}
+	    NodeElmnt = (Element) nodeLst.item(0);
+	    resultNode = NodeElmnt.getChildNodes();
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	cache.size[i] = Integer.parseInt(((Node) resultNode.item(i)).getNodeValue());
+	    }
+		
+		cache.readLatency = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("ReadLatency");
+		if (nodeLst.item(0) == null)
+		{
+			System.err.println("XML Configuration error : Item \"ReadLatency\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+			System.exit(1);
+		}
+	    NodeElmnt = (Element) nodeLst.item(0);
+	    resultNode = NodeElmnt.getChildNodes();
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	cache.readLatency[i] = Integer.parseInt(((Node) resultNode.item(i)).getNodeValue());
+	    }
+		
+		cache.writeLatency = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("WriteLatency");
+		if (nodeLst.item(0) == null)
+		{
+			System.err.println("XML Configuration error : Item \"WriteLatency\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+			System.exit(1);
+		}
+	    NodeElmnt = (Element) nodeLst.item(0);
+	    resultNode = NodeElmnt.getChildNodes();
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	cache.writeLatency[i] = Integer.parseInt(((Node) resultNode.item(i)).getNodeValue());
+	    }
+	    
+	    for(int i = 0; i < cache.numPartitions-1; i++)
+	    {
+	    	for(int j = 0; j < cache.numPartitions-i-1; j++)
+	    	{
+	    		if(cache.readLatency[j] > cache.readLatency[j+1])
+	    		{
+	    			int temp = cache.readLatency[j];
+	    			cache.readLatency[j] = cache.readLatency[j+1];
+	    			cache.readLatency[j+1] = temp;
+	    			
+	    			temp = cache.blockSize[j];
+	    			cache.blockSize[j] = cache.blockSize[j+1];
+	    			cache.blockSize[j+1] = temp;
+	    			
+	    			temp = cache.assoc[j];
+	    			cache.assoc[j] = cache.assoc[j+1];
+	    			cache.assoc[j+1] = temp;
+	    			
+	    			temp = cache.size[j];
+	    			cache.size[j] = cache.size[j+1];
+	    			cache.size[j+1] = temp;
+	    			
+	    			temp = cache.writeLatency[j];
+	    			cache.writeLatency[j] = cache.writeLatency[j+1];
+	    			cache.writeLatency[j+1] = temp;
+	    		}
+	    	}
+	    }
+		
+		nodeLst = CacheType.getElementsByTagName("IsDirectory");
 		if (nodeLst.item(0) == null) {
 			cache.isDirectory = false;
 		} else {
@@ -1066,17 +1158,15 @@ public class XMLParser
 		
 		if(isElementPresent("NumEntries", CacheType)) {
 			cache.numEntries = Integer.parseInt(getImmediateString("NumEntries", CacheType));
-			cache.size = cache.numEntries*cache.blockSize;
+			cache.size[0] = cache.numEntries*cache.blockSize[0];
 		} else {
 			cache.numEntries = 0;
 		}
 		
-		if(cache.size==0 && cache.numEntries==0) {
+		if(cache.size[0]==0 && cache.numEntries==0) {
 			misc.Error.showErrorAndExit("Invalid cache configuration : size=0 and numEntries=0 !!");
 		}
 		
-		cache.readLatency = Integer.parseInt(getImmediateString("ReadLatency", CacheType));
-		cache.writeLatency = Integer.parseInt(getImmediateString("WriteLatency", CacheType));
 		cache.portType = setPortType(getImmediateString("PortType", CacheType));
 		cache.readPorts = Integer.parseInt(getImmediateString("ReadPorts", CacheType));
 		cache.writePorts = Integer.parseInt(getImmediateString("WritePorts", CacheType));

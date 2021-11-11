@@ -228,7 +228,7 @@ public class CoreConfig
 			if(config.firstLevel) {
 				if(config.cacheDataType==CacheDataType.Instruction ||
 					config.cacheDataType==CacheDataType.Unified) {
-					return config.readLatency;
+					return config.readLatency[0];
 				}
 			}
 		}

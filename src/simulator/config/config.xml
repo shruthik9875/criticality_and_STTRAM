@@ -584,6 +584,7 @@ TDP = 15W
 	</UnifiedCache_32K_8>
 		
 	<ICache_32K_8>
+		<NumPartitions>1</NumPartitions>
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
@@ -613,6 +614,7 @@ TDP = 15W
 	</ICache_32K_8>
 		
 	<L1Cache_32K_8>
+		<NumPartitions>1</NumPartitions>
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
@@ -670,6 +672,7 @@ TDP = 15W
 	</L2Cache_256K_8>
 		
 	<L2Cache_256K_4>
+		<NumPartitions>1</NumPartitions>
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
@@ -784,6 +787,7 @@ TDP = 15W
 	</L3Cache_8M_16>
 		
 	<L3Cache_4M_8><!--Intel® Core™ i5-7200U Processor actually has 3M 12-way L3. Changing to 4M 8-way to keep it a power of 2 (required by Tejas)-->
+		<NumPartitions>1</NumPartitions>
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
@@ -900,6 +904,7 @@ TDP = 15W
 	</L3Cache_16M_16>
 		
 	<Directory1>
+		<NumPartitions>1</NumPartitions>
 		<AMAT>-1</AMAT>
 		<Frequency>2400</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->

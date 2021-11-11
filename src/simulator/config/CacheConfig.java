@@ -29,14 +29,16 @@ public class CacheConfig
 	public long operatingFreq;
 	public long stepSize;
 	
+	public int numPartitions;
+	
 	public WritePolicy writePolicy;	
 	public String nextLevel;
-	public int blockSize;
-	public int assoc;
-	public int size;
+	public int blockSize[];
+	public int assoc[];
+	public int size[];
 	public int numEntries;
-	public int readLatency;
-	public int writeLatency;
+	public int readLatency[];
+	public int writeLatency[];
 	
 	public PortType portType;
 	public int readPorts;
@@ -88,32 +90,32 @@ public class CacheConfig
 		return nextLevel;
 	}
 
-	public int getBlockSize() {
-		return blockSize;
+	public int getBlockSize(int partitionIndex) {
+		return blockSize[partitionIndex];
 	}
 
-	public int getAssoc() {
-		return assoc;
+	public int getAssoc(int partitionIndex) {
+		return assoc[partitionIndex];
 	}
 
-	public int getSize() {
-		return size;
+	public int getSize(int partitionIndex) {
+		return size[partitionIndex];
 	}
 
-	public int getReadLatency() {
-		return readLatency;
+	public int getReadLatency(int partitionIndex) {
+		return readLatency[partitionIndex];
 	}
 
-	public void setReadLatency(int readLatency) {
-		this.readLatency = readLatency;
+	public void setReadLatency(int readLatency, int partitionIndex) {
+		this.readLatency[partitionIndex] = readLatency;
 	}
 
-	public int getWriteLatency() {
-		return writeLatency;
+	public int getWriteLatency(int partitionIndex) {
+		return writeLatency[partitionIndex];
 	}
 
-	public void setWriteLatency(int writeLatency) {
-		this.writeLatency = writeLatency;
+	public void setWriteLatency(int writeLatency, int partitionIndex) {
+		this.writeLatency[partitionIndex] = writeLatency;
 	}
 
 	public int getReadPorts() {
@@ -164,24 +166,24 @@ public class CacheConfig
 		this.nextLevel = nextLevel;
 	}
 
-	protected void setBlockSize(int blockSize) {
-		this.blockSize = blockSize;
+	protected void setBlockSize(int blockSize, int partitionIndex) {
+		this.blockSize[partitionIndex] = blockSize;
 	}
 
-	protected void setAssoc(int assoc) {
-		this.assoc = assoc;
+	protected void setAssoc(int assoc, int partitionIndex) {
+		this.assoc[partitionIndex] = assoc;
 	}
 
-	protected void setSize(int size) {
-		this.size = size;
+	protected void setSize(int size, int partitionIndex) {
+		this.size[partitionIndex] = size;
 	}
 
 	public int getNumberOfBuses() {
 		return numberOfBuses;
 	}
-	public int getBankSize()
+	public int getBankSize(int partitionIndex)
 	{
-		return size/(SystemConfig.nocConfig.numberOfColumns * SystemConfig.nocConfig.numberOfRows);
+		return size[partitionIndex]/(SystemConfig.nocConfig.numberOfColumns * SystemConfig.nocConfig.numberOfRows);
 	}
 	public NucaType getNucaType() {
 		return nucaType;
