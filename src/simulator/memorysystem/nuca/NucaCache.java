@@ -110,12 +110,13 @@ public class NucaCache extends Cache
 	{
 		if(mapping == Mapping.SET_ASSOCIATIVE) 
 		{
-			long tag = (addr>>>(numSetsBits+blockSizeBits));
+			//XXX (hybrid-cache) assuming NUCA caches have only 1 partition
+			long tag = (addr>>>(numSetsBits[0]+blockSizeBits));
 			return integerToBank((int)(tag & (getNumOfBanks()-1)));
 		}
 		else if(mapping == Mapping.ADDRESS)
 		{
-			long tag = (addr>>>(numLinesBits+blockSizeBits));
+			long tag = (addr>>>(numLinesBits[0]+blockSizeBits));
 			return integerToBank((int)(tag & (getNumOfBanks()-1)));
 		}
 		else
@@ -165,12 +166,12 @@ public class NucaCache extends Cache
 		int bankNum=-1;
 		if(mapping == Mapping.SET_ASSOCIATIVE) 
 		{
-			long tag = (addr>>>(numSetsBits+blockSizeBits));
+			long tag = (addr>>>(numSetsBits[0]+blockSizeBits));
 			bankNum = (int) (tag & (getNumOfBanks()-1)); //FIXME: getNumOfBanks() assumes 2^n.. remove that
 		}
 		else if(mapping == Mapping.ADDRESS)
 		{
-			long tag = (addr>>>(numLinesBits+blockSizeBits));
+			long tag = (addr>>>(numLinesBits[0]+blockSizeBits));
 			bankNum = (int) (tag & (getNumOfBanks()-1));
 		}
 		else
@@ -222,12 +223,12 @@ public class NucaCache extends Cache
 	}
 
 	public void fillAndSatisfyRequestsMigration(long addr, RequestType requestType) {
-		CacheLine evictedLine = this.fill(addr, MESI.SHARED);
+		CacheLine evictedLine = this.fill(addr, MESI.SHARED, 0);
 		handleEvictedLine(evictedLine);
 		if(requestType == RequestType.Migrate_Block)
 		{
 			int numPendingEvents = mshr.getNumPendingEventsForAddr(addr);
-			hits += numPendingEvents;
+			hits[0] += numPendingEvents;
 			processEventsInMSHR(addr);
 		}	
 	}

@@ -54,16 +54,17 @@ import dram.MainMemoryDRAMController;
 public class Cache extends SimulationElement {
 	/* cache parameters */
 	public CoreMemorySystem containingMemSys;
-	protected int blockSize; // in bytes
+	public int numPartitions;
+	protected int blockSize; // in bytes //having a different blocksize for each partition is tricky, as it has an effect on MSHR design
 	public int blockSizeBits; // in bits
-	public int assoc;
-	protected int assocBits; // in bits
-	protected int size; // MegaBytes
-	protected int numLines;
-	protected int numLinesBits;
-	public int numSetsBits;
+	public int assoc[];
+	protected int assocBits[]; // in bits
+	protected int size[]; // MegaBytes
+	protected int numLines[];
+	protected int numLinesBits[];
+	public int numSetsBits[];
 	protected long timestamp;
-	protected int numLinesMask;
+	protected int numLinesMask[];
 
 	public Coherence mycoherence;
 	public Prefetcher myprefetcher;
@@ -83,7 +84,7 @@ public class Cache extends SimulationElement {
 																// hierarchy
 	public Cache nextLevel; // Points towards the next level in the cache
 							// hierarchy
-	protected CacheLine lines[];
+	protected CacheLine lines[][];
 	
 	public static boolean toCountCompulsoryMisses = false;
 	public TreeSet<Long> addressesAccessedSoFar;
@@ -95,11 +96,11 @@ public class Cache extends SimulationElement {
 	public long noOfResponsesSent;
 	public long noOfWritesForwarded;
 	public long noOfWritesReceived;
-	public long hits;
-	public long misses;
+	public long hits[];
+	public long misses[];
 	public long halfmisses;
 	public long combinedWrites;
-	public long evictions;
+	public long evictions[];
 	public boolean debug = false;
 	public NucaType nucaType;
 	
@@ -131,8 +132,8 @@ public class Cache extends SimulationElement {
 				cacheParameters.getReadWritePorts(),
 				cacheParameters.getPortReadOccupancy() * cacheParameters.stepSize,
 				cacheParameters.getPortWriteOccupancy() * cacheParameters.stepSize,
-				cacheParameters.getReadLatency() * cacheParameters.stepSize,
-				cacheParameters.getWriteLatency() * cacheParameters.stepSize,
+				cacheParameters.getReadLatency(0) * cacheParameters.stepSize,
+				cacheParameters.getWriteLatency(0) * cacheParameters.stepSize,
 				cacheParameters.operatingFreq);
 		// add myself to the global cache list
 		if(cacheParameters.isDirectory==true) {
@@ -146,6 +147,8 @@ public class Cache extends SimulationElement {
 			
 			ArchitecturalComponent.caches.add(this);
 		}
+		
+		numPartitions = cacheParameters.numPartitions;
 		
 		if(cacheParameters.prefetcherType == PrefetcherType.Power4)
 		{
@@ -163,13 +166,24 @@ public class Cache extends SimulationElement {
 
 		// set the parameters
 		this.blockSize = cacheParameters.getBlockSize();
-		this.assoc = cacheParameters.getAssoc();
-		this.size = cacheParameters.getSize();
 		this.blockSizeBits = Util.logbase2(blockSize);
-		this.assocBits = Util.logbase2(assoc);
-		this.numLines = getNumLines();
-		this.numLinesBits = Util.logbase2(numLines);
-		this.numSetsBits = numLinesBits - assocBits;
+		this.assoc = new int[numPartitions];
+		this.size = new int[numPartitions];
+		this.assocBits = new int[numPartitions];
+		this.numLines = new int[numPartitions];
+		this.numLinesMask = new int[numPartitions];
+		this.numLinesBits = new int[numPartitions];
+		this.numSetsBits = new int[numPartitions];
+		for(int i = 0; i < numPartitions; i++)
+		{			
+			this.assoc[i] = cacheParameters.getAssoc(i);
+			this.size[i] = cacheParameters.getSize(i);
+			this.assocBits[i] = Util.logbase2(assoc[i]);
+			this.numLines[i] = getNumLines(i);
+			this.numLinesMask[i] = numLines[i] - 1;
+			this.numLinesBits[i] = Util.logbase2(numLines[i]);
+			this.numSetsBits[i] = numLinesBits[i] - assocBits[i];
+		}
 
 		this.writePolicy = cacheParameters.getWritePolicy();
 
@@ -194,18 +208,17 @@ public class Cache extends SimulationElement {
 		// this.enforcesCoherence = cacheParameters.isEnforcesCoherence();
 
 		this.timestamp = 0;
-		this.numLinesMask = numLines - 1;
 		this.noOfRequests = 0;
 		noOfAccesses = 0;
 		noOfResponsesReceived = 0;
 		noOfResponsesSent = 0;
 		noOfWritesForwarded = 0;
 		noOfWritesReceived = 0;
-		this.hits = 0;
-		this.misses = 0;
+		this.hits = new long[numPartitions];
+		this.misses = new long[numPartitions];
 		this.halfmisses = 0;
 		this.combinedWrites = 0;
-		this.evictions = 0;
+		this.evictions = new long[numPartitions];
 		// make the cache
 		makeCache(cacheParameters.isDirectory);
 
@@ -321,9 +334,16 @@ public class Cache extends SimulationElement {
 	protected void handleAckDirectoryWriteHit(AddressCarryingEvent event) {
 		//This function just ensures that the writeHit event gets a line
 		long addr = event.getAddress();
-		CacheLine cl = accessValid(addr);
-		
-		if(cl==null) {
+		boolean linePresent = false;
+		for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
+		{
+			if(accessValid(addr, partitionIndex)!=null)
+			{
+				linePresent = true;
+				break;
+			}
+		}
+		if(linePresent == false) {
 			misc.Error.showErrorAndExit("Ack write hit expects cache line");
 			// writehit expects a line to be present
 			if(isThereAnUnlockedOrInvalidEntryInCacheSet(addr)) {
@@ -339,7 +359,17 @@ public class Cache extends SimulationElement {
 	}
 
 	protected void handleDirectorySharedToExclusive(long addr) {
-		if(accessValid(addr)==null) {
+		boolean linePresent = false;
+		for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
+		{
+			if(accessValid(addr, partitionIndex)!=null)
+			{
+				linePresent = true;
+				break;
+			}
+		}
+		if(linePresent == false)
+		{
 			// c1 and c2 both have address x
 			// both decide to evict at the same time
 			// c2's evict reaches directory first. directory asks c1 to change state from shared to exclusive
@@ -387,14 +417,17 @@ public class Cache extends SimulationElement {
 			addressesAccessedSoFar.add(getLineAddress(addr));
 		}
 
-		CacheLine cl = this.accessAndMark(addr);
+		//XXX (hybrid-cache) to search in multiple partitions
+		CacheLine cl = this.accessAndMark(addr, 0);
 
 		// IF HIT
 		if (cl != null) {
-			hits++;
+			//XXX (hybrid-cache) to update per-partition stats
+			hits[0]++;
 			cacheHit(addr, requestType, cl, event);
 		} else {
-			misses++;
+			//XXX (hybrid-cache) to update per-partition stats
+			misses[0]++;
 			if (this.mycoherence != null) {
 				if (requestType == RequestType.Cache_Write) {
 					mycoherence.writeMiss(addr, this);
@@ -433,7 +466,8 @@ public class Cache extends SimulationElement {
 					noOfAccesses--;
 					noOfRequests--;
 					noOfWritesReceived--;
-					hits--;
+					//XXX (hybrid-cache) to update per-partition stats
+					hits[0]--;
 			}
 			else
 			{
@@ -601,7 +635,8 @@ public class Cache extends SimulationElement {
 	}
 
 	public void fillAndSatisfyRequests(long addr) {
-		CacheLine evictedLine = this.fill(addr, MESI.SHARED);
+		//XXX (hybrid-cache) which partition to fill in?
+		CacheLine evictedLine = this.fill(addr, MESI.SHARED, 0);
 		handleEvictedLine(evictedLine);
 		processEventsInMSHR(addr);		
 	}
@@ -628,7 +663,8 @@ public class Cache extends SimulationElement {
 //						System.out.println("process write miss : " + event.serializationID);
 //						halfmissList.remove(event);
 //					}
-					CacheLine cl = accessValid(addr);
+					//XXX (hybrid-cache) to search in multiple partitions
+					CacheLine cl = accessValid(addr, 0);
 					
 					if(cl!=null) {
 						updateStateOfCacheLine(addr, MESI.MODIFIED);
@@ -743,29 +779,40 @@ public class Cache extends SimulationElement {
 		// + " for addr : " + event.getAddress());
 	}
 
-	public long computeTag(long addr) {
-		long tag = addr >>> (numSetsBits + blockSizeBits);
+	public long computeTag(long addr, int partitionIndex) {
+		long tag = addr >>> (numSetsBits[partitionIndex] + blockSizeBits);
 		return tag;
 	}
 
-	public int getSetIdx(long addr) {
-		int startIdx = getStartIdx(addr);
-		return startIdx / assoc;
+	public int getSetIdx(long addr, int partitionIndex) {
+		int startIdx = getStartIdx(addr, partitionIndex);
+		return startIdx / assoc[partitionIndex];
 	}
 
-	public int getStartIdx(long addr) {
-		long SetMask = (1 << (numSetsBits)) - 1;
+	public int getStartIdx(long addr, int partitionIndex) {
+		long SetMask = (1 << (numSetsBits[partitionIndex])) - 1;
 		int startIdx = (int) ((addr >>> blockSizeBits) & (SetMask));
 		return startIdx;
 	}
 
-	public int getNextIdx(int startIdx, int idx) {
-		int index = startIdx + (idx << numSetsBits);
+	public int getNextIdx(int startIdx, int idx, int partitionIndex) {
+		int index = startIdx + (idx << numSetsBits[partitionIndex]);
 		return index;
 	}
+	
+	public CacheLine accessValidAcrossPartitions(long addr) {
+		CacheLine cl = null;
+		for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
+		{
+			cl = accessValid(addr, partitionIndex);
+			if(cl != null)
+				return cl;
+		}
+		return null;
+	}
 
-	public CacheLine accessValid(long addr) {
-		CacheLine cl = access(addr);
+	public CacheLine accessValid(long addr, int partitionIndex) {
+		CacheLine cl = access(addr, partitionIndex);
 		if (cl != null && cl.getState() != MESI.INVALID) {
 			return cl;
 		} else {
@@ -773,17 +820,17 @@ public class Cache extends SimulationElement {
 		}
 	}
 
-	public CacheLine access(long addr) {
+	public CacheLine access(long addr, int partitionIndex) {
 		/* compute startIdx and the tag */
-		int startIdx = getStartIdx(addr);
-		long tag = computeTag(addr);
+		int startIdx = getStartIdx(addr, partitionIndex);
+		long tag = computeTag(addr, partitionIndex);
 
 		/* search in a set */
-		for (int idx = 0; idx < assoc; idx++) {
+		for (int idx = 0; idx < assoc[partitionIndex]; idx++) {
 			// calculate the index
-			int index = getNextIdx(startIdx, idx);
+			int index = getNextIdx(startIdx, idx, partitionIndex);
 			// fetch the cache line
-			CacheLine ll = this.lines[index];
+			CacheLine ll = this.lines[partitionIndex][index];
 			// If the tag is matching, we have a hit
 			if (ll.hasTagMatch(tag)) {
 				return ll;
@@ -803,41 +850,46 @@ public class Cache extends SimulationElement {
 	}
 
 	private void makeCache(boolean isDirectory) {
-		lines = new CacheLine[numLines];
-		for (int i = 0; i < numLines; i++) {
-			lines[i] = new CacheLine(isDirectory);
+		lines = new CacheLine[numPartitions][];
+		for(int i = 0; i < numPartitions; i++)
+		{
+			lines[i] = new CacheLine[numLines[i]];
+			for (int j = 0; j < numLines[i]; j++) {
+				lines[i][j] = new CacheLine(isDirectory);
+			}
 		}
 	}
 
-	private int getNumLines() {
-		long totSize = size;
+	private int getNumLines(int partitionIndex) {
+		long totSize = size[partitionIndex];
 		return (int) (totSize / (long) (blockSize));
 	}
 
-	protected CacheLine accessAndMark(long addr) {
-		CacheLine cl = accessValid(addr);
+	protected CacheLine accessAndMark(long addr, int partitionIndex) {
+		CacheLine cl = accessValid(addr, partitionIndex);
 		if (cl != null) {
 			mark(cl);
 		}
 		return cl;
 	}
 
-	public CacheLine fill(long addr, MESI stateToSet) // Returns a copy of the
+	public CacheLine fill(long addr, MESI stateToSet, int partitionIndex) // Returns a copy of the
 														// evicted line
 	{
+		//XXX (hybrid-cache) factor in criticality in the eviction policy
 		CacheLine evictedLine = null;
 		/* compute startIdx and the tag */
-		int startIdx = getStartIdx(addr);
-		long tag = computeTag(addr);
+		int startIdx = getStartIdx(addr, partitionIndex);
+		long tag = computeTag(addr, partitionIndex);
 		boolean addressAlreadyPresent = false;
 		/* find any invalid lines -- no eviction */
 		CacheLine fillLine = null;
 		boolean evicted = false;
 
 		// ------- Check if address is in cache ---------
-		for (int idx = 0; idx < assoc; idx++) {
-			int nextIdx = getNextIdx(startIdx, idx);
-			CacheLine ll = this.lines[nextIdx];
+		for (int idx = 0; idx < assoc[partitionIndex]; idx++) {
+			int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
+			CacheLine ll = this.lines[partitionIndex][nextIdx];
 			if (ll.getTag() == tag) {
 				addressAlreadyPresent = true;
 				fillLine = ll;
@@ -846,9 +898,9 @@ public class Cache extends SimulationElement {
 		}
 
 		// ------- Check if there's an invalid line ---------
-		for (int idx = 0; !addressAlreadyPresent && idx < assoc; idx++) {
-			int nextIdx = getNextIdx(startIdx, idx);
-			CacheLine ll = this.lines[nextIdx];
+		for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {
+			int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
+			CacheLine ll = this.lines[partitionIndex][nextIdx];
 			if (ll.isValid() == false && mshr.isAddrInMSHR(ll.getAddress())==false 
 					|| (this.nucaType!= NucaType.NONE && ll.isValid() == false)) {
 				fillLine = ll;
@@ -860,9 +912,9 @@ public class Cache extends SimulationElement {
 		if (fillLine == null) {
 			evicted = true; // We need eviction in this case
 			double minTimeStamp = Double.MAX_VALUE;
-			for (int idx = 0; idx < assoc; idx++) {
-				int index = getNextIdx(startIdx, idx);
-				CacheLine ll = this.lines[index];
+			for (int idx = 0; idx < assoc[partitionIndex]; idx++) {
+				int index = getNextIdx(startIdx, idx, partitionIndex);
+				CacheLine ll = this.lines[partitionIndex][index];
 				
 				if(mshr.isAddrInMSHR(ll.getAddress())==true) {
 					continue;
@@ -883,10 +935,10 @@ public class Cache extends SimulationElement {
 		if (evicted) {
 			evictedLine = (CacheLine) fillLine.clone();
 			long evictedLinetag = evictedLine.getTag();
-			evictedLinetag = (evictedLinetag << numSetsBits)
-					+ (startIdx / assoc);
+			evictedLinetag = (evictedLinetag << numSetsBits[partitionIndex])
+					+ (startIdx / assoc[partitionIndex]);
 			evictedLine.setTag(evictedLinetag);
-			this.evictions++;
+			this.evictions[partitionIndex]++;
 		}
 
 		/* This is the new fill line */
@@ -912,34 +964,40 @@ public class Cache extends SimulationElement {
 	}
 
 	public void updateStateOfCacheLine(long addr, MESI newState) {
-		CacheLine cl = this.access(addr);
 		
-		if (cl != null) {
-
-			cl.setState(newState);
+		for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
+		{
+			CacheLine cl = this.access(addr, partitionIndex);
 			
-			if(newState==MESI.INVALID && mshr.isAddrInMSHR(addr)) {
-				misc.Error.showErrorAndExit("Cannot invalidate a locked line. Addr : " + addr + ". Cache : " + this);
-			}
-
-			
-			if (newState == MESI.INVALID) {
-				if (isBelowCoherenceLevel()) {
-					getPrevLevelCoherence().evictedFromSharedCache(addr, this);
+			if (cl != null) {
+	
+				cl.setState(newState);
+				
+				if(newState==MESI.INVALID && mshr.isAddrInMSHR(addr)) {
+					misc.Error.showErrorAndExit("Cannot invalidate a locked line. Addr : " + addr + ". Cache : " + this);
+				}
+	
+				
+				if (newState == MESI.INVALID) {
+					if (isBelowCoherenceLevel()) {
+						getPrevLevelCoherence().evictedFromSharedCache(addr, this);
+					} else {
+						for (Cache c : prevLevel) {
+							sendAnEventFromMeToCache(addr, c, RequestType.EvictCacheLine);
+						}
+					}
 				} else {
-					for (Cache c : prevLevel) {
-						sendAnEventFromMeToCache(addr, c, RequestType.EvictCacheLine);
+					// If you are not below coherence, then keep the same state in the previous level caches
+					// This ensures that the caches in the same core have the same MESI state
+					if(isBelowCoherenceLevel()==false && this.isTopLevelCache()==false) {
+						for(Cache c : prevLevel) {
+							c.updateStateOfCacheLine(addr, newState);
+						}
 					}
 				}
-			} else {
-				// If you are not below coherence, then keep the same state in the previous level caches
-				// This ensures that the caches in the same core have the same MESI state
-				if(isBelowCoherenceLevel()==false && this.isTopLevelCache()==false) {
-					for(Cache c : prevLevel) {
-						c.updateStateOfCacheLine(addr, newState);
-					}
-				}
-			}			
+				
+				break; //assuming a cache line can reside in maximum one partition
+			}
 		}
 	}
 
@@ -960,16 +1018,14 @@ public class Cache extends SimulationElement {
 		if (this.containingMemSys != null && this.workingSet != null) {
 
 			if (isIcache()) {
-				long numInsn = containingMemSys.getiCache().hits
-						+ containingMemSys.getiCache().misses;
+				long numInsn = containingMemSys.getiCache().noOfRequests;
 				long numWorkingSets = numInsn / workingSetChunkSize;
 				if (numWorkingSets > containingMemSys.numInstructionSetChunksNoted) {
 					this.clearWorkingSet();
 					containingMemSys.numInstructionSetChunksNoted++;
 				}
 			} else if (isL1cache()) {
-				long numInsn = containingMemSys.getiCache().hits
-						+ containingMemSys.getiCache().misses;
+				long numInsn = containingMemSys.getiCache().noOfRequests;
 				long numWorkingSets = numInsn / workingSetChunkSize;
 				if (numWorkingSets > containingMemSys.numDataSetChunksNoted) {
 					this.clearWorkingSet();
@@ -1066,32 +1122,36 @@ public class Cache extends SimulationElement {
 	}
 
 	protected boolean isThereAnUnlockedOrInvalidEntryInCacheSet(long addr) {
-		/* compute startIdx and the tag */
-		int startIdx = getStartIdx(addr);
-
-		/* search in a set */
-		for (int idx = 0; idx < assoc; idx++) {
-			// calculate the index
-			int index = getNextIdx(startIdx, idx);
-			// fetch the cache line
-			CacheLine ll = lines[index];
-			// If the tag is matching, we have a hit
-			
-			if(ll.getAddress()==addr) {
-				return true;
+		
+		for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
+		{
+			/* compute startIdx and the tag */
+			int startIdx = getStartIdx(addr, partitionIndex);
+	
+			/* search in a set */
+			for (int idx = 0; idx < assoc[partitionIndex]; idx++) {
+				// calculate the index
+				int index = getNextIdx(startIdx, idx, partitionIndex);
+				// fetch the cache line
+				CacheLine ll = lines[partitionIndex][index];
+				// If the tag is matching, we have a hit
+				
+				if(ll.getAddress()==addr) {
+					return true;
+				}
+				
+				if ((ll.isValid() == false && mshr.isAddrInMSHR(ll.getAddress())==false 
+						|| (this.nucaType!= NucaType.NONE && ll.isValid() == false))) {
+					return true;
+				}
+				
+				if(mshr.isAddrInMSHR(ll.getAddress())==false) {
+					return true;
+				}
+	//			else if (ll.getState() == MESI.INVALID) {
+	//				return true;
+	//			} 
 			}
-			
-			if ((ll.isValid() == false && mshr.isAddrInMSHR(ll.getAddress())==false 
-					|| (this.nucaType!= NucaType.NONE && ll.isValid() == false))) {
-				return true;
-			}
-			
-			if(mshr.isAddrInMSHR(ll.getAddress())==false) {
-				return true;
-			}
-//			else if (ll.getState() == MESI.INVALID) {
-//				return true;
-//			} 
 		}
 		
 		return false;
@@ -1100,16 +1160,19 @@ public class Cache extends SimulationElement {
 	public int numberOfLinesOfSetInMSHR(long addr)
 	{
 		int count = 0;
-		int startIdx = getStartIdx(addr);
-
-		for (int idx = 0; idx < assoc; idx++)
+		for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
 		{
-			int index = getNextIdx(startIdx, idx);
-			CacheLine ll = lines[index];
-			if(mshr.isAddrInMSHR(ll.getAddress()))
+			int startIdx = getStartIdx(addr, partitionIndex);
+	
+			for (int idx = 0; idx < assoc[partitionIndex]; idx++)
 			{
-				count++;
-			} 
+				int index = getNextIdx(startIdx, idx, partitionIndex);
+				CacheLine ll = lines[partitionIndex][index];
+				if(mshr.isAddrInMSHR(ll.getAddress()))
+				{
+					count++;
+				} 
+			}
 		}
 		return count;
 	}

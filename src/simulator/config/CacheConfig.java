@@ -33,7 +33,7 @@ public class CacheConfig
 	
 	public WritePolicy writePolicy;	
 	public String nextLevel;
-	public int blockSize[];
+	public int blockSize;
 	public int assoc[];
 	public int size[];
 	public int numEntries;
@@ -90,8 +90,8 @@ public class CacheConfig
 		return nextLevel;
 	}
 
-	public int getBlockSize(int partitionIndex) {
-		return blockSize[partitionIndex];
+	public int getBlockSize() {
+		return blockSize;
 	}
 
 	public int getAssoc(int partitionIndex) {
@@ -166,8 +166,8 @@ public class CacheConfig
 		this.nextLevel = nextLevel;
 	}
 
-	protected void setBlockSize(int blockSize, int partitionIndex) {
-		this.blockSize[partitionIndex] = blockSize;
+	protected void setBlockSize(int blockSize) {
+		this.blockSize = blockSize;
 	}
 
 	protected void setAssoc(int assoc, int partitionIndex) {

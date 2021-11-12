@@ -614,7 +614,7 @@ TDP = 15W
 	</ICache_32K_8>
 		
 	<L1Cache_32K_8>
-		<NumPartitions>1</NumPartitions>
+		<NumPartitions>2</NumPartitions>
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
@@ -623,6 +623,10 @@ TDP = 15W
 		<Size>32768</Size>					<!--In Bytes-->
 		<ReadLatency>4</ReadLatency>				<!--In clock cycles-->
 		<WriteLatency>4</WriteLatency>				<!--In clock cycles-->
+		<Associativity>8</Associativity>
+		<Size>65536</Size>					<!--In Bytes-->
+		<ReadLatency>6</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>60</WriteLatency>				<!--In clock cycles-->
 		<PortType>FCFS</PortType>				<!--Type of access ports in the Cache (UL : Unlimited; FCFS : First Come First Serve; PR : Priority port)-->
 		<ReadPorts>1</ReadPorts>
 		<WritePorts>1</WritePorts>

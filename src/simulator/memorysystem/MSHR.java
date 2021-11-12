@@ -67,7 +67,12 @@ public class MSHR {
         		if(mshrSize >= mshrMaxSize)
         			return true;
         		
-    			if(containingCache.numberOfLinesOfSetInMSHR(addr) >= containingCache.assoc - 1)
+        		int totalAssoc = 0;
+        		for(int partitionIndex = 0; partitionIndex < containingCache.numPartitions; partitionIndex++)
+        		{
+        			totalAssoc += containingCache.assoc[partitionIndex];
+        		}
+    			if(containingCache.numberOfLinesOfSetInMSHR(addr) >= totalAssoc - 1)
     				return true;
     			
     			return false;

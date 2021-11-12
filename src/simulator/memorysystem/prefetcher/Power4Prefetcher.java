@@ -148,7 +148,7 @@ public class Power4Prefetcher extends Prefetcher {
 	
 	private void issuePrefetchRequest(long addr) //NOTE: not blockAddr
 	{
-		if(associatedCache.accessValid(addr) == null)
+		if(associatedCache.accessValidAcrossPartitions(addr) == null)
 		{
 			associatedCache.sendRequestToNextLevel(addr, RequestType.Cache_Read);
 			numberOfPrefetchesIssued++;

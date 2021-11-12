@@ -82,7 +82,8 @@ public class DNucaBank extends NucaCache implements NucaInterface
 		if (requestType == RequestType.Cache_Write) {
 			noOfWritesReceived++;
 		}
-		CacheLine cl = this.accessAndMark(addr);
+		//XXX (hybrid-cache) assuming NUCA caches have only 1 partition
+		CacheLine cl = this.accessAndMark(addr, 0);
 
 		// IF HIT
 		if (cl != null) {
@@ -149,7 +150,7 @@ public class DNucaBank extends NucaCache implements NucaInterface
 		if (requestType == RequestType.Cache_Write) {
 			noOfWritesReceived++;
 		}
-		CacheLine cl = this.accessAndMark(addr);
+		CacheLine cl = this.accessAndMark(addr, 0);
 
 		if (cl != null) {
 			doMigration(addr, requestType, event, cl);			
@@ -260,13 +261,13 @@ public class DNucaBank extends NucaCache implements NucaInterface
 		this.myId = myId;
 	}
 	public long getEvictions() {
-		return evictions;
+		return evictions[0];
 	}
 
 	public void setEvictions(long evictions) {
-		this.evictions = evictions;
+		this.evictions[0] = evictions;
 	}
 	public void incrementEvictions(long evictions) {
-		this.evictions += evictions;
+		this.evictions[0] += evictions;
 	}
 }

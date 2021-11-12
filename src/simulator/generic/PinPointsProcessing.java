@@ -233,13 +233,15 @@ public class PinPointsProcessing {
 			int i = 0;
 			for (Cache cache : ArchitecturalComponent.getCacheList())
 			{
+				//XXX (hybrid-cache) no need for pinpoints support
+				/*
 				noOfCacheRequests[i] += (long) (cache.hits + cache.misses - tempnoOfCacheRequests[i]) * weightsArray[currentSlice];
 				tempnoOfCacheRequests[i] = cache.hits + cache.misses;
 				noOfCacheHits[i] += (long) (cache.hits - tempnoOfCacheHits[i]) * weightsArray[currentSlice];
 				tempnoOfCacheHits[i] = cache.hits;
 				noOfCacheMisses[i] += (long) (cache.misses - tempnoOfCacheMisses[i]) * weightsArray[currentSlice];
 				tempnoOfCacheMisses[i] = cache.misses;
-				
+				*/
 				i++;
 			}
 		}
@@ -286,9 +288,11 @@ public class PinPointsProcessing {
 		int i = 0;
 		for (Cache cache : ArchitecturalComponent.getCacheList())
 		{
+			//XXX (hybrid-cache) no need for pinpoints support
+			/*
 			cache.hits = noOfCacheHits[i];
 			cache.misses = noOfCacheMisses[i];
-			
+			*/
 			i++;
 		}
 	}

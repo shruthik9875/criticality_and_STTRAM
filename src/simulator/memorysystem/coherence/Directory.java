@@ -79,17 +79,18 @@ public class Directory extends Cache implements Coherence {
 	}
 	
 	private void incrementHitMissInformation(long addr) {
-		CacheLine dirEntry = access(addr);
+		//XXX (hybrid-cache) assuming directory will be of a single partition
+		CacheLine dirEntry = access(addr, 0);
 		
 		if(dirEntry==null || dirEntry.getState()==MESI.INVALID) {
-			misses++;
+			misses[0]++;
 		} else {
-			hits++;
+			hits[0]++;
 		}		
 	}
 
 	public void handleWriteHit(long addr, Cache c, AddressCarryingEvent event) {
-		CacheLine dirEntry = access(addr);
+		CacheLine dirEntry = access(addr, 0);
 
 		switch (dirEntry.getState()) {
 			case MODIFIED:
@@ -166,12 +167,12 @@ public class Directory extends Cache implements Coherence {
 //			toStringPendingEvents();
 //		}
 		
-		if(access(addr)==null && (reqType==RequestType.DirectoryWriteHit || reqType==RequestType.DirectoryWriteMiss ||
+		if(access(addr, 0)==null && (reqType==RequestType.DirectoryWriteHit || reqType==RequestType.DirectoryWriteMiss ||
 			reqType==RequestType.DirectoryReadMiss || reqType==RequestType.DirectoryEvictedFromCoherentCache)) {
 			
 			// This events expect a directory entry to be present.
 			// Create a directory entry.
-			CacheLine evictedEntry = fill(addr, MESI.INVALID);
+			CacheLine evictedEntry = fill(addr, MESI.INVALID, 0);
 			
 			if(evictedEntry!=null && evictedEntry.isValid()) {
 //				System.out.println("Evicted line : " + (evictedEntry.getAddress()>>blockSizeBits) + "\n" + evictedEntry);
@@ -210,7 +211,7 @@ public class Directory extends Cache implements Coherence {
 	}
 	
 	private void handleEvictedFromCoherentCache(long addr, Cache c) {
-		CacheLine dirEntry = access(addr);
+		CacheLine dirEntry = access(addr, 0);
 		
 		if(dirEntry.isSharer(c)) {
 			dirEntry.removeSharer(c);
@@ -231,7 +232,7 @@ public class Directory extends Cache implements Coherence {
 	}
 
 	private void handleWriteMiss(long addr, Cache c) {
-		CacheLine dirEntry = access(addr);
+		CacheLine dirEntry = access(addr, 0);
 		
 		handleReadMiss(addr, c);
 		for(Cache sharerCache : dirEntry.getSharers()) {
@@ -246,7 +247,7 @@ public class Directory extends Cache implements Coherence {
 	}
 
 	private void handleEvictFromSharedCache(long addr) {
-		CacheLine cl = access(addr);
+		CacheLine cl = access(addr, 0);
 		
 		if(cl==null || cl.isValid()==false) {
 			return;
@@ -266,7 +267,7 @@ public class Directory extends Cache implements Coherence {
 	}
 
 	private void handleReadMiss(long addr, Cache c) {
-		CacheLine dirEntry = access(addr);
+		CacheLine dirEntry = access(addr, 0);
 		
 		switch(dirEntry.getState()) {
 			case MODIFIED: 
@@ -327,11 +328,11 @@ public class Directory extends Cache implements Coherence {
 		outputFileWriter.write("Directory Access due to EvictionFromCoherentCache\t=\t" + evictedFromCoherentCacheAccesses + "\n");
 		outputFileWriter.write("Directory Access due to EvictionFromSharedCache\t=\t" + evictedFromSharedCacheAccesses + "\n");
 		
-		outputFileWriter.write("Directory Hits\t=\t" + hits + "\n");
-		outputFileWriter.write("Directory Misses\t=\t" + misses + "\n");
-		if ((hits+misses) != 0) {
-			outputFileWriter.write("Directory Hit-Rate\t=\t" + Statistics.formatDouble((double)(hits)/(hits+misses)) + "\n");
-			outputFileWriter.write("Directory Miss-Rate\t=\t" + Statistics.formatDouble((double)(misses)/(hits+misses)) + "\n");
+		outputFileWriter.write("Directory Hits\t=\t" + hits[0] + "\n");
+		outputFileWriter.write("Directory Misses\t=\t" + misses[0] + "\n");
+		if ((hits[0]+misses[0]) != 0) {
+			outputFileWriter.write("Directory Hit-Rate\t=\t" + Statistics.formatDouble((double)(hits[0])/(hits[0]+misses[0])) + "\n");
+			outputFileWriter.write("Directory Miss-Rate\t=\t" + Statistics.formatDouble((double)(misses[0])/(hits[0]+misses[0])) + "\n");
 		}
 	}
 	

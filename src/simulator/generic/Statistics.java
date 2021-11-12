@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.text.spi.NumberFormatProvider;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.Enumeration;
@@ -366,10 +367,10 @@ public class Statistics {
 				addToConsolidatedCacheList(c);
 			}
 			
-			outputFileWriter.write("\n\n[Consolidated Stats For Caches]\n\n");
-			for (Map.Entry<String, Vector<Cache>> entry : consolidatedCacheList.entrySet()) {
-				printConsolidatedCacheStats(entry.getKey(), entry.getValue());
-			}
+//			outputFileWriter.write("\n\n[Consolidated Stats For Caches]\n\n");
+//			for (Map.Entry<String, Vector<Cache>> entry : consolidatedCacheList.entrySet()) {
+//				printConsolidatedCacheStats(entry.getKey(), entry.getValue());
+//			}
 			
 			for(String name : ArchitecturalComponent.nucaList.keySet())
 			{
@@ -377,8 +378,9 @@ public class Statistics {
 				long access = 0;
 				for(Cache bank : nuca.cacheBank)
 				{
-					access += bank.hits;
-					access += bank.misses;
+					//XXX (hybrid-cache) assuming NUCA caches have only 1 partition
+					access += bank.hits[0];
+					access += bank.misses[0];
 				}
 				outputFileWriter.write("\n\nNUCA \t\t=\t" + name + "\n");
 				outputFileWriter.write("NUCA Type\t=\t" + ArchitecturalComponent.nucaList.get(name).nucaType + "\n");
@@ -492,37 +494,46 @@ public class Statistics {
 		}
 	}
 
-	static void printStatisticsForACache(String name, long requests, 
-		long hits, long misses, long halfmisses, long combinedWrites, long numberOfCompulsoryMisses, long evictions, long accesses, double avgNumEventsInMSHR, double avgNumEventsInMSHREntry) throws IOException 
+	static void printStatisticsForACache(String name, int numPartitions, long requests, 
+		long hits[], long misses[], long halfmisses, long combinedWrites, long numberOfCompulsoryMisses, long evictions[], long accesses, double avgNumEventsInMSHR, double avgNumEventsInMSHREntry) throws IOException 
 	{
 		outputFileWriter.write("\n");
 		outputFileWriter.write("\n" + name + " Requests\t=\t" + requests);
-		outputFileWriter.write("\n" + name + " Hits\t=\t" + hits);
-		outputFileWriter.write("\n" + name + " Full-Misses\t=\t" + misses);
+		outputFileWriter.write("\n" + name + " Accesses\t=\t" + accesses);
+		long totalHits = 0, totalMisses = 0, totalEvictions = 0;
+		for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
+		{
+			outputFileWriter.write("\nPartition " + partitionIndex);
+			outputFileWriter.write("\n" + name + " Hits\t=\t" + hits[partitionIndex]);
+			outputFileWriter.write("\n" + name + " Full-Misses\t=\t" + misses[partitionIndex]);
+			outputFileWriter.write("\n" + name + " Evictions\t=\t" + evictions[partitionIndex]);
+			totalHits += hits[partitionIndex];
+			totalMisses += misses[partitionIndex];
+			totalEvictions += evictions[partitionIndex];
+		}
 		outputFileWriter.write("\n" + name + " Half-Misses\t=\t" + halfmisses);
 		outputFileWriter.write("\n" + name + " Combined-Writes\t=\t" + combinedWrites);
 		if(Cache.toCountCompulsoryMisses)
 			outputFileWriter.write("\n" + name + " Compulsory Misses\t=\t" + numberOfCompulsoryMisses);
-		outputFileWriter.write("\n" + name + " Accesses\t=\t" + accesses);
 		
-		float hitrate = (float)hits/(float)(requests);
+		float hitrate = (float)totalHits/(float)(requests);
 		outputFileWriter.write("\n" + name + " Hit-Rate\t=\t" + hitrate);
 		
-		float missrate = (float)(misses+halfmisses)/(float)(requests);
+		float missrate = (float)(totalMisses+halfmisses)/(float)(requests);
 		outputFileWriter.write("\n" + name + " Miss-Rate\t=\t" + missrate);
 		
 		outputFileWriter.write("\n" + name + " AvgNumEventsInMSHR\t=\t" + formatDouble(avgNumEventsInMSHR));
 		outputFileWriter.write("\n" + name + " AvgNumEventsInMSHREntry\t=\t" + formatDouble(avgNumEventsInMSHREntry));
 		
-		//outputFileWriter.write("\n" + name + " Evictions\t=\t" + evictions);
 		outputFileWriter.write("\n");
 	}
 	
 	static void printCacheStats(Cache c) throws IOException
 	{
-		printStatisticsForACache(c.toString(), c.noOfRequests, c.hits, c.misses, c.halfmisses, c.combinedWrites, c.numberOfCompulsoryMisses, c.evictions, c.noOfAccesses, c.getAvgNumEventsPendingInMSHR(), c.getAvgNumEventsPendingInMSHREntry());
+		printStatisticsForACache(c.toString(), c.numPartitions,  c.noOfRequests, c.hits, c.misses, c.halfmisses, c.combinedWrites, c.numberOfCompulsoryMisses, c.evictions, c.noOfAccesses, c.getAvgNumEventsPendingInMSHR(), c.getAvgNumEventsPendingInMSHREntry());
 	}
 	
+	/*
 	static void printConsolidatedCacheStats(String cacheName, 
 			Vector<Cache> cacheArray) throws IOException
 	{
@@ -555,7 +566,7 @@ public class Statistics {
 		avgNumEventsInMSHREntry = avgNumEventsInMSHREntry / (double)numCaches;
 		
 		printStatisticsForACache(cacheName, requests, hits, misses, halfmisses, combinedWrites, compulsoryMisses, evictions, accesses, avgNumEventsInMSHR, avgNumEventsInMSHREntry);
-	}
+	}*/
 	
 	static void printInsWorkingSetStats() throws IOException {
 		long insMaxWorkingSet = Long.MIN_VALUE; 
@@ -673,11 +684,11 @@ public class Statistics {
 		outputFileWriter.write("\n" + cacheStr + " Hit-Rate\t=\t" + formatDouble((double)hits/(double)(hits+misses)));
 		outputFileWriter.write("\n" + cacheStr + " Miss-Rate\t=\t" + formatDouble((double)misses/(double)(hits+misses)));
 	}
-	
+	/*
 	static void printCacheStatistics(Cache cache) throws IOException
 	{
 		outputFileWriter.write("\n\nCache : ");
-		/*if(cache.getName() != null)
+		*//*if(cache.getName() != null)
 		{
 			outputFileWriter.write(cache.getName());
 		}
@@ -692,14 +703,14 @@ public class Statistics {
 			{
 				outputFileWriter.write(cache.getContainingMemSys()[i].getCore().getCore_number() + " ");
 			}
-		}*/
+		}*//*
 		outputFileWriter.write("\nRequests\t=\t" + cache.hits+cache.misses);
 		outputFileWriter.write("\nHits\t=\t" + cache.hits);
 		outputFileWriter.write("\nMisses\t=\t" + cache.misses);
 		outputFileWriter.write("\nHit-Rate\t=\t" + formatDouble((double)cache.hits/(double)(cache.hits+cache.misses)));
 		outputFileWriter.write("\nMiss-Rate\t=\t" + formatDouble((double)cache.misses/(double)(cache.hits+cache.misses)));
 	}
-	
+	*/
 	//Simulation time
 	//static long time;
 	//static long subsetTime;
