@@ -48,6 +48,7 @@ public enum RequestType {
 	Cache_Read,
 	
 	Cache_Write,
+	Cache_Line_Migrate_Partition,
 
 	Mem_Response,
 	LSQ_Commit,

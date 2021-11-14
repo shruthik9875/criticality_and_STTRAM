@@ -1111,6 +1111,71 @@ public class XMLParser
 			resultNode = NodeElmnt.getChildNodes();
 		    cache.writeLatency[i] = Integer.parseInt(((Node) resultNode.item(0)).getNodeValue());
 	    }
+		
+		cache.portReadOccupancy = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("PortReadOccupancy");
+		if (nodeLst.item(0) == null)
+		{
+			misc.Error.showErrorAndExit("XML Configuration error : Item \"PortReadOccupancy\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+		}
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	NodeElmnt = (Element) nodeLst.item(i);
+			resultNode = NodeElmnt.getChildNodes();
+		    cache.portReadOccupancy[i] = Integer.parseInt(((Node) resultNode.item(0)).getNodeValue());
+	    }
+		
+		cache.portWriteOccupancy = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("PortWriteOccupancy");
+		if (nodeLst.item(0) == null)
+		{
+			misc.Error.showErrorAndExit("XML Configuration error : Item \"PortWriteOccupancy\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+		}
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	NodeElmnt = (Element) nodeLst.item(i);
+			resultNode = NodeElmnt.getChildNodes();
+		    cache.portWriteOccupancy[i] = Integer.parseInt(((Node) resultNode.item(0)).getNodeValue());
+	    }
+		
+		cache.readPorts = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("ReadPorts");
+		if (nodeLst.item(0) == null)
+		{
+			misc.Error.showErrorAndExit("XML Configuration error : Item \"ReadPorts\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+		}
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	NodeElmnt = (Element) nodeLst.item(i);
+			resultNode = NodeElmnt.getChildNodes();
+		    cache.readPorts[i] = Integer.parseInt(((Node) resultNode.item(0)).getNodeValue());
+	    }
+		
+		cache.writePorts = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("WritePorts");
+		if (nodeLst.item(0) == null)
+		{
+			misc.Error.showErrorAndExit("XML Configuration error : Item \"WritePorts\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+		}
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	NodeElmnt = (Element) nodeLst.item(i);
+			resultNode = NodeElmnt.getChildNodes();
+		    cache.writePorts[i] = Integer.parseInt(((Node) resultNode.item(0)).getNodeValue());
+	    }
+		
+		cache.readWritePorts = new int[cache.numPartitions];
+		nodeLst = CacheType.getElementsByTagName("ReadWritePorts");
+		if (nodeLst.item(0) == null)
+		{
+			misc.Error.showErrorAndExit("XML Configuration error : Item \"ReadWritePorts\" not found inside the \"" + CacheType.getTagName() + "\" tag in the configuration file!!");
+		}
+	    for(int i = 0; i < cache.numPartitions; i++)
+	    {
+	    	NodeElmnt = (Element) nodeLst.item(i);
+			resultNode = NodeElmnt.getChildNodes();
+		    cache.readWritePorts[i] = Integer.parseInt(((Node) resultNode.item(0)).getNodeValue());
+	    }
 	    
 	    for(int i = 0; i < cache.numPartitions-1; i++)
 	    {
@@ -1133,6 +1198,26 @@ public class XMLParser
 	    			temp = cache.writeLatency[j];
 	    			cache.writeLatency[j] = cache.writeLatency[j+1];
 	    			cache.writeLatency[j+1] = temp;
+	    			
+	    			temp = cache.portReadOccupancy[j];
+	    			cache.portReadOccupancy[j] = cache.portReadOccupancy[j+1];
+	    			cache.portReadOccupancy[j+1] = temp;
+	    			
+	    			temp = cache.portWriteOccupancy[j];
+	    			cache.portWriteOccupancy[j] = cache.portWriteOccupancy[j+1];
+	    			cache.portWriteOccupancy[j+1] = temp;
+	    			
+	    			temp = cache.readPorts[j];
+	    			cache.readPorts[j] = cache.readPorts[j+1];
+	    			cache.readPorts[j+1] = temp;
+	    			
+	    			temp = cache.writePorts[j];
+	    			cache.writePorts[j] = cache.writePorts[j+1];
+	    			cache.writePorts[j+1] = temp;
+	    			
+	    			temp = cache.readWritePorts[j];
+	    			cache.readWritePorts[j] = cache.readWritePorts[j+1];
+	    			cache.readWritePorts[j+1] = temp;
 	    		}
 	    	}
 	    }
@@ -1156,11 +1241,6 @@ public class XMLParser
 		}
 		
 		cache.portType = setPortType(getImmediateString("PortType", CacheType));
-		cache.readPorts = Integer.parseInt(getImmediateString("ReadPorts", CacheType));
-		cache.writePorts = Integer.parseInt(getImmediateString("WritePorts", CacheType));
-		cache.readWritePorts = Integer.parseInt(getImmediateString("ReadWritePorts", CacheType));
-		cache.portReadOccupancy = Integer.parseInt(getImmediateString("PortReadOccupancy", CacheType));
-		cache.portWriteOccupancy = Integer.parseInt(getImmediateString("PortWriteOccupancy", CacheType));
 		
 		cache.mshrSize = Integer.parseInt(getImmediateString("MSHRSize", CacheType));
 				

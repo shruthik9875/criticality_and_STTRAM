@@ -24,6 +24,8 @@ import generic.Core;
 import generic.Event;
 import generic.EventQueue;
 import generic.GlobalClock;
+import generic.PortRequestType;
+import generic.PortType;
 import generic.RequestType;
 import generic.SimulationElement;
 
@@ -65,6 +67,14 @@ public class Cache extends SimulationElement {
 	public int numSetsBits[];
 	protected long timestamp;
 	protected int numLinesMask[];
+	public int numReadPorts[];
+	public int numWritePorts[];
+	public int numReadWritePorts[];
+	public int readLatency[];
+	public int writeLatency[];
+	public int readOccupancy[];
+	public int writeOccupancy[];
+	public long portBusyUntil[][][];
 
 	public Coherence mycoherence;
 	public Prefetcher myprefetcher;
@@ -127,11 +137,11 @@ public class Cache extends SimulationElement {
 			CoreMemorySystem containingMemSys) {
 		
 		super(cacheParameters.portType,
-				cacheParameters.getReadPorts(),
-				cacheParameters.getWritePorts(),
-				cacheParameters.getReadWritePorts(),
-				cacheParameters.getPortReadOccupancy() * cacheParameters.stepSize,
-				cacheParameters.getPortWriteOccupancy() * cacheParameters.stepSize,
+				cacheParameters.getReadPorts(0),
+				cacheParameters.getWritePorts(0),
+				cacheParameters.getReadWritePorts(0),
+				cacheParameters.getPortReadOccupancy(0) * cacheParameters.stepSize,
+				cacheParameters.getPortWriteOccupancy(0) * cacheParameters.stepSize,
 				cacheParameters.getReadLatency(0) * cacheParameters.stepSize,
 				cacheParameters.getWriteLatency(0) * cacheParameters.stepSize,
 				cacheParameters.operatingFreq);
@@ -174,6 +184,14 @@ public class Cache extends SimulationElement {
 		this.numLinesMask = new int[numPartitions];
 		this.numLinesBits = new int[numPartitions];
 		this.numSetsBits = new int[numPartitions];
+		this.numReadPorts = new int[numPartitions];
+		this.numWritePorts = new int[numPartitions];
+		this.numReadWritePorts = new int[numPartitions];
+		this.readLatency = new int[numPartitions];
+		this.writeLatency = new int[numPartitions];
+		this.readOccupancy = new int[numPartitions];
+		this.writeOccupancy = new int[numPartitions];
+		this.portBusyUntil = new long[numPartitions][][];
 		for(int i = 0; i < numPartitions; i++)
 		{			
 			this.assoc[i] = cacheParameters.getAssoc(i);
@@ -183,6 +201,17 @@ public class Cache extends SimulationElement {
 			this.numLinesMask[i] = numLines[i] - 1;
 			this.numLinesBits[i] = Util.logbase2(numLines[i]);
 			this.numSetsBits[i] = numLinesBits[i] - assocBits[i];
+			this.numReadPorts[i] = cacheParameters.getReadPorts(i);
+			this.numWritePorts[i] = cacheParameters.getWritePorts(i);
+			this.numReadWritePorts[i] = cacheParameters.getReadWritePorts(i);
+			this.readLatency[i] = (int) (cacheParameters.readLatency[i]*cacheParameters.stepSize);
+			this.writeLatency[i] = (int) (cacheParameters.writeLatency[i]*cacheParameters.stepSize);
+			this.readOccupancy[i] = (int) (cacheParameters.getPortReadOccupancy(i)*cacheParameters.stepSize);
+			this.writeOccupancy[i] = (int) (cacheParameters.getPortWriteOccupancy(i)*cacheParameters.stepSize);
+			this.portBusyUntil[i] = new long[3][];
+			this.portBusyUntil[i][0] = new long[cacheParameters.getReadPorts(i)];
+			this.portBusyUntil[i][1] = new long[cacheParameters.getWritePorts(i)];
+			this.portBusyUntil[i][2] = new long[cacheParameters.getReadWritePorts(i)];			
 		}
 
 		this.writePolicy = cacheParameters.getWritePolicy();
@@ -347,7 +376,7 @@ public class Cache extends SimulationElement {
 			misc.Error.showErrorAndExit("Ack write hit expects cache line");
 			// writehit expects a line to be present
 			if(isThereAnUnlockedOrInvalidEntryInCacheSet(addr)) {
-				fillAndSatisfyRequests(addr);
+				fillAndSatisfyRequests(addr, whichPartitionToPlaceLine(addr));
 				return;
 			} else {
 				event.setEventTime(event.getEventTime() + 1);
@@ -402,10 +431,88 @@ public class Cache extends SimulationElement {
 			}
 		}
 	}
+	
+	protected void scheduleEventForPartition(AddressCarryingEvent event)
+	{
+		int partitionIndex = event.partitionIndex;
+		
+		if(event.getRequestType() == RequestType.Cache_Read)
+		{
+			int portType = 0;
+			int portIndex = 0;
+			long portAvailableAt = portBusyUntil[partitionIndex][0][portIndex];
+			for(int i = 0; i < numReadPorts[partitionIndex]; i++)
+			{
+				if(portBusyUntil[partitionIndex][0][i] < portAvailableAt)
+				{
+					portAvailableAt = portBusyUntil[partitionIndex][0][i];
+					portIndex = i;
+					portType = 0;
+				}
+			}
+			for(int i = 0; i < numReadWritePorts[partitionIndex]; i++)
+			{
+				if(portBusyUntil[partitionIndex][2][i] < portAvailableAt)
+				{
+					portAvailableAt = portBusyUntil[partitionIndex][2][i];
+					portIndex = i;
+					portType = 2;
+				}
+			}
+			
+			portBusyUntil[partitionIndex][portType][portIndex] = portAvailableAt + readOccupancy[partitionIndex] - readOccupancy[0];//occupancy of first partition has already been spent
+			
+			event.setEventTime(portAvailableAt + (readLatency[partitionIndex] - readLatency[0]));//latency of first partition has already been spent
+			event.getEventQ().addEvent(event);
+		}
+		else if(event.getRequestType() == RequestType.Cache_Write
+				|| event.getRequestType() == RequestType.Mem_Response
+				|| event.getRequestType() == RequestType.Cache_Line_Migrate_Partition)
+		{
+			int portType = 1;
+			int portIndex = 0;
+			long portAvailableAt = portBusyUntil[partitionIndex][0][portIndex];
+			for(int i = 0; i < numWritePorts[partitionIndex]; i++)
+			{
+				if(portBusyUntil[partitionIndex][0][i] < portAvailableAt)
+				{
+					portAvailableAt = portBusyUntil[partitionIndex][0][i];
+					portIndex = i;
+					portType = 1;
+				}
+			}
+			for(int i = 0; i < numReadWritePorts[partitionIndex]; i++)
+			{
+				if(portBusyUntil[partitionIndex][2][i] < portAvailableAt)
+				{
+					portAvailableAt = portBusyUntil[partitionIndex][2][i];
+					portIndex = i;
+					portType = 2;
+				}
+			}
+			
+			if(event.getRequestType() == RequestType.Cache_Write)
+			{
+				portBusyUntil[partitionIndex][portType][portIndex] = portAvailableAt + writeOccupancy[partitionIndex] - readLatency[partitionIndex];//read latency has already been spent
+				event.setEventTime(portAvailableAt + writeLatency[partitionIndex] - readLatency[partitionIndex]);//read latency has already been spent
+			}
+			else if(event.getRequestType() == RequestType.Mem_Response)
+			{
+				portBusyUntil[partitionIndex][portType][portIndex] = portAvailableAt + writeOccupancy[partitionIndex] - writeLatency[0];//write latency of first partition has already been spent
+				event.setEventTime(portAvailableAt + writeLatency[partitionIndex] - writeLatency[0]);//write latency of first partition has already been spent
+			}
+			else if(event.getRequestType() == RequestType.Cache_Line_Migrate_Partition)
+			{
+				portBusyUntil[partitionIndex][portType][portIndex] = portAvailableAt + writeOccupancy[partitionIndex];
+				event.setEventTime(portAvailableAt + writeLatency[partitionIndex]);
+			}
+			event.getEventQ().addEvent(event);
+		}
+	}
 
 	public void handleAccess(long addr, RequestType requestType,
 			AddressCarryingEvent event) {
-
+		
 		if (requestType == RequestType.Cache_Write) {
 			noOfWritesReceived++;
 		}
@@ -417,32 +524,51 @@ public class Cache extends SimulationElement {
 			addressesAccessedSoFar.add(getLineAddress(addr));
 		}
 
-		//XXX (hybrid-cache) to search in multiple partitions
-		CacheLine cl = this.accessAndMark(addr, 0);
-
+		int curPartition = event.partitionIndex;
+		
+		CacheLine cl = this.accessAndMark(addr, curPartition);
+		
 		// IF HIT
 		if (cl != null) {
-			//XXX (hybrid-cache) to update per-partition stats
-			hits[0]++;
+			hits[curPartition]++;
 			cacheHit(addr, requestType, cl, event);
 		} else {
-			//XXX (hybrid-cache) to update per-partition stats
-			misses[0]++;
-			if (this.mycoherence != null) {
-				if (requestType == RequestType.Cache_Write) {
-					mycoherence.writeMiss(addr, this);
-				} else if (requestType == RequestType.Cache_Read) {
-					mycoherence.readMiss(addr, this);
-				}
-			} else {
-				sendRequestToNextLevel(addr, RequestType.Cache_Read);
-			}
-			
-			mshr.addToMSHR(event);
-			
-			if(this.myprefetcher != null)
+			misses[curPartition]++;
+			curPartition++;
+			if(curPartition < numPartitions)
 			{
-				this.myprefetcher.handleMissAtAddress(addr);
+				event.partitionIndex = curPartition;
+				scheduleEventForPartition(event);
+				//to correct the double counting of stats
+				noOfAccesses--;
+				noOfRequests--;
+				if(event.getRequestType() == RequestType.Cache_Write)
+					noOfWritesReceived--;
+				//misses[curPartition]--;
+				
+				//XXX (hybrid-cache) possible optimization:
+				//should we wait for a miss in all partitions before we request the lower level, or should we request the lower level earlier?
+				//if we know it is a critical line, it is less likely that it will be found in later partitions
+			}
+			else
+			{
+				//missed in all partitions; to search in the lower level
+				if (this.mycoherence != null) {
+					if (requestType == RequestType.Cache_Write) {
+						mycoherence.writeMiss(addr, this);
+					} else if (requestType == RequestType.Cache_Read) {
+						mycoherence.readMiss(addr, this);
+					}
+				} else {
+					sendRequestToNextLevel(addr, RequestType.Cache_Read);
+				}
+				
+				mshr.addToMSHR(event);
+				
+				if(this.myprefetcher != null)
+				{
+					this.myprefetcher.handleMissAtAddress(addr);
+				}
 			}
 		}
 	}
@@ -450,24 +576,24 @@ public class Cache extends SimulationElement {
 	protected void cacheHit(long addr, RequestType requestType, CacheLine cl,
 			AddressCarryingEvent event) {
 		
+		int curPartition = event.partitionIndex;
+		
 		if (requestType == RequestType.Cache_Read) {
 			sendAcknowledgement(event);
 		} else if (requestType == RequestType.Cache_Write) {
 			if(event.getRequestingElement() != this
-					&& getPort().getWriteLatencyOfConnectedElement() - getPort().getReadLatencyOfConnectedElement() > 0)
+					&& ((writeLatency[curPartition] - readLatency[curPartition]) > 0))
 			{
 					//this case refers to when the line to be written to is found in the cache
 					//time for line searching has already been spent
 					//now spend time for writing
-					event.update(0);
 					event.update(this, this);
-					this.getPort().put(event);
+					scheduleEventForPartition(event);
 					//to correct the double counting of stats
 					noOfAccesses--;
 					noOfRequests--;
 					noOfWritesReceived--;
-					//XXX (hybrid-cache) to update per-partition stats
-					hits[0]--;
+					hits[event.partitionIndex]--;
 			}
 			else
 			{
@@ -483,14 +609,45 @@ public class Cache extends SimulationElement {
 		} else {
 			misc.Error.showErrorAndExit("cache hit unknown event type\n" + event + "\ncache : " + this);
 		}
+		
+		//XXX (hybrid-cache) do we want to do any migrations?
+		//to migrate:
+		//(1) remove line from current partition
+		//updateStateOfCacheLine(address, MESI.INVALID);//this function actually invalidates the line in all partitions, if present. but a line is expected to be present in only one partition. 
+		//(2) AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, address);
+		//migrationEvent.partitionIndex = partitionToMoveTo;
+		//scheduleEventForPartition(migrationEvent);
+	}
+	
+	protected int whichPartitionToPlaceLine(long address)
+	{
+		//XXX (hybrid-cache)
+		return 0;
 	}
 
 	protected void handleMemResponse(AddressCarryingEvent memResponseEvent) {
+		
 		long addr = memResponseEvent.getAddress();
+		int partitionToPlaceLineIn;
+		if(memResponseEvent.partitionIndex == 0)
+		{
+			partitionToPlaceLineIn = whichPartitionToPlaceLine(addr);
+			if(partitionToPlaceLineIn != 0)
+			{// (hybrid-cache) only write latency of first partition has been spent; to spend write latency of current partition
+				memResponseEvent.update(0);
+				memResponseEvent.partitionIndex = partitionToPlaceLineIn;
+				scheduleEventForPartition(memResponseEvent);
+				return;
+			}
+		}
+		else
+		{
+			partitionToPlaceLineIn = memResponseEvent.partitionIndex;
+		}
 		
 		if(isThereAnUnlockedOrInvalidEntryInCacheSet(addr)) {
 			noOfResponsesReceived++;
-			this.fillAndSatisfyRequests(addr);
+			this.fillAndSatisfyRequests(addr, partitionToPlaceLineIn);
 		} else {
 			memResponseEvent.setEventTime(GlobalClock.getCurrentTime()+1);
 			this.getEventQueue().addEvent(memResponseEvent);
@@ -634,9 +791,8 @@ public class Cache extends SimulationElement {
 		}
 	}
 
-	public void fillAndSatisfyRequests(long addr) {
-		//XXX (hybrid-cache) which partition to fill in?
-		CacheLine evictedLine = this.fill(addr, MESI.SHARED, 0);
+	public void fillAndSatisfyRequests(long addr, int partitionIndex) {
+		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex);
 		handleEvictedLine(evictedLine);
 		processEventsInMSHR(addr);		
 	}
@@ -663,8 +819,13 @@ public class Cache extends SimulationElement {
 //						System.out.println("process write miss : " + event.serializationID);
 //						halfmissList.remove(event);
 //					}
-					//XXX (hybrid-cache) to search in multiple partitions
-					CacheLine cl = accessValid(addr, 0);
+					CacheLine cl = null;
+					for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
+					{
+						cl = accessValid(addr, partitionIndex);
+						if(cl != null)
+							break; //assuming a cache line can reside in maximum one partition 
+					}
 					
 					if(cl!=null) {
 						updateStateOfCacheLine(addr, MESI.MODIFIED);

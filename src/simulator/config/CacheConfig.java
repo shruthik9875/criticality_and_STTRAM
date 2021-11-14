@@ -41,11 +41,11 @@ public class CacheConfig
 	public int writeLatency[];
 	
 	public PortType portType;
-	public int readPorts;
-	public int writePorts;
-	public int readWritePorts;
-	public int portReadOccupancy;
-	public int portWriteOccupancy;
+	public int readPorts[];
+	public int writePorts[];
+	public int readWritePorts[];
+	public int portReadOccupancy[];
+	public int portWriteOccupancy[];
 	
 	public int numberOfBuses;
 	public int busOccupancy;
@@ -118,44 +118,44 @@ public class CacheConfig
 		this.writeLatency[partitionIndex] = writeLatency;
 	}
 
-	public int getReadPorts() {
-		return readPorts;
+	public int getReadPorts(int partitionIndex) {
+		return readPorts[partitionIndex];
 	}
 
-	public void setReadPorts(int readPorts) {
-		this.readPorts = readPorts;
+	public void setReadPorts(int readPorts, int partitionIndex) {
+		this.readPorts[partitionIndex] = readPorts;
 	}
 
-	public int getWritePorts() {
-		return writePorts;
+	public int getWritePorts(int partitionIndex) {
+		return writePorts[partitionIndex];
 	}
 
-	public void setWritePorts(int writePorts) {
-		this.writePorts = writePorts;
+	public void setWritePorts(int writePorts, int partitionIndex) {
+		this.writePorts[partitionIndex] = writePorts;
 	}
 
-	public int getReadWritePorts() {
-		return readWritePorts;
+	public int getReadWritePorts(int partitionIndex) {
+		return readWritePorts[partitionIndex];
 	}
 
-	public void setReadWritePorts(int readWritePorts) {
-		this.readWritePorts = readWritePorts;
+	public void setReadWritePorts(int readWritePorts, int partitionIndex) {
+		this.readWritePorts[partitionIndex] = readWritePorts;
 	}
 
-	public int getPortReadOccupancy() {
-		return portReadOccupancy;
+	public int getPortReadOccupancy(int partitionIndex) {
+		return portReadOccupancy[partitionIndex];
 	}
 
-	public void setPortReadOccupancy(int portReadOccupancy) {
-		this.portReadOccupancy = portReadOccupancy;
+	public void setPortReadOccupancy(int portReadOccupancy, int partitionIndex) {
+		this.portReadOccupancy[partitionIndex] = portReadOccupancy;
 	}
 
-	public int getPortWriteOccupancy() {
-		return portWriteOccupancy;
+	public int getPortWriteOccupancy(int partitionIndex) {
+		return portWriteOccupancy[partitionIndex];
 	}
 
-	public void setPortWriteOccupancy(int portWriteOccupancy) {
-		this.portWriteOccupancy = portWriteOccupancy;
+	public void setPortWriteOccupancy(int portWriteOccupancy, int partitionIndex) {
+		this.portWriteOccupancy[partitionIndex] = portWriteOccupancy;
 	}
 
 	protected void setWritePolicy(WritePolicy writePolicy) {

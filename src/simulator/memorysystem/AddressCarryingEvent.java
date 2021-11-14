@@ -16,6 +16,7 @@ public class AddressCarryingEvent extends Event implements Cloneable
 	public int hopLength;
 	public int dn_status=-1; //-1=initial, 1=broadcast, 2=hit, 3=miss
 	public Event parentEvent=null;
+	public int partitionIndex; //which partition to search in
 	public AddressCarryingEvent(EventQueue eventQ, long eventTime,
 			SimulationElement requestingElement,
 			SimulationElement processingElement,
@@ -23,12 +24,14 @@ public class AddressCarryingEvent extends Event implements Cloneable
 		super(eventQ, eventTime, requestingElement, processingElement,
 				requestType, -1);
 		this.address = address;
+		partitionIndex = 0;
 	}
 	
 	public AddressCarryingEvent()
 	{
 		super(null, -1, null, null, RequestType.Cache_Read, -1);
 		this.address = -1;
+		partitionIndex = 0;
 	}
 	
 	public AddressCarryingEvent(long eventId, EventQueue eventQ, long eventTime,
@@ -39,6 +42,7 @@ public class AddressCarryingEvent extends Event implements Cloneable
 				requestType, coreId);
 		this.event_id = eventId;
 		this.address = address;
+		partitionIndex = 0;
 	}
 	
 	public AddressCarryingEvent updateEvent(EventQueue eventQ, long eventTime, 
@@ -63,6 +67,11 @@ public class AddressCarryingEvent extends Event implements Cloneable
 
 	public void setAddress(long address) {
 		this.address = address;
+	}
+	
+	public void setPartitionIndex(int partitionIndex)
+	{
+		this.partitionIndex = partitionIndex;
 	}
 	
 	

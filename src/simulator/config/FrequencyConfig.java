@@ -172,9 +172,9 @@ public class FrequencyConfig {
 		{
 			for(int j = 0; j < SystemConfig.sharedCacheConfigs.get(i).numPartitions; j++)
 			{
-				if(((SystemConfig.sharedCacheConfigs.get(i).writeLatency[j] + SystemConfig.sharedCacheConfigs.get(i).portWriteOccupancy) * SystemConfig.sharedCacheConfigs.get(i).stepSize) > highestLatencyOfAnyElement)
+				if(((SystemConfig.sharedCacheConfigs.get(i).writeLatency[j] + SystemConfig.sharedCacheConfigs.get(i).portWriteOccupancy[j]) * SystemConfig.sharedCacheConfigs.get(i).stepSize) > highestLatencyOfAnyElement)
 				{
-					highestLatencyOfAnyElement = ((SystemConfig.sharedCacheConfigs.get(i).writeLatency[j] + SystemConfig.sharedCacheConfigs.get(i).portWriteOccupancy) * SystemConfig.sharedCacheConfigs.get(i).stepSize);
+					highestLatencyOfAnyElement = ((SystemConfig.sharedCacheConfigs.get(i).writeLatency[j] + SystemConfig.sharedCacheConfigs.get(i).portWriteOccupancy[j]) * SystemConfig.sharedCacheConfigs.get(i).stepSize);
 				}
 			}
 		}

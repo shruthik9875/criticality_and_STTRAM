@@ -504,9 +504,9 @@ public class Statistics {
 		for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
 		{
 			outputFileWriter.write("\nPartition " + partitionIndex);
-			outputFileWriter.write("\n" + name + " Hits\t=\t" + hits[partitionIndex]);
-			outputFileWriter.write("\n" + name + " Full-Misses\t=\t" + misses[partitionIndex]);
-			outputFileWriter.write("\n" + name + " Evictions\t=\t" + evictions[partitionIndex]);
+			outputFileWriter.write("\n\t" + name + " Hits\t=\t" + hits[partitionIndex]);
+			outputFileWriter.write("\n\t" + name + " Full-Misses\t=\t" + misses[partitionIndex]);
+			outputFileWriter.write("\n\t" + name + " Evictions\t=\t" + evictions[partitionIndex]);
 			totalHits += hits[partitionIndex];
 			totalMisses += misses[partitionIndex];
 			totalEvictions += evictions[partitionIndex];
