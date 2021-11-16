@@ -1,6 +1,7 @@
 package pipeline.criticality_subsystem;
 
 import generic.Core;
+import generic.OperationType;
 
 public class CriticalitySubsystem {
 	
@@ -9,6 +10,7 @@ public class CriticalitySubsystem {
 	public PredictorTable[] localSlackPredictorTable;
 	public PredictorTable[] globalSlackPredictorTable;
 	public PredictorTable[] apportionedSlackPredictorTable;
+	public PredictorTable datalinePredictorTable;
 	
 	public CriticalitySubsystem(Core containingCore)
 	{
@@ -17,7 +19,7 @@ public class CriticalitySubsystem {
 				containingCore.getCoreConfig().windowSize,
 				containingCore);
 		
-		this.localSlackPredictorTable = new PredictorTable[250]; //localSlackPredictorTable[i] tells us if a particular PC has a local slack >= i
+		/*this.localSlackPredictorTable = new PredictorTable[250]; //localSlackPredictorTable[i] tells us if a particular PC has a local slack >= i
 		this.globalSlackPredictorTable = new PredictorTable[250];
 		this.apportionedSlackPredictorTable = new PredictorTable[250];
 		
@@ -37,7 +39,12 @@ public class CriticalitySubsystem {
 					containingCore.getCoreConfig().numEntriesPredictorTable,
 					containingCore.getCoreConfig().counterWidth,
 					containingCore.getCoreConfig().counterThreshold);
-		}
+		}*/
+		
+		datalinePredictorTable = new PredictorTable(containingCore.getCoreConfig().counterModel,
+					containingCore.getCoreConfig().numEntriesPredictorTable,
+					containingCore.getCoreConfig().counterWidth,
+					containingCore.getCoreConfig().counterThreshold);
 		
 //		this.localSlackPredictorTable[0] = new PredictorTable(containingCore.getCoreConfig().counterModel,
 //				containingCore.getCoreConfig().numEntriesPredictorTable,
@@ -421,7 +428,7 @@ public class CriticalitySubsystem {
 		{
 			long PC = graph.nodes[i].robEntry.getInstruction().getCISCProgramCounter();
 			
-			int localSlack = graph.nodes[i].localSlack;
+			/*int localSlack = graph.nodes[i].localSlack;
 			for(int j = 0; j < 250; j++)
 			{
 				if(localSlack >= j)
@@ -475,6 +482,20 @@ public class CriticalitySubsystem {
 					{
 						apportionedSlackPredictorTable[j].train(PC, false);
 					}
+				}
+			}*/
+			
+			if(graph.nodes[i].robEntry.getInstruction().getOperationType() == OperationType.load)
+			{
+				if(graph.nodes[i].globalSlack <= 6) //TODO threshold to be configurable
+				{
+					datalinePredictorTable.train(
+							containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(graph.nodes[i].robEntry.getInstruction().getSourceOperand1MemValue()), true);
+				}
+				else
+				{
+					datalinePredictorTable.train(
+							containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(graph.nodes[i].robEntry.getInstruction().getSourceOperand1MemValue()), false);
 				}
 			}
 		}
