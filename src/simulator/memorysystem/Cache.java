@@ -43,6 +43,8 @@ import memorysystem.prefetcher.Power4Prefetcher;
 import memorysystem.prefetcher.Prefetcher;
 import misc.Util;
 import net.NocInterface;
+import pipeline.outoforder.OutOrderCoreMemorySystem;
+import pipeline.outoforder.OutOrderExecutionEngine;
 import config.CacheConfig;
 import config.CacheConfig.PrefetcherType;
 import config.CacheConfig.WritePolicy;
@@ -460,6 +462,9 @@ public class Cache extends SimulationElement {
 				}
 			}
 			
+			if(portAvailableAt < GlobalClock.getCurrentTime())
+				portAvailableAt = GlobalClock.getCurrentTime();
+			
 			portBusyUntil[partitionIndex][portType][portIndex] = portAvailableAt + readOccupancy[partitionIndex] - readOccupancy[0];//occupancy of first partition has already been spent
 			
 			event.setEventTime(portAvailableAt + (readLatency[partitionIndex] - readLatency[0]));//latency of first partition has already been spent
@@ -528,11 +533,24 @@ public class Cache extends SimulationElement {
 		
 		CacheLine cl = this.accessAndMark(addr, curPartition);
 		
+//		if(this.isL1cache())
+//		{
+//			System.out.println("\n" + GlobalClock.getCurrentTime()/24 + " : handleAccess() : " + requestType + " : " + addr);
+//		}
+		
 		// IF HIT
 		if (cl != null) {
+//			if(this.isL1cache())
+//			{
+//				System.out.println("hit : partition " + curPartition);
+//			}
 			hits[curPartition]++;
 			cacheHit(addr, requestType, cl, event);
 		} else {
+//			if(this.isL1cache())
+//			{
+//				System.out.println("miss : partition " + curPartition);
+//			}
 			misses[curPartition]++;
 			curPartition++;
 			if(curPartition < numPartitions)
@@ -611,18 +629,37 @@ public class Cache extends SimulationElement {
 		}
 		
 		//XXX (hybrid-cache) do we want to do any migrations?
-		//to migrate:
-		//(1) remove line from current partition
-		//updateStateOfCacheLine(address, MESI.INVALID);//this function actually invalidates the line in all partitions, if present. but a line is expected to be present in only one partition. 
-		//(2) AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, address);
-		//migrationEvent.partitionIndex = partitionToMoveTo;
-		//scheduleEventForPartition(migrationEvent);
+		/*if(this.isL1cache())
+		{
+			if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
+			{
+				updateStateOfCacheLine(addr, MESI.INVALID);
+				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
+				migrationEvent.partitionIndex = 1;
+				scheduleEventForPartition(migrationEvent);
+			}
+			if(curPartition == 1 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
+			{
+				updateStateOfCacheLine(addr, MESI.INVALID);
+				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
+				migrationEvent.partitionIndex = 0;
+				scheduleEventForPartition(migrationEvent);
+			}
+		}*/
 	}
 	
 	protected int whichPartitionToPlaceLine(long address)
 	{
 		//XXX (hybrid-cache)
-		return 0;
+		if (this.isL1cache() && numPartitions == 2
+				&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
+		{
+			return 1;
+		}
+		else
+		{
+			return 0;
+		}
 	}
 
 	protected void handleMemResponse(AddressCarryingEvent memResponseEvent) {
@@ -1066,6 +1103,26 @@ public class Cache extends SimulationElement {
 					|| (this.nucaType!= NucaType.NONE && ll.isValid() == false)) {
 				fillLine = ll;
 				break;
+			}
+		}
+		
+		// check if there is a non-critical line
+		if(this.isL1cache() && partitionIndex == 0)
+		{
+			for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {
+				double minTimeStamp = Double.MAX_VALUE;
+				int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
+				CacheLine ll = this.lines[partitionIndex][nextIdx];
+				if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(ll.getAddress())) == 0) {
+					if(mshr.isAddrInMSHR(ll.getAddress())==true) {
+						continue;
+					}
+					if (minTimeStamp > ll.getTimestamp()) {
+						minTimeStamp = ll.getTimestamp();
+						fillLine = ll;
+						evicted = true;
+					}
+				}
 			}
 		}
 
