@@ -47,10 +47,14 @@ public class EventQueue
 		//Main.debugPrinter.print("Processing events at time " + GlobalClock.getCurrentTime() + "\n");
 		//System.out.println("Processing events at time " + GlobalClock.getCurrentTime() + "\n");
 
-		while(eventList.isEmpty()==false) {
+		int len = eventList.size();
+		for(int i = 0; i < len; i++) {
 			Event e = eventList.pollFirst();
 			
-			e.getProcessingElement().handleEvent(this, e);
+			if(e.eventTime <= GlobalClock.getCurrentTime())
+				e.getProcessingElement().handleEvent(this, e);
+			else
+				eventList.add(e);
 			
 		}
 	
