@@ -612,6 +612,7 @@ public class Cache extends SimulationElement {
 					noOfRequests--;
 					noOfWritesReceived--;
 					hits[event.partitionIndex]--;
+					
 			}
 			else
 			{

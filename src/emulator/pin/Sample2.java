@@ -1,3 +1,5 @@
+package pin;
+
 class Sample2
 {
    public static int intMethod(int n) {

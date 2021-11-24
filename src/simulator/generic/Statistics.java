@@ -508,9 +508,9 @@ public class Statistics {
 			outputFileWriter.write("\n\t" + name + " Full-Misses\t=\t" + misses[partitionIndex]);
 			outputFileWriter.write("\n\t" + name + " Evictions\t=\t" + evictions[partitionIndex]);
 			totalHits += hits[partitionIndex];
-			totalMisses += misses[partitionIndex];
 			totalEvictions += evictions[partitionIndex];
 		}
+		totalMisses = misses[numPartitions-1];
 		outputFileWriter.write("\n" + name + " Half-Misses\t=\t" + halfmisses);
 		outputFileWriter.write("\n" + name + " Combined-Writes\t=\t" + combinedWrites);
 		if(Cache.toCountCompulsoryMisses)
