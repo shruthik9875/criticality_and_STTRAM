@@ -78,7 +78,7 @@ TDP = 15W
 		<pinpointsFile>/mnt/srishtistr0/scratch/rajshekar/tejas/PinPoints_working_directory/soplex.test.Data/t.sorted</pinpointsFile>
 		<NumInsToIgnore>00000000</NumInsToIgnore>	<!--Ignores these many profilable instructions from the start of the program-->
 		<subsetSim>true</subsetSim>
-		<subsetSimSize>1000000</subsetSimSize>
+		<subsetSimSize>100000</subsetSimSize>
 		<markerFunctions>false</markerFunctions>
 		<startSimMarker>add</startSimMarker>
 		<endSimMarker>sub</endSimMarker>

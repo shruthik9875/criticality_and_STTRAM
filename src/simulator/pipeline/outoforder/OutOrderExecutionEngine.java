@@ -15,6 +15,7 @@ import generic.Instruction;
  * execution engine comprises of : decode logic, ROB, instruction window, register files,
  * rename tables and functional units
  */
+
 public class OutOrderExecutionEngine extends ExecutionEngine {
 
 	//the containing core
@@ -40,6 +41,16 @@ public class OutOrderExecutionEngine extends ExecutionEngine {
 	private RenameTable integerRenameTable;
 	private RenameTable vectorRenameTable;
 
+	
+	public long noOfpredictions;
+
+	public long noOfcriticalloads;
+
+	public long noOfnoncriticalloads;
+
+	public long noOfcriticalloadpredictions;
+
+	public long noOfnoncriticalloadpredictions;
 	//Core-specific memory system (a set of LSQ, TLB and L1 cache)
 	private OutOrderCoreMemorySystem outOrderCoreMemorySystem;
 	

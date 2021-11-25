@@ -12,7 +12,8 @@ import memorysystem.AddressCarryingEvent;
 import memorysystem.CoreMemorySystem;
 import memorysystem.LSQEntryContainingEvent;
 import memorysystem.coherence.Directory;
-
+import pipeline.criticality_subsystem.CriticalitySubsystem;
+import pipeline.criticality_subsystem.Graph;
 public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 	
 	OutOrderExecutionEngine containingExecEngine;
@@ -245,5 +246,45 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 	public long getNumberOfSoftwareWritePrefetches() {
 		return getLsqueue().NoOfSoftwareWritePrefetch;
 	}
-
+	
+	@Override
+	public long gettotalpredictions() {
+		return Graph.totalpredictions;
+	}
+	@Override
+	public long gettotalcriticalloads() {
+		return Graph.criticalloads;
+	}
+	@Override
+	public long gettotalnoncriticalloads() {
+		return Graph.noncriticalloads;
+	}
+	@Override
+	public long gettotalcriticalloadspredictions() {
+		return Graph.criticpredictions;
+    }
+	@Override
+	public long gettotalnoncriticalloadspredictions() {
+		return Graph.noncriticpredictions;
+    }
+	@Override
+	public void settotalpredictions(long numpredictions) {
+		Graph.totalpredictions = numpredictions;
+	}
+	@Override
+	public void settotalcriticalloads(long numcriticalloads) {
+		Graph.criticalloads = numcriticalloads;
+	}
+	@Override
+	public void settotalnoncriticalloads(long numnoncriticalloads) {
+		Graph.noncriticalloads = numnoncriticalloads;
+	}
+	@Override
+	public void settotalcriticalloadspredictions(long numcriticalpredictions) {
+		Graph.criticpredictions = numcriticalpredictions;
+	}
+	@Override
+	public void settotalnoncriticalloadspredictions(long numnoncriticalpredictions) {
+		Graph.noncriticpredictions = numnoncriticalpredictions;
+	}
 }

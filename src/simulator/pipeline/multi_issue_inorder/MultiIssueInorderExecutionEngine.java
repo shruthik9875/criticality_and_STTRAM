@@ -40,6 +40,12 @@ public class MultiIssueInorderExecutionEngine extends ExecutionEngine{
 	public long l2accesses;
 	private int numPipelines;
 
+	public long noOfpredictions;
+	public long noOfcriticalloads;
+	public long noOfnoncriticalloads;
+	public long noOfcriticalloadpredictions;
+	public long noOfnoncriticalloadpredictions;
+	
 	
 	long valueReadyInteger[];
 	long valueReadyFloat[];
@@ -48,6 +54,8 @@ public class MultiIssueInorderExecutionEngine extends ExecutionEngine{
 	StageLatch_MII ifIdLatch,idExLatch,exMemLatch,memWbLatch,wbDoneLatch;
 	
 	public int noOfOutstandingLoads = 0;
+
+	
 
 
 	public MultiIssueInorderExecutionEngine(Core _core, int issueWidth){

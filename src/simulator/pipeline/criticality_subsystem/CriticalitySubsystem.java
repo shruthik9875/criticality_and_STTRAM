@@ -10,7 +10,7 @@ public class CriticalitySubsystem {
 	public PredictorTable[] localSlackPredictorTable;
 	public PredictorTable[] globalSlackPredictorTable;
 	public PredictorTable[] apportionedSlackPredictorTable;
-	public PredictorTable datalinePredictorTable;
+	public static PredictorTable datalinePredictorTable;
 	
 	public CriticalitySubsystem(Core containingCore)
 	{

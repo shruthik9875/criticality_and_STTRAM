@@ -15,7 +15,7 @@ import pipeline.outoforder.OutOrderExecutionEngine;
 import pipeline.outoforder.ReorderBufferEntry;
 
 public class Graph {
-	
+	public CriticalitySubsystem criticalitySubsystem;
 	public GraphModel graphModel;
 	public int windowSize;
 	Node nodes[];
@@ -29,6 +29,17 @@ public class Graph {
 	int ROBSize;
 	
 	int insertCounter;
+	
+	int slack=0;
+	public static long criticalloads=0;
+	public static long noncriticalloads=0;
+	public static long totalpredictions=0;
+	public static long criticpredictions=0;
+	public static long noncriticpredictions=0;
+	
+	public long memadd;
+	public long cacheadd;
+	public boolean linecriticality=false;
 	
 	HashMap<Long, SlackCounters> slackCountsForDump;
 	int slideCount;
@@ -445,6 +456,43 @@ public class Graph {
 				else
 					counter.apportionedSlackCounts[SlackCounters.counterSize-1]++;
 			}
+			if(nodes[i].robEntry.getInstruction().getOperationType()==OperationType.load) {
+				slack=nodes[i].globalSlack;
+				System.out.println("measured slack="+slack);
+				totalpredictions++;
+				System.out.println("increment prediction="+totalpredictions);
+				memadd= nodes[i].robEntry.getInstruction().getSourceOperand1MemValue();
+				cacheadd=containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(memadd);
+				System.out.println("cacheline address="+String.format("0x%016X",cacheadd));
+				if(slack<=6) 
+				{
+				criticalloads++;
+				System.out.println("critical loads increment="+criticalloads);
+				linecriticality=true;
+				
+				if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 0) {
+					criticpredictions++;
+					System.out.println("increment critic prediction="+criticpredictions);
+				}
+				else
+					System.out.println("misprediction");
+				}
+				else 	
+				{
+					noncriticalloads++;
+					System.out.println("non critical loads increment="+noncriticalloads);
+					linecriticality=false;
+					
+					if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 1) {
+						noncriticpredictions++;
+						System.out.println("increment noncritic prediction="+noncriticpredictions);
+					}
+					else
+						System.out.println("misprediction");
+				}
+			
+			
+		}
 		}
 
 		if(graphModel != GraphModel.Fields) //TODO sanity check 1 case happens often in fields. assumed as sane. needs more thought!

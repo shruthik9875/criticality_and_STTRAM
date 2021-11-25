@@ -247,4 +247,15 @@ public abstract class CoreMemorySystem extends SimulationElement
 	public abstract void setNumberOfLoads(long numLoads);	
 	public abstract void setNumberOfStores(long numStores);	
 	public abstract void setNumberOfValueForwardings(long numValueForwardings);
+	
+	public abstract long gettotalpredictions();
+	public abstract long gettotalcriticalloads();
+	public abstract long gettotalcriticalloadspredictions();
+	public abstract long gettotalnoncriticalloads();
+	public abstract long gettotalnoncriticalloadspredictions();
+	public abstract void settotalpredictions(long numpredictions);
+	public abstract void settotalcriticalloads(long numcriticalloads);
+	public abstract void settotalcriticalloadspredictions(long numcriticalpredictions);
+	public abstract void settotalnoncriticalloads(long numnoncriticalloads);
+	public abstract void settotalnoncriticalloadspredictions(long numnoncriticalpredictions);
 }

@@ -203,4 +203,46 @@ public class InorderCoreMemorySystem_MII extends CoreMemorySystem {
 		return NoOfSoftwareWritePrefetch;
 	}
 
+	
+	
+	@Override
+	public long gettotalpredictions() {
+		return containingExecEngine.noOfpredictions;
+	}
+	@Override
+	public long gettotalcriticalloads() {
+		return containingExecEngine.noOfcriticalloads;
+	}
+	@Override
+	public long gettotalnoncriticalloads() {
+		return containingExecEngine.noOfnoncriticalloads;
+	}
+	@Override
+	public long gettotalcriticalloadspredictions() {
+		return containingExecEngine.noOfcriticalloadpredictions;
+    }
+	@Override
+	public long gettotalnoncriticalloadspredictions() {
+		return containingExecEngine.noOfnoncriticalloadpredictions;
+    }
+	@Override
+	public void settotalpredictions(long numpredictions) {
+		containingExecEngine.noOfpredictions = numpredictions;
+	}
+	@Override
+	public void settotalcriticalloads(long numcriticalloads) {
+		containingExecEngine.noOfcriticalloads = numcriticalloads;
+	}
+	@Override
+	public void settotalnoncriticalloads(long numnoncriticalloads) {
+		containingExecEngine.noOfnoncriticalloads = numnoncriticalloads;
+	}
+	@Override
+	public void settotalcriticalloadspredictions(long numcriticalpredictions) {
+		containingExecEngine.noOfcriticalloadpredictions = numcriticalpredictions;
+	}
+	@Override
+	public void settotalnoncriticalloadspredictions(long numnoncriticalpredictions) {
+		containingExecEngine.noOfnoncriticalloadpredictions = numnoncriticalpredictions;
+	}
 }

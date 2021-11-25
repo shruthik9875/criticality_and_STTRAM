@@ -350,6 +350,27 @@ public class Statistics {
 				outputFileWriter.write("Software write prefetches\t\t=\t" + coreMemSys[i].getNumberOfSoftwareWritePrefetches() + "\n");
 				outputFileWriter.write("LSQ forwardings\t=\t" + coreMemSys[i].getNumberOfValueForwardings() + "\n");
 				
+				
+				//criticality predictor stats
+				outputFileWriter.write("criticality predictor stats\n");
+				outputFileWriter.write("\n");
+				CoreConfig coreConfig = SystemConfig.core[i];		
+				outputFileWriter.write("criticality predictor = " + coreConfig.graphModel + "\n");
+				outputFileWriter.write("counter model = " + coreConfig.counterModel + "\n");
+				outputFileWriter.write("counter width = " + coreConfig.counterWidth + "\n");
+				outputFileWriter.write("counter threshold = " + coreConfig.counterThreshold + "\n");
+				outputFileWriter.write("numEntriesPredictorTable = " + coreConfig.numEntriesPredictorTable + "\n");
+				outputFileWriter.write("\n");
+				outputFileWriter.write("total predictions  = " +coreMemSys[i].gettotalpredictions()+"\n");
+				outputFileWriter.write("total critical loads = " +coreMemSys[i].gettotalcriticalloads()+"\n");
+				outputFileWriter.write("total critical loads predictions = " +coreMemSys[i].gettotalcriticalloadspredictions()+"\n");
+				outputFileWriter.write("total non critical loads = " +coreMemSys[i].gettotalnoncriticalloads()+"\n");
+				outputFileWriter.write("total non critical loads predictions = " +coreMemSys[i].gettotalnoncriticalloadspredictions()+"\n");
+				outputFileWriter.write("critical loads prediction\t=\t = " + formatDouble((double)((double)(double)coreMemSys[i].gettotalcriticalloadspredictions()/(double)coreMemSys[i].gettotalcriticalloads())*100)+"%\n");
+				outputFileWriter.write("critical loads misprediction\t=\t = " + formatDouble((double)((double)1-(double)coreMemSys[i].gettotalcriticalloadspredictions()/(double)coreMemSys[i].gettotalcriticalloads())*100)+"%\n");
+				outputFileWriter.write("noncritical loads prediction\t=\t = " + formatDouble((double)((double)(double)coreMemSys[i].gettotalnoncriticalloadspredictions()/(double)coreMemSys[i].gettotalnoncriticalloads())*100)+"%\n");
+				outputFileWriter.write("noncritical loads misprediction\t=\t = " + formatDouble((double)((double)1-(double)coreMemSys[i].gettotalnoncriticalloadspredictions()/(double)coreMemSys[i].gettotalnoncriticalloads())*100)+"%\n");
+							
 				printCacheStatistics("iTLB[" + i + "]", coreMemSys[i].getiTLB().getTlbHits(), coreMemSys[i].getiTLB().getTlbMisses());
 				printCacheStatistics("dTLB[" + i + "]", coreMemSys[i].getdTLB().getTlbHits(), coreMemSys[i].getdTLB().getTlbMisses());
 				
