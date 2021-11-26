@@ -135,6 +135,17 @@ public class Cache extends SimulationElement {
 		return mshr.isMSHRFull(addr);
 	}
 	
+	private int maximumNumberOfOutstandingWrites;
+	protected int numberOfOutstandingWrites;
+	public void incrementNumberOfOutstandingWrites()
+	{
+		numberOfOutstandingWrites++;
+	}
+	public boolean canCacheAcceptWriteRequest()
+	{
+		return (numberOfOutstandingWrites < maximumNumberOfOutstandingWrites);
+	}
+	
 	public Cache(String cacheName, int id, CacheConfig cacheParameters,
 			CoreMemorySystem containingMemSys) {
 		
@@ -254,6 +265,7 @@ public class Cache extends SimulationElement {
 		makeCache(cacheParameters.isDirectory);
 
 		this.mshr = new MSHR(cacheConfig.mshrSize, blockSizeBits, this);
+		maximumNumberOfOutstandingWrites = cacheConfig.mshrSize;
 
 		this.nucaType = cacheParameters.nucaType;
 
@@ -300,6 +312,10 @@ public class Cache extends SimulationElement {
 		RequestType requestType = event.getRequestType();
 		
 		noOfAccesses++;
+		
+		if (requestType == RequestType.Cache_Write) {
+			numberOfOutstandingWrites--;
+		}
 		
 		if(mshr.isAddrInMSHR(addr) && 
 			(requestType==RequestType.Cache_Read || requestType==RequestType.Cache_Write || requestType==RequestType.EvictCacheLine)) {
@@ -722,6 +738,10 @@ public class Cache extends SimulationElement {
 				event = new AddressCarryingEvent(c.getEventQueue(), 0, this, c,
 						requestType, addr);
 				addEventAtLowerCache(event, c);
+				if(requestType == RequestType.Cache_Write)
+				{
+					c.incrementNumberOfOutstandingWrites();
+				}
 			}
 		} else {
 			Core core0 = ArchitecturalComponent.getCores()[0];

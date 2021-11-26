@@ -6,6 +6,7 @@ import generic.Event;
 import generic.EventQueue;
 import generic.RequestType;
 import memorysystem.AddressCarryingEvent;
+import memorysystem.Cache;
 import memorysystem.CoreMemorySystem;
 
 public class InorderCoreMemorySystem_MII extends CoreMemorySystem {
@@ -47,6 +48,18 @@ public class InorderCoreMemorySystem_MII extends CoreMemorySystem {
 		
 		if(l1Cache.isBusy(address)) {
 			return false;
+		}
+		if(requestType == RequestType.Cache_Write)
+		{
+			Cache c = l1Cache;
+			while(c != null)
+			{
+				if(c.canCacheAcceptWriteRequest() == false)
+					return false;
+				
+				c = c.nextLevel;
+			}
+			this.l1Cache.incrementNumberOfOutstandingWrites();
 		}
 		
 		this.l1Cache.getPort().put(addressEvent);

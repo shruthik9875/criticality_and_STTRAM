@@ -9,6 +9,7 @@ import generic.RequestType;
 import generic.SimulationElement;
 import main.ArchitecturalComponent;
 import memorysystem.AddressCarryingEvent;
+import memorysystem.Cache;
 import memorysystem.CoreMemorySystem;
 import memorysystem.LSQEntryContainingEvent;
 import memorysystem.coherence.Directory;
@@ -109,6 +110,18 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		
 		if(l1Cache.isBusy(address)) {
 			return false;
+		}
+		if(requestType == RequestType.Cache_Write)
+		{
+			Cache c = l1Cache;
+			while(c != null)
+			{
+				if(c.canCacheAcceptWriteRequest() == false)
+					return false;
+				
+				c = c.nextLevel;
+			}
+			this.l1Cache.incrementNumberOfOutstandingWrites();
 		}
 		
 		this.l1Cache.getPort().put(addressEvent);		
