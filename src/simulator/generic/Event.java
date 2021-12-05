@@ -13,7 +13,7 @@ import memorysystem.MemorySystem;
  */
 public abstract class Event implements Cloneable
 {
-	protected long eventTime;
+	protected  long eventTime;
 	protected EventQueue eventQ;
 	protected RequestType requestType;
 	private long priority;
@@ -120,7 +120,7 @@ public abstract class Event implements Cloneable
 		return 0;
 	}
 
-	public long getEventTime() {
+	public  long getEventTime() {
 		return eventTime;
 	}
 

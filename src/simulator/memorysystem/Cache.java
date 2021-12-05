@@ -311,6 +311,13 @@ public class Cache extends SimulationElement {
 		long addr = ((AddressCarryingEvent) event).getAddress();
 		RequestType requestType = event.getRequestType();
 		
+		/*if(e.serializationID==402319){
+			
+			System.out.println("current time="+GlobalClock.currentTime);
+			System.out.println("event time="+event.getEventTime());
+			System.out.println("event address="+addr);
+			System.out.println("request type="+requestType);
+		}*/
 		noOfAccesses++;
 		
 		if (requestType == RequestType.Cache_Write) {
@@ -547,7 +554,13 @@ public class Cache extends SimulationElement {
 
 		int curPartition = event.partitionIndex;
 		
-		CacheLine cl = this.accessAndMark(addr, curPartition);
+		CacheLine cl = null;
+		for(int i = curPartition; i >= 0; i--)
+		{
+			cl = this.accessAndMark(addr, i);
+			if(cl != null)
+				break;
+		}
 		
 //		if(this.isL1cache())
 //		{
@@ -682,6 +695,11 @@ public class Cache extends SimulationElement {
 	protected void handleMemResponse(AddressCarryingEvent memResponseEvent) {
 		
 		long addr = memResponseEvent.getAddress();
+		/*if(getLineAddress(140724890864448l)==getLineAddress(addr))
+		{
+			System.out.println("............");
+		}*/
+		
 		int partitionToPlaceLineIn;
 		if(memResponseEvent.partitionIndex == 0)
 		{
@@ -1095,6 +1113,8 @@ public class Cache extends SimulationElement {
 	public CacheLine fill(long addr, MESI stateToSet, int partitionIndex) // Returns a copy of the
 														// evicted line
 	{
+		if(GlobalClock.currentTime==31722960)
+			System.out.println("............");
 		//XXX (hybrid-cache) factor in criticality in the eviction policy
 		CacheLine evictedLine = null;
 		/* compute startIdx and the tag */
@@ -1167,7 +1187,10 @@ public class Cache extends SimulationElement {
 		}
 
 		if (fillLine == null) {
+			//System.out.println("event id="+e.serializationID);
 			misc.Error.showErrorAndExit("Unholy mess !!");
+			
+			
 		}
 
 		/* if there has been an eviction */
@@ -1225,6 +1248,8 @@ public class Cache extends SimulationElement {
 							sendAnEventFromMeToCache(addr, c, RequestType.EvictCacheLine);
 						}
 					}
+					
+					cl.setAddress(-1);
 				} else {
 					// If you are not below coherence, then keep the same state in the previous level caches
 					// This ensures that the caches in the same core have the same MESI state
