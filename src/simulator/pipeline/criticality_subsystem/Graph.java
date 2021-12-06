@@ -458,37 +458,37 @@ public class Graph {
 			}
 			if(nodes[i].robEntry.getInstruction().getOperationType()==OperationType.load) {
 				slack=nodes[i].globalSlack;
-				System.out.println("measured slack="+slack);
+				//System.out.println("measured slack="+slack);
 				totalpredictions++;
-				System.out.println("increment prediction="+totalpredictions);
+				//System.out.println("increment prediction="+totalpredictions);
 				memadd= nodes[i].robEntry.getInstruction().getSourceOperand1MemValue();
 				cacheadd=containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(memadd);
-				System.out.println("cacheline address="+String.format("0x%016X",cacheadd));
+				//System.out.println("cacheline address="+String.format("0x%016X",cacheadd));
 				if(slack<=6) 
 				{
 				criticalloads++;
-				System.out.println("critical loads increment="+criticalloads);
+				//System.out.println("critical loads increment="+criticalloads);
 				linecriticality=true;
 				
 				if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 0) {
 					criticpredictions++;
-					System.out.println("increment critic prediction="+criticpredictions);
+					//System.out.println("increment critic prediction="+criticpredictions);
 				}
-				else
-					System.out.println("misprediction");
+				//else
+					//System.out.println("misprediction");
 				}
 				else 	
 				{
 					noncriticalloads++;
-					System.out.println("non critical loads increment="+noncriticalloads);
+					//System.out.println("non critical loads increment="+noncriticalloads);
 					linecriticality=false;
 					
 					if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 1) {
 						noncriticpredictions++;
-						System.out.println("increment noncritic prediction="+noncriticpredictions);
+						//System.out.println("increment noncritic prediction="+noncriticpredictions);
 					}
-					else
-						System.out.println("misprediction");
+					//else
+						//System.out.println("misprediction");
 				}
 			
 			

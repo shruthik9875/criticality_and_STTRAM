@@ -14,7 +14,7 @@ import config.SystemConfig;
 
 public class GlobalClock {
 	
-	static long currentTime = 0;
+	public static long currentTime = 0;
 	static int stepSize = 1;
 	public static long effectiveGlobalClockFrequency;
 

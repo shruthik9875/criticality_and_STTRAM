@@ -15,13 +15,14 @@ public class EventQueue
 	public static int queueSize = 1024;
 	LinkedList<Event> myPriorityQueue[];
 	int head = 0;
-	
+	LinkedList<Event> tmpQueue;
 	public EventQueue() 
 	{
 		myPriorityQueue = (LinkedList<Event>[]) Array.newInstance(LinkedList.class, queueSize);
 		for(int i=0; i<queueSize; i++) {
 			myPriorityQueue[i] = new LinkedList<Event>(); 
 		}
+		tmpQueue = new LinkedList<Event>();
 	}
 	
 	int getIndex(long index) {
@@ -47,17 +48,19 @@ public class EventQueue
 		//Main.debugPrinter.print("Processing events at time " + GlobalClock.getCurrentTime() + "\n");
 		//System.out.println("Processing events at time " + GlobalClock.getCurrentTime() + "\n");
 
-		int len = eventList.size();
-		for(int i = 0; i < len; i++) {
+		while(eventList.isEmpty()==false) {
 			Event e = eventList.pollFirst();
 			
 			if(e.eventTime <= GlobalClock.getCurrentTime())
 				e.getProcessingElement().handleEvent(this, e);
 			else
-				eventList.add(e);
+				tmpQueue.add(e);
 			
 		}
-	
+		while(tmpQueue.isEmpty() == false)
+		{
+			eventList.add(tmpQueue.pollFirst());
+		}
 		head = (head + 1) % queueSize;
 		
 	}
