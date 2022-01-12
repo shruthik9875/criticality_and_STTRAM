@@ -464,13 +464,13 @@ public class Graph {
 				memadd= nodes[i].robEntry.getInstruction().getSourceOperand1MemValue();
 				cacheadd=containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(memadd);
 				//System.out.println("cacheline address="+String.format("0x%016X",cacheadd));
-				if(slack<=6) 
+				if(slack<=10) 
 				{
 				criticalloads++;
 				//System.out.println("critical loads increment="+criticalloads);
 				linecriticality=true;
 				
-				if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 0) {
+				if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 1) {
 					criticpredictions++;
 					//System.out.println("increment critic prediction="+criticpredictions);
 				}
@@ -483,7 +483,7 @@ public class Graph {
 					//System.out.println("non critical loads increment="+noncriticalloads);
 					linecriticality=false;
 					
-					if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 1) {
+					if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 0) {
 						noncriticpredictions++;
 						//System.out.println("increment noncritic prediction="+noncriticpredictions);
 					}

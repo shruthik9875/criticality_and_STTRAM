@@ -76,9 +76,9 @@ TDP = 15W
 		<Broadcast>false</Broadcast>
 		<pinpointsSim>false</pinpointsSim>
 		<pinpointsFile>/mnt/srishtistr0/scratch/rajshekar/tejas/PinPoints_working_directory/soplex.test.Data/t.sorted</pinpointsFile>
-		<NumInsToIgnore>00000000</NumInsToIgnore>	<!--Ignores these many profilable instructions from the start of the program-->
+		<NumInsToIgnore>05000000</NumInsToIgnore>	<!--Ignores these many profilable instructions from the start of the program-->
 		<subsetSim>true</subsetSim>
-		<subsetSimSize>100000</subsetSimSize>
+		<subsetSimSize>5000000</subsetSimSize>
 		<markerFunctions>false</markerFunctions>
 		<startSimMarker>add</startSimMarker>
 		<endSimMarker>sub</endSimMarker>
@@ -468,6 +468,8 @@ TDP = 15W
 				<ApportioningStrategy>None</ApportioningStrategy>
 				<CounterModel>Fields</CounterModel>
 				<CounterWidth>6</CounterWidth>
+				<Increment>8</Increment>
+				<Decrement>1</Decrement>
 				<NumEntriesPredictorTable>16384</NumEntriesPredictorTable>
 				<CounterThreshold>8</CounterThreshold>
 				<CriticalityDump>false</CriticalityDump>
@@ -621,23 +623,23 @@ TDP = 15W
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
-		<Size>32768</Size>					<!--In Bytes-->
-		<ReadLatency>4</ReadLatency>				<!--In clock cycles-->
-		<WriteLatency>4</WriteLatency>				<!--In clock cycles-->
-		<ReadPorts>1</ReadPorts>
+		<Size>16384</Size>					<!--In Bytes-->
+		<ReadLatency>3</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>3</WriteLatency>				<!--In clock cycles-->
+		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>
 		<ReadWritePorts>0</ReadWritePorts>
 		<PortReadOccupancy>1</PortReadOccupancy>
-		<PortWriteOccupancy>2</PortWriteOccupancy>
+		<PortWriteOccupancy>1</PortWriteOccupancy>
 		<Associativity>8</Associativity>
-		<Size>65536</Size>					<!--In Bytes-->
-		<ReadLatency>6</ReadLatency>				<!--In clock cycles-->
-		<WriteLatency>60</WriteLatency>				<!--In clock cycles-->
-		<ReadPorts>1</ReadPorts>
+		<Size>32768</Size>					<!--In Bytes-->
+		<ReadLatency>8</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>105</WriteLatency>				<!--In clock cycles-->
+		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>
 		<ReadWritePorts>0</ReadWritePorts>
-		<PortReadOccupancy>1</PortReadOccupancy>
-		<PortWriteOccupancy>10</PortWriteOccupancy>
+		<PortReadOccupancy>4</PortReadOccupancy>
+		<PortWriteOccupancy>4</PortWriteOccupancy>
 		<Coherence>None</Coherence>			<!--Coherence of level (N : None, S : Snoopy, D : Directory)-->
 		<Prefetcher>Power4</Prefetcher>
 		<NumBuses>1</NumBuses>			<!--Coherence of level (N : None, S : Snoopy, D : Directory)-->
@@ -661,11 +663,11 @@ TDP = 15W
 		<ReadLatency>12</ReadLatency>				<!--In clock cycles-->
 		<WriteLatency>12</WriteLatency>				<!--In clock cycles-->
 		<PortType>FCFS</PortType>				<!--Type of access ports in the Cache (UL : Unlimited; FCFS : First Come First Serve; PR : Priority port)-->
-		<ReadPorts>0</ReadPorts>
-		<WritePorts>0</WritePorts>
-		<ReadWritePorts>1</ReadWritePorts>
-		<PortReadOccupancy>1</PortReadOccupancy>
-		<PortWriteOccupancy>1</PortWriteOccupancy>
+		<ReadPorts>1</ReadPorts>
+		<WritePorts>1</WritePorts>
+		<ReadWritePorts>0</ReadWritePorts>
+		<PortReadOccupancy>2</PortReadOccupancy>
+		<PortWriteOccupancy>4</PortWriteOccupancy>
 		<Coherence>None</Coherence>			<!--Coherence of level (N : None, S : Snoopy, D : Directory)-->
 		<Prefetcher>None</Prefetcher>
 		<NumBuses>1</NumBuses>			<!--Coherence of level (N : None, S : Snoopy, D : Directory)-->

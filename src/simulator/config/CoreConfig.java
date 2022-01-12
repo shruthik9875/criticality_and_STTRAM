@@ -169,6 +169,8 @@ public class CoreConfig
 	public ApportioningStrategy apportioningStrategy;
 	public CounterModel counterModel;
 	public int counterWidth;
+	public int Increment;
+	public int Decrement;
 	public int numEntriesPredictorTable;
 	public int counterThreshold;
 	public boolean criticalityDump;
@@ -220,6 +222,7 @@ public class CoreConfig
 	public EnergyConfig BitScanPower;
 	public EnergyConfig VectorShufflePower;
 	public EnergyConfig LEAPower;
+	
 	
 	public int getICacheLatency() {
 		int latency = 0;

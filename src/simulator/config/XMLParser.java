@@ -822,6 +822,8 @@ public class XMLParser
 					core.counterModel = CounterModel.Probabilistic;
 				}
 				core.counterWidth = Integer.parseInt(getImmediateString("CounterWidth", criticalityElmnt));
+				core.Increment = Integer.parseInt(getImmediateString("Increment", criticalityElmnt));
+				core.Decrement = Integer.parseInt(getImmediateString("Decrement", criticalityElmnt));
 				core.numEntriesPredictorTable = Integer.parseInt(getImmediateString("NumEntriesPredictorTable", criticalityElmnt));
 				core.counterThreshold = Integer.parseInt(getImmediateString("CounterThreshold", criticalityElmnt));
 				core.criticalityDump = Boolean.parseBoolean(getImmediateString("CriticalityDump", criticalityElmnt));

@@ -42,6 +42,8 @@ public class CriticalitySubsystem {
 		}*/
 		
 		datalinePredictorTable = new PredictorTable(containingCore.getCoreConfig().counterModel,
+				    containingCore.getCoreConfig().Increment, 
+				    containingCore.getCoreConfig().Decrement,
 					containingCore.getCoreConfig().numEntriesPredictorTable,
 					containingCore.getCoreConfig().counterWidth,
 					containingCore.getCoreConfig().counterThreshold);
@@ -487,7 +489,7 @@ public class CriticalitySubsystem {
 			
 			if(graph.nodes[i].robEntry.getInstruction().getOperationType() == OperationType.load)
 			{
-				if(graph.nodes[i].globalSlack <= 6) //TODO threshold to be configurable
+				if(graph.nodes[i].globalSlack <= 10) //TODO threshold to be configurable
 				{
 					datalinePredictorTable.train(
 							containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(graph.nodes[i].robEntry.getInstruction().getSourceOperand1MemValue()), true);

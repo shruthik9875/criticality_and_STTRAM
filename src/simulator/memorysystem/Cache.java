@@ -115,7 +115,8 @@ public class Cache extends SimulationElement {
 	public long evictions[];
 	public boolean debug = false;
 	public NucaType nucaType;
-	
+	int srammig=0;
+	int sttrammig=0;
 	public long invalidAccesses = 0;
 
 	CacheEnergyConfig energy;
@@ -659,23 +660,29 @@ public class Cache extends SimulationElement {
 		}
 		
 		//XXX (hybrid-cache) do we want to do any migrations?
-		/*if(this.isL1cache())
+		if(this.isL1cache())
 		{
+			//if(curPartition==0 && hits[curPartition]%10==0) {
 			if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
 			{
+				//srammig++;
 				updateStateOfCacheLine(addr, MESI.INVALID);
 				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
 				migrationEvent.partitionIndex = 1;
 				scheduleEventForPartition(migrationEvent);
 			}
+			//}
 			if(curPartition == 1 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
 			{
+				//sttrammig++;
 				updateStateOfCacheLine(addr, MESI.INVALID);
 				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
 				migrationEvent.partitionIndex = 0;
 				scheduleEventForPartition(migrationEvent);
 			}
-		}*/
+			//System.out.println("migrations in sram"+srammig);
+			//System.out.println("migrations in sttram"+sttrammig);
+		}
 	}
 	
 	protected int whichPartitionToPlaceLine(long address)

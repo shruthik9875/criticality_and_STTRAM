@@ -1,0 +1,326 @@
+[Configuration]
+
+EmulatorType: none
+Benchmark:  
+Schedule: Thu Dec 16 07:56:43 IST 2021
+
+[Translator Statistics]
+
+Java thread	=	0
+Data Read	=	0 bytes
+Number of micro-ops		=	0
+Number of handled CISC instructions	=	0
+Number of PIN CISC instructions	=	0
+Static coverage		=	0.0000 %
+Dynamic Coverage	=	NaN %
+
+
+[Timing Statistics]
+
+Total Execution Time		=	1903 microseconds
+
+Total Instructions per Second		=	0.0000		in terms of micro-ops
+Total Instructions per Second		=	0.0000		in terms of CISC instructions
+
+core		=	0
+Pipeline: outOfOrder
+instructions executed	=	4999517
+cycles taken	=	4757660 cycles
+IPC		=	1.0508		in terms of micro-ops
+IPC		=	0.0000		in terms of CISC instructions
+core frequency	=	2500 MHz
+time taken	=	1903.0640 microseconds
+
+number of branches	=	553531
+number of mispredicted branches	=	26592
+branch predictor accuracy	=	95.1959 %
+number of jumps	=	171339
+number of mispredicted jump targets	=	5611
+target predictor accuracy	=	96.7252 %
+
+predictor type = TAGE
+PC bits = 8
+BHR size = 16
+Saturating bits = 2
+
+Nothing executed on core 1
+
+
+[Memory System Statistics]
+
+[Per core statistics]
+
+core		=	0
+Memory Requests	=	1291709
+Loads		=	1077852
+Stores		=	213857
+Software read prefetches		=	0
+Software write prefetches		=	0
+LSQ forwardings	=	147272
+criticality predictor stats
+
+criticality predictor = Fields
+counter model = Fields
+counter width = 3
+counter threshold = 1
+numEntriesPredictorTable = 16384
+
+total predictions  = 1077750
+total critical loads = 310424
+total critical loads predictions = 54588
+total non critical loads = 767326
+total non critical loads predictions = 390458
+critical loads prediction	=	 = 17.5850%
+critical loads misprediction	=	 = 82.4150%
+noncritical loads prediction	=	 = 50.8855%
+noncritical loads misprediction	=	 = 49.1145%
+
+
+iTLB[0] Hits	=	2845573
+iTLB[0] Misses	=	21
+iTLB[0] Accesses	=	2845594
+iTLB[0] Hit-Rate	=	1.0000
+iTLB[0] Miss-Rate	=	0.0000
+
+dTLB[0] Hits	=	1204456
+dTLB[0] Misses	=	87234
+dTLB[0] Accesses	=	1291690
+dTLB[0] Hit-Rate	=	0.9325
+dTLB[0] Miss-Rate	=	0.0675
+
+I1[0] Requests	=	2845584
+I1[0] Accesses	=	2845668
+Partition 0
+	I1[0] Hits	=	2845190
+	I1[0] Full-Misses	=	61
+	I1[0] Evictions	=	0
+I1[0] Half-Misses	=	333
+I1[0] Combined-Writes	=	0
+I1[0] Hit-Rate	=	0.99986154
+I1[0] Miss-Rate	=	1.3846015E-4
+I1[0] AvgNumEventsInMSHR	=	0.0199
+I1[0] AvgNumEventsInMSHREntry	=	6.3736
+
+
+L1[0] Requests	=	1144393
+L1[0] Accesses	=	1460713
+Partition 0
+	L1[0] Hits	=	369283
+	L1[0] Full-Misses	=	734749
+	L1[0] Evictions	=	71601
+Partition 1
+	L1[0] Hits	=	542731
+	L1[0] Full-Misses	=	141292
+	L1[0] Evictions	=	99817
+L1[0] Half-Misses	=	91087
+L1[0] Combined-Writes	=	10911
+L1[0] Hit-Rate	=	0.7969413
+L1[0] Miss-Rate	=	0.20305873
+L1[0] AvgNumEventsInMSHR	=	5.2072
+L1[0] AvgNumEventsInMSHREntry	=	1.2983
+
+
+L2[0] Requests	=	401648
+L2[0] Accesses	=	599104
+Partition 0
+	L2[0] Hits	=	258620
+	L2[0] Full-Misses	=	133523
+	L2[0] Evictions	=	161854
+L2[0] Half-Misses	=	9505
+L2[0] Combined-Writes	=	74
+L2[0] Hit-Rate	=	0.6438971
+L2[0] Miss-Rate	=	0.35610285
+L2[0] AvgNumEventsInMSHR	=	3.8587
+L2[0] AvgNumEventsInMSHREntry	=	1.0523
+
+core		=	1
+Memory Requests	=	0
+Loads		=	0
+Stores		=	0
+Software read prefetches		=	0
+Software write prefetches		=	0
+LSQ forwardings	=	0
+criticality predictor stats
+
+criticality predictor = Fields
+counter model = Fields
+counter width = 3
+counter threshold = 1
+numEntriesPredictorTable = 16384
+
+total predictions  = 1077750
+total critical loads = 310424
+total critical loads predictions = 54588
+total non critical loads = 767326
+total non critical loads predictions = 390458
+critical loads prediction	=	 = 17.5850%
+critical loads misprediction	=	 = 82.4150%
+noncritical loads prediction	=	 = 50.8855%
+noncritical loads misprediction	=	 = 49.1145%
+
+
+iTLB[1] Hits	=	0
+iTLB[1] Misses	=	0
+iTLB[1] Accesses	=	0
+iTLB[1] Hit-Rate	=	NaN
+iTLB[1] Miss-Rate	=	NaN
+
+dTLB[1] Hits	=	0
+dTLB[1] Misses	=	0
+dTLB[1] Accesses	=	0
+dTLB[1] Hit-Rate	=	NaN
+dTLB[1] Miss-Rate	=	NaN
+
+I1[1] Requests	=	0
+I1[1] Accesses	=	0
+Partition 0
+	I1[1] Hits	=	0
+	I1[1] Full-Misses	=	0
+	I1[1] Evictions	=	0
+I1[1] Half-Misses	=	0
+I1[1] Combined-Writes	=	0
+I1[1] Hit-Rate	=	NaN
+I1[1] Miss-Rate	=	NaN
+I1[1] AvgNumEventsInMSHR	=	0.0000
+I1[1] AvgNumEventsInMSHREntry	=	NaN
+
+
+L1[1] Requests	=	0
+L1[1] Accesses	=	0
+Partition 0
+	L1[1] Hits	=	0
+	L1[1] Full-Misses	=	0
+	L1[1] Evictions	=	0
+Partition 1
+	L1[1] Hits	=	0
+	L1[1] Full-Misses	=	0
+	L1[1] Evictions	=	0
+L1[1] Half-Misses	=	0
+L1[1] Combined-Writes	=	0
+L1[1] Hit-Rate	=	NaN
+L1[1] Miss-Rate	=	NaN
+L1[1] AvgNumEventsInMSHR	=	0.0000
+L1[1] AvgNumEventsInMSHREntry	=	NaN
+
+
+L2[1] Requests	=	0
+L2[1] Accesses	=	0
+Partition 0
+	L2[1] Hits	=	0
+	L2[1] Full-Misses	=	0
+	L2[1] Evictions	=	0
+L2[1] Half-Misses	=	0
+L2[1] Combined-Writes	=	0
+L2[1] Hit-Rate	=	NaN
+L2[1] Miss-Rate	=	NaN
+L2[1] AvgNumEventsInMSHR	=	0.0000
+L2[1] AvgNumEventsInMSHREntry	=	NaN
+
+
+
+[Shared Caches]
+
+
+
+L3[0] Requests	=	197489
+L3[0] Accesses	=	319171
+Partition 0
+	L3[0] Hits	=	124004
+	L3[0] Full-Misses	=	63341
+	L3[0] Evictions	=	22754
+L3[0] Half-Misses	=	10144
+L3[0] Combined-Writes	=	0
+L3[0] Hit-Rate	=	0.62790334
+L3[0] Miss-Rate	=	0.3720967
+L3[0] AvgNumEventsInMSHR	=	2.5289
+L3[0] AvgNumEventsInMSHREntry	=	1.1227
+
+
+NOC Topology		=	TORUS
+NOC Routing Algorithm	=	SIMPLE
+
+
+
+Directory Access due to ReadMiss	=	0
+Directory Access due to WriteMiss	=	0
+Directory Access due to WriteHit	=	0
+Directory Access due to EvictionFromCoherentCache	=	0
+Directory Access due to EvictionFromSharedCache	=	0
+Directory Hits	=	0
+Directory Misses	=	0
+
+[Simulator Time]
+Time Taken		=	2 : 7 minutes
+Instructions per Second	=	0.0000 KIPS		in terms of micro-ops
+Instructions per Second	=	0.0000 KIPS		in terms of CISC instructions
+
+
+
+[ComponentName LeakageEnergy DynamicEnergy TotalEnergy NumDynamicAccesses] : 
+
+
+core[0].iCache	12468875.3280	966510.2121	13435385.5401	2845668
+core[0].iTLB	623757.7720	193298.4422	817056.2142	2845615
+core[0].dCache	12468875.3280	496120.4299	12964995.7579	1460713
+core[0].dTLB	623757.7720	93668.2795	717426.0514	1378924
+core[0].pipeline.bPred	2032472.3520	106499.3644	2138971.7164	1107062
+core[0].pipeline.decode	6828193.6320	173488.9307	7001682.5627	4999681
+core[0].pipeline.rename.Int.RAT	513827.2800	153465.0750	667292.3550	10231005
+core[0].pipeline.rename.Int.FreeList	182694.1440	69015.6310	251709.7750	8119486
+core[0].pipeline.rename.Int	696521.4240	222480.7060	919002.1300	0
+core[0].pipeline.rename.Float.RAT	194112.5280	0.0000	194112.5280	0
+core[0].pipeline.rename.Float.FreeList	342551.5200	0.0000	342551.5200	0
+core[0].pipeline.rename.Float	536664.0480	0.0000	536664.0480	0
+core[0].pipeline.rename	1233185.4720	222480.7060	1455666.1780	0
+core[0].pipeline.LSQ	3631046.1120	222819.8025	3853865.9145	1291709
+core[0].pipeline.intRegFile	1233185.4720	817426.8388	2050612.3108	14290679
+core[0].pipeline.floatRegFile	856378.8000	0.0000	856378.8000	0
+core[0].pipeline.InstrWindow	525245.6640	206420.8844	731666.5484	14536682
+core[0].pipeline.ROB	662266.2720	449428.2192	1111694.4912	14783823
+core[0].pipeline.resultsBroadcastBus	2728993.7760	2414735.7312	5143729.5072	4059744
+core[0].pipeline.total	115656811.5360	7519814.7072	123176626.2432	0
+core[0].total	141842077.7359	9269412.0710	151111489.8069	0
+
+
+core[1].iCache	12468875.3280	0.0000	12468875.3280	0
+core[1].iTLB	623757.7720	0.0000	623757.7720	0
+core[1].dCache	12468875.3280	0.0000	12468875.3280	0
+core[1].dTLB	623757.7720	0.0000	623757.7720	0
+core[1].pipeline.bPred	2032472.3520	0.0000	2032472.3520	0
+core[1].pipeline.decode	6828193.6320	0.0000	6828193.6320	0
+core[1].pipeline.rename.Int.RAT	513827.2800	0.0000	513827.2800	0
+core[1].pipeline.rename.Int.FreeList	182694.1440	0.0000	182694.1440	0
+core[1].pipeline.rename.Int	696521.4240	0.0000	696521.4240	0
+core[1].pipeline.rename.Float.RAT	194112.5280	0.0000	194112.5280	0
+core[1].pipeline.rename.Float.FreeList	342551.5200	0.0000	342551.5200	0
+core[1].pipeline.rename.Float	536664.0480	0.0000	536664.0480	0
+core[1].pipeline.rename	1233185.4720	0.0000	1233185.4720	0
+core[1].pipeline.LSQ	3631046.1120	0.0000	3631046.1120	0
+core[1].pipeline.intRegFile	1233185.4720	0.0000	1233185.4720	0
+core[1].pipeline.floatRegFile	856378.8000	0.0000	856378.8000	0
+core[1].pipeline.InstrWindow	525245.6640	0.0000	525245.6640	0
+core[1].pipeline.ROB	662266.2720	0.0000	662266.2720	0
+core[1].pipeline.resultsBroadcastBus	2728993.7760	0.0000	2728993.7760	0
+core[1].pipeline.total	115656811.5360	0.0000	115656811.5360	0
+core[1].total	141842077.7359	0.0000	141842077.7359	0
+
+
+coreEnergy.total	283684155.4718	9269412.0710	292953567.5428	0
+
+
+L3[0]	21603582.5280	194580.2533	21798162.7813	319171
+
+
+sharedCacheEnergy.total	21603582.5280	194580.2533	21798162.7813	0
+
+
+MainMemoryDRAMController[0]	833542.0320	6619.5008	840161.5328	121682
+
+mainMemoryControllerEnergy.total	833542.0320	6619.5008	840161.5328	0
+Coherence[0]	12468875.3280	0.0000	12468875.3280	0
+
+
+coherenceEnergy.total	12468875.3280	0.0000	12468875.3280	0
+
+
+TotalEnergy	447183995.9678	12034689.6843	459218685.6521	0
