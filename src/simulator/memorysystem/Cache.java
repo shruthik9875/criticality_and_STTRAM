@@ -357,6 +357,11 @@ public class Cache extends SimulationElement {
 				handleMemResponse(event);
 				break;
 			}
+			
+			case Cache_Line_Migrate_Partition: {
+				fillAndSatisfyRequests(addr, ((AddressCarryingEvent) event).partitionIndex);
+				break;
+			}
 	
 			case EvictCacheLine: {
 				updateStateOfCacheLine(addr, MESI.INVALID);
@@ -660,7 +665,7 @@ public class Cache extends SimulationElement {
 		}
 		
 		//XXX (hybrid-cache) do we want to do any migrations?
-		if(this.isL1cache())
+		/*if(this.isL1cache())
 		{
 			//if(curPartition==0 && hits[curPartition]%10==0) {
 			if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
@@ -682,7 +687,7 @@ public class Cache extends SimulationElement {
 			}
 			//System.out.println("migrations in sram"+srammig);
 			//System.out.println("migrations in sttram"+sttrammig);
-		}
+		}*/
 	}
 	
 	protected int whichPartitionToPlaceLine(long address)
@@ -702,6 +707,7 @@ public class Cache extends SimulationElement {
 	protected void handleMemResponse(AddressCarryingEvent memResponseEvent) {
 		
 		long addr = memResponseEvent.getAddress();
+		processReadEventsInMSHR(addr); //while the content is being written to the right partition, waiting read requests may be serviced
 		/*if(getLineAddress(140724890864448l)==getLineAddress(addr))
 		{
 			System.out.println("............");
@@ -938,6 +944,24 @@ public class Cache extends SimulationElement {
 		processEventsInPendingList();
 	}
 
+	protected void processReadEventsInMSHR(long addr) {
+		LinkedList<AddressCarryingEvent> missList = mshr.removeEventsFromMSHR(addr);
+				
+		for(AddressCarryingEvent event : missList) {
+			switch(event.getRequestType()) {
+				case Cache_Read: {
+					sendAcknowledgement(event);
+//					if(this.cacheName.contains("L1"))
+//					{
+//						System.out.println("process read miss : " + event.serializationID);
+//						halfmissList.remove(event);
+//					}
+					break;
+				}
+			}
+		}
+	}
+
 	private void processEventsInPendingList() {
 		int size = eventsWaitingOnMSHR.size();
 		for(int i = 0; i < size; i++)
@@ -1120,8 +1144,6 @@ public class Cache extends SimulationElement {
 	public CacheLine fill(long addr, MESI stateToSet, int partitionIndex) // Returns a copy of the
 														// evicted line
 	{
-		if(GlobalClock.currentTime==31722960)
-			System.out.println("............");
 		//XXX (hybrid-cache) factor in criticality in the eviction policy
 		CacheLine evictedLine = null;
 		/* compute startIdx and the tag */
@@ -1142,33 +1164,39 @@ public class Cache extends SimulationElement {
 				break;
 			}
 		}
-
-		// ------- Check if there's an invalid line ---------
-		for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {
-			int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
-			CacheLine ll = this.lines[partitionIndex][nextIdx];
-			if (ll.isValid() == false && mshr.isAddrInMSHR(ll.getAddress())==false 
-					|| (this.nucaType!= NucaType.NONE && ll.isValid() == false)) {
-				fillLine = ll;
-				break;
+		
+		if(fillLine == null)
+		{
+			// ------- Check if there's an invalid line ---------
+			for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {
+				int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
+				CacheLine ll = this.lines[partitionIndex][nextIdx];
+				if (ll.isValid() == false && mshr.isAddrInMSHR(ll.getAddress())==false 
+						|| (this.nucaType!= NucaType.NONE && ll.isValid() == false)) {
+					fillLine = ll;
+					break;
+				}
 			}
 		}
 		
-		// check if there is a non-critical line
-		if(this.isL1cache() && partitionIndex == 0)
+		if(fillLine == null)
 		{
-			for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {
-				double minTimeStamp = Double.MAX_VALUE;
-				int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
-				CacheLine ll = this.lines[partitionIndex][nextIdx];
-				if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(ll.getAddress())) == 0) {
-					if(mshr.isAddrInMSHR(ll.getAddress())==true) {
-						continue;
-					}
-					if (minTimeStamp > ll.getTimestamp()) {
-						minTimeStamp = ll.getTimestamp();
-						fillLine = ll;
-						evicted = true;
+			// find the LRU non-critical line, if any
+			if(this.isL1cache() && numPartitions == 2 && partitionIndex == 0)
+			{
+				for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {
+					double minTimeStamp = Double.MAX_VALUE;
+					int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
+					CacheLine ll = this.lines[partitionIndex][nextIdx];
+					if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(ll.getAddress())) == 0) {
+						if(mshr.isAddrInMSHR(ll.getAddress())==true) {
+							continue;
+						}
+						if (minTimeStamp > ll.getTimestamp()) {
+							minTimeStamp = ll.getTimestamp();
+							fillLine = ll;
+							evicted = true;
+						}
 					}
 				}
 			}

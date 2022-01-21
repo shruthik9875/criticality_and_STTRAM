@@ -43,8 +43,10 @@ public class PredictorTable {
 			}
 			else
 			{
-				if(table[(int)(PC%numEntries)] > 0)
+				if(table[(int)(PC%numEntries)] >= dec1)
 					table[(int)(PC%numEntries)]-=dec1;
+				else
+					table[(int)(PC%numEntries)] = 0;
 			}
 			break;
 		}

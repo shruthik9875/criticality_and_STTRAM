@@ -42,11 +42,11 @@ public class CriticalitySubsystem {
 		}*/
 		
 		datalinePredictorTable = new PredictorTable(containingCore.getCoreConfig().counterModel,
-				    containingCore.getCoreConfig().Increment, 
-				    containingCore.getCoreConfig().Decrement,
 					containingCore.getCoreConfig().numEntriesPredictorTable,
 					containingCore.getCoreConfig().counterWidth,
-					containingCore.getCoreConfig().counterThreshold);
+					containingCore.getCoreConfig().counterThreshold,
+				    containingCore.getCoreConfig().Increment, 
+				    containingCore.getCoreConfig().Decrement);
 		
 //		this.localSlackPredictorTable[0] = new PredictorTable(containingCore.getCoreConfig().counterModel,
 //				containingCore.getCoreConfig().numEntriesPredictorTable,
