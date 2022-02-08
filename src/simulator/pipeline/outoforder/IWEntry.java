@@ -319,6 +319,10 @@ public class IWEntry {
 			
 			return true;
 		}
+		else
+		{
+			execEngine.getSelector().numberOfStructuralHazardStalls++;
+		}
 		
 		return false;
 	}

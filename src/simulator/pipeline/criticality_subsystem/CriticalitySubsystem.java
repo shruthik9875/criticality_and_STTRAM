@@ -41,7 +41,7 @@ public class CriticalitySubsystem {
 					containingCore.getCoreConfig().counterThreshold);
 		}*/
 		
-		datalinePredictorTable = new PredictorTable(containingCore.getCoreConfig().counterModel,
+		this.datalinePredictorTable = new PredictorTable(containingCore.getCoreConfig().counterModel,
 					containingCore.getCoreConfig().numEntriesPredictorTable,
 					containingCore.getCoreConfig().counterWidth,
 					containingCore.getCoreConfig().counterThreshold,

@@ -78,7 +78,7 @@ TDP = 15W
 		<pinpointsFile>/mnt/srishtistr0/scratch/rajshekar/tejas/PinPoints_working_directory/soplex.test.Data/t.sorted</pinpointsFile>
 		<NumInsToIgnore>05000000</NumInsToIgnore>	<!--Ignores these many profilable instructions from the start of the program-->
 		<subsetSim>true</subsetSim>
-		<subsetSimSize>5000000</subsetSimSize>
+		<subsetSimSize>1000000</subsetSimSize>
 		<markerFunctions>false</markerFunctions>
 		<startSimMarker>add</startSimMarker>
 		<endSimMarker>sub</endSimMarker>
@@ -616,16 +616,16 @@ TDP = 15W
 	</ICache_32K_8>
 		
 	<L1Cache_32K_8>
-		<NumPartitions>2</NumPartitions>
+		<NumPartitions>1</NumPartitions>
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<PortType>FCFS</PortType>				<!--Type of access ports in the Cache (UL : Unlimited; FCFS : First Come First Serve; PR : Priority port)-->
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
-		<Size>16384</Size>					<!--In Bytes-->
-		<ReadLatency>3</ReadLatency>				<!--In clock cycles-->
-		<WriteLatency>3</WriteLatency>				<!--In clock cycles-->
+		<Size>32768</Size>					<!--In Bytes-->
+		<ReadLatency>4</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>4</WriteLatency>				<!--In clock cycles-->
 		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>
 		<ReadWritePorts>0</ReadWritePorts>

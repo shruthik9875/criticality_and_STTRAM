@@ -23,6 +23,7 @@ import memorysystem.nuca.NucaCache;
 import memorysystem.nuca.NucaCache.NucaType;
 import net.NocInterface;
 import net.Router;
+import pipeline.outoforder.OutOrderExecutionEngine;
 import config.CoreConfig;
 import config.EmulatorConfig;
 import config.EnergyConfig;
@@ -213,6 +214,8 @@ public class Statistics {
 				outputFileWriter.write("BHR size = " + coreConfig.branchPredictor.BHRsize + "\n");
 				outputFileWriter.write("Saturating bits = " + coreConfig.branchPredictor.saturating_bits + "\n");
 				outputFileWriter.write("\n");
+				
+				outputFileWriter.write("\nnumber of structural hazards = " + ((OutOrderExecutionEngine)cores[i].getExecEngine()).getSelector().numberOfStructuralHazardStalls + "\n");
 				
 			}
 			outputFileWriter.write("\n");

@@ -12,6 +12,7 @@ public class SelectLogic extends SimulationElement {
 	OutOrderExecutionEngine execEngine;
 	InstructionWindow IW;	
 	int issueWidth;
+	public int numberOfStructuralHazardStalls;
 	
 	public SelectLogic(Core core, OutOrderExecutionEngine execEngine)
 	{
@@ -20,6 +21,7 @@ public class SelectLogic extends SimulationElement {
 		this.execEngine = execEngine;
 		IW = execEngine.getInstructionWindow();
 		issueWidth = core.getIssueWidth();
+		numberOfStructuralHazardStalls = 0;
 	}
 	
 	/*
