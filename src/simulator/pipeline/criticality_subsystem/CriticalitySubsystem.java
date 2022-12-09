@@ -46,7 +46,8 @@ public class CriticalitySubsystem {
 					containingCore.getCoreConfig().counterWidth,
 					containingCore.getCoreConfig().counterThreshold,
 				    containingCore.getCoreConfig().Increment, 
-				    containingCore.getCoreConfig().Decrement);
+				    containingCore.getCoreConfig().Decrement,
+				    containingCore.getCoreConfig().gslack);
 		
 //		this.localSlackPredictorTable[0] = new PredictorTable(containingCore.getCoreConfig().counterModel,
 //				containingCore.getCoreConfig().numEntriesPredictorTable,
@@ -428,7 +429,7 @@ public class CriticalitySubsystem {
 	{
 		for(int i = graph.startIndex; i < graph.endIndex; i = i + graph.increment)
 		{
-			long PC = graph.nodes[i].robEntry.getInstruction().getCISCProgramCounter();
+			//long PC = graph.nodes[i].robEntry.getInstruction().getCISCProgramCounter();
 			
 			/*int localSlack = graph.nodes[i].localSlack;
 			for(int j = 0; j < 250; j++)
@@ -489,7 +490,7 @@ public class CriticalitySubsystem {
 			
 			if(graph.nodes[i].robEntry.getInstruction().getOperationType() == OperationType.load)
 			{
-				if(graph.nodes[i].globalSlack <= 10) //TODO threshold to be configurable
+				if(graph.nodes[i].globalSlack < config.CoreConfig.gslack) //TODO threshold to be configurable
 				{
 					datalinePredictorTable.train(
 							containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(graph.nodes[i].robEntry.getInstruction().getSourceOperand1MemValue()), true);

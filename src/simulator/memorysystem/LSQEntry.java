@@ -30,6 +30,7 @@ public class LSQEntry
 
         private ReorderBufferEntry robEntry;
         private long addr;
+        private long sNum;
         private boolean valid;
         private boolean issued;
         private boolean forwarded;//Whether the load has got its value or not
@@ -37,6 +38,9 @@ public class LSQEntry
         private boolean removed; //If the entry has been committed and removed from the LSQ
         
         public enum LSQEntryType {LOAD, STORE};
+        public LSQEntry() {
+        	this.sNum = sNum;
+        }
         
         public LSQEntry(LSQEntryType type, ReorderBufferEntry robEntry)
         {
@@ -131,7 +135,14 @@ public class LSQEntry
         public int getIndexInQ() {
                 return indexInQ;
         }
+        
+        public long getsNum() {
+			return sNum;
+		}
 
+		public void setsNum(long sNum) {
+			this.sNum = sNum;
+		}
         public String toString() {
                 return "[(LSQEntry) " + type + " : " + addr + " : " + indexInQ; 
         }

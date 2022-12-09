@@ -14,6 +14,7 @@ import generic.OperationType;
 import generic.PortType;
 import generic.RequestType;
 import generic.SimulationElement;
+import memorysystem.LSQEntry;
 
 public class MemUnitIn_MII extends SimulationElement{
 	
@@ -38,6 +39,7 @@ public class MemUnitIn_MII extends SimulationElement{
 	
 	public void performMemEvent(MultiIssueInorderPipeline inorderPipeline)
 	{
+		LSQEntry lsq =new LSQEntry();
 		if(containingExecutionEngine.getMispredStall() > 0)
 		{
 			return;
@@ -58,7 +60,7 @@ public class MemUnitIn_MII extends SimulationElement{
 					//issue load request
 					boolean memReqIssued = containingExecutionEngine.multiIssueInorderCoreMemorySystem.issueRequestToL1Cache(
 							RequestType.Cache_Read,
-							ins.getSourceOperand1MemValue());
+							ins.getSourceOperand1MemValue(),lsq.getsNum());
 
 					if(memReqIssued == false)
 					{
@@ -72,7 +74,7 @@ public class MemUnitIn_MII extends SimulationElement{
 				{
 					boolean memReqIssued = containingExecutionEngine.multiIssueInorderCoreMemorySystem.issueRequestToL1Cache(
 							RequestType.Cache_Write,
-							ins.getSourceOperand1MemValue());
+							ins.getSourceOperand1MemValue(), lsq.getsNum());
 
 					if(memReqIssued == false)
 					{

@@ -13,6 +13,7 @@ import generic.Instruction;
 import generic.OperationType;
 import pipeline.outoforder.OutOrderExecutionEngine;
 import pipeline.outoforder.ReorderBufferEntry;
+import pipeline.outoforder.ReorderBuffer;
 
 public class Graph {
 	public CriticalitySubsystem criticalitySubsystem;
@@ -27,7 +28,7 @@ public class Graph {
 	int commitWidth;
 	int iCacheLatency;
 	int ROBSize;
-	
+	int count;
 	int insertCounter;
 	
 	int slack=0;
@@ -45,6 +46,8 @@ public class Graph {
 	int slideCount;
 	
 	public int startIndex, endIndex, increment;
+	
+	public static FileWriter loadDetailsLogger;
 	
 	public Graph(GraphModel graphModel, int windowSize, Core containingCore)
 	{
@@ -99,6 +102,11 @@ public class Graph {
 		
 		if(containingCore.getCoreConfig().criticalityDump)
 			slackCountsForDump = new HashMap<Long, SlackCounters>();
+		try {
+			loadDetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_sttram_logs/xalancbmk/graph_log1.txt");
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
 	
 	public void slideWindow()
@@ -456,43 +464,58 @@ public class Graph {
 				else
 					counter.apportionedSlackCounts[SlackCounters.counterSize-1]++;
 			}
-			if(nodes[i].robEntry.getInstruction().getOperationType()==OperationType.load) {
-				slack=nodes[i].globalSlack;
-				//System.out.println("measured slack="+slack);
-				totalpredictions++;
-				//System.out.println("increment prediction="+totalpredictions);
+			if(nodes[i].robEntry.getInstruction().getOperationType()==OperationType.load)
+			{
 				memadd= nodes[i].robEntry.getInstruction().getSourceOperand1MemValue();
 				cacheadd=containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(memadd);
-				//System.out.println("cacheline address="+String.format("0x%016X",cacheadd));
-				if(slack<=10) 
-				{
-				criticalloads++;
-				//System.out.println("critical loads increment="+criticalloads);
-				linecriticality=true;
-				
-				if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 1) {
-					criticpredictions++;
-					//System.out.println("increment critic prediction="+criticpredictions);
-				}
-				//else
-					//System.out.println("misprediction");
-				}
-				else 	
-				{
-					noncriticalloads++;
-					//System.out.println("non critical loads increment="+noncriticalloads);
-					linecriticality=false;
-					
-					if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 0) {
-						noncriticpredictions++;
-						//System.out.println("increment noncritic prediction="+noncriticpredictions);
+				slack=nodes[i].globalSlack;
+				//foundIn = In which level of Cache the dataline was found; 1 = SRAM, 2 = STTRAM, 3 = L2, 4 = L3, 5 = Main Memory, 6 = LSQ Forwarding
+				//uncomment below section for writing the temporal data to file
+				/*int foundIn = nodes[i].robEntry.getExecutedFrom();
+				if(ReorderBuffer.flag_Read == true) {
+					try {
+						loadDetailsLogger.write((String.valueOf(nodes[i].robEntry.getInstruction().getSerialNo()))+ ",");
+						loadDetailsLogger.write(String.format("0x%016X", (int)(nodes[i].robEntry.getInstruction().getCISCProgramCounter())) + ",");
+						loadDetailsLogger.write(String.format("0x%016X",memadd) + ",");
+						loadDetailsLogger.write(String.format("0x%016X",cacheadd) + ",");
+						loadDetailsLogger.write(String.valueOf(slack) + ",");
+						loadDetailsLogger.write(String.valueOf(foundIn));
+						loadDetailsLogger.write("\n");
+					} catch (IOException e) {
+						e.printStackTrace();
 					}
-					//else
-						//System.out.println("misprediction");
+				}*/
+				
+				//criticality predictor stats
+				totalpredictions++;
+				if(slack < config.CoreConfig.gslack) 
+				{
+						criticalloads++;
+						//System.out.println("critical loads increment="+criticalloads);
+						linecriticality=true;
+						if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 1) 
+						{
+						criticpredictions++;
+						//System.out.println("increment critic prediction="+criticpredictions);
+						}
 				}
-			
-			
-		}
+
+					else 	
+					{
+						noncriticalloads++;
+						//System.out.println("non critical loads increment="+noncriticalloads);
+						linecriticality=false;
+
+						if(CriticalitySubsystem.datalinePredictorTable.predict(cacheadd) == 0) 
+						{
+							noncriticpredictions++;
+							//System.out.println("increment noncritic prediction="+noncriticpredictions);
+						}
+
+					}
+
+
+				}
 		}
 
 		if(graphModel != GraphModel.Fields) //TODO sanity check 1 case happens often in fields. assumed as sane. needs more thought!

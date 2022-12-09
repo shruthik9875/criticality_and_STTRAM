@@ -755,7 +755,11 @@ public class XMLParser
 					core.LEAPortNumbers[j] = Integer.parseInt(leaElmnt.getElementsByTagName("PortNumber").item(j).getFirstChild().getNodeValue());
 				}
 				core.LEAPower = getEnergyConfig(leaElmnt);
-				
+				//To print Dataline Details
+				Element cacheanalysisElmnt = (Element)(coreElmnt.getElementsByTagName("cacheanalysis")).item(0);
+                core.datalineaddr = getImmediateString("datalineaddr", cacheanalysisElmnt);
+                core.flag = Boolean.parseBoolean(getImmediateString("flag", cacheanalysisElmnt));
+                //criticality parameters
 				Element criticalityElmnt = (Element)(coreElmnt.getElementsByTagName("Criticality")).item(0);
 				String graphModelString = getImmediateString("GraphModel", criticalityElmnt);
 				if(graphModelString.equalsIgnoreCase("Fields"))
@@ -828,6 +832,9 @@ public class XMLParser
 				core.counterThreshold = Integer.parseInt(getImmediateString("CounterThreshold", criticalityElmnt));
 				core.criticalityDump = Boolean.parseBoolean(getImmediateString("CriticalityDump", criticalityElmnt));
 				core.graphSnapshot = Boolean.parseBoolean(getImmediateString("GraphSnapshot", criticalityElmnt));
+				core.gslack = Integer.parseInt(getImmediateString("gslack", criticalityElmnt));
+				core.migration = Boolean.parseBoolean(getImmediateString("migration", criticalityElmnt));
+				core.eviction = Boolean.parseBoolean(getImmediateString("eviction", criticalityElmnt));
 				
 				//set Branch Predictor Parameters
 				core.branchPredictor = new BranchPredictorConfig();

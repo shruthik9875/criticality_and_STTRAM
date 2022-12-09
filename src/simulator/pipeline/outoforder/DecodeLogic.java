@@ -24,7 +24,7 @@ public class DecodeLogic extends SimulationElement {
 	GenericCircularQueue<ReorderBufferEntry> decodeBuffer;
 	int decodeWidth;
 	long numAccesses;
-	
+	public long sNum = 0;
 	int invalidCount;
 	
 	public DecodeLogic(Core core, OutOrderExecutionEngine execEngine)
@@ -134,20 +134,24 @@ public class DecodeLogic extends SimulationElement {
 											.addInstructionToROB(
 													newInstruction,
 													newInstruction.getThreadID());
-			
+			newROBEntry.setExecutedFrom(-1);
 			//if load or store, make entry in LSQ
 			if(newInstruction.getOperationType() == OperationType.load ||
 					newInstruction.getOperationType() == OperationType.store)
 			{
 				boolean isLoad;
-				if (newInstruction.getOperationType() == OperationType.load)
+				if (newInstruction.getOperationType() == OperationType.load) {
 					isLoad = true;
-				else
+					sNum = newROBEntry.getInstruction().getSerialNo();
+				}
+				else {
 					isLoad = false;
+					sNum = newROBEntry.getInstruction().getSerialNo();
+				}
 					
 				containingExecutionEngine.getCoreMemorySystem().allocateLSQEntry(isLoad, 
 						newROBEntry.getInstruction().getSourceOperand1MemValue(),
-						newROBEntry);
+						newROBEntry,sNum);
 			}
 			
 			if(newInstruction.getOperationType() == OperationType.cpuid)

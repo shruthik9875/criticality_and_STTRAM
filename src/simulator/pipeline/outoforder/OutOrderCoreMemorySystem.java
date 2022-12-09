@@ -1,5 +1,7 @@
 package pipeline.outoforder;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import generic.Core;
 import generic.Event;
 import generic.EventQueue;
@@ -18,11 +20,16 @@ import pipeline.criticality_subsystem.Graph;
 public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 	
 	OutOrderExecutionEngine containingExecEngine;
-
+	public static FileWriter Cache_LSQ_DetailsLogger;
 	public OutOrderCoreMemorySystem(Core core) {
 		super(core);
 		core.getExecEngine().setCoreMemorySystem(this);
 		containingExecEngine = (OutOrderExecutionEngine)core.getExecEngine();
+		try {
+			Cache_LSQ_DetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_sttram_logs/xalancbmk/0x00000000000BC667.txt");
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
 	
 
@@ -47,9 +54,9 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		this.iCache.getPort().put(addressEvent);
 	}
 	
-	public void allocateLSQEntry(boolean isLoad, long address, ReorderBufferEntry robEntry)
+	public void allocateLSQEntry(boolean isLoad, long address, ReorderBufferEntry robEntry, long sNum )
 	{
-		robEntry.setLsqEntry(lsqueue.addEntry(isLoad, address, robEntry));
+		robEntry.setLsqEntry(lsqueue.addEntry(isLoad, address, robEntry, sNum));
 	}
 	
 	//To issue the request to LSQ
@@ -92,7 +99,7 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 	
 	//To issue the request directly to L1 cache
 	public boolean issueRequestToL1Cache(RequestType requestType, 
-											long address)
+											long address, long sNum)
 	{
 		if(l1Cache.AMAT != -1)
 		{
@@ -106,7 +113,7 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		}
 		
 		AddressCarryingEvent addressEvent = new AddressCarryingEvent(getCore().getEventQueue(),
-			0, this, l1Cache, requestType, address);		
+			0, this, l1Cache, requestType, address, sNum);		
 		
 		if(l1Cache.isBusy(address)) {
 			return false;
@@ -125,7 +132,8 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		}
 		
 		this.l1Cache.getPort().put(addressEvent);		
-				
+		String msg = "req.2.l1"+"\t"+"line_addr-"+String.format("0x%016X",(address>>>6))+"\t"+"req.byte-"+String.format("0x%016X",address)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"sl.no.-"+sNum+  "\n";
+		ReorderBuffer.writelog(msg);
 		return true;
 	}
 	
@@ -168,12 +176,12 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		
 		AddressCarryingEvent memResponse = (AddressCarryingEvent) event;
 		long address = memResponse.getAddress();
-		
+		int foundIn =memResponse.getFoundIn();
 		// Unified cache scenario
 		if(iCache==l1Cache)
 		{
 			containingExecEngine.getFetcher().processCompletionOfMemRequest(address);
-			lsqueue.handleMemResponse(address);
+			lsqueue.handleMemResponse(address,foundIn);
 		}
 
 		//if response comes from iCache, inform fetchunit
@@ -185,7 +193,7 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		//if response comes from l1Cache, inform memunit
 		else if(memResponse.getRequestingElement() == l1Cache)
 		{
-			lsqueue.handleMemResponse(address);
+			lsqueue.handleMemResponse(address,foundIn);
 		}
 		
 		else

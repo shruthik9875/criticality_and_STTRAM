@@ -17,6 +17,28 @@ public class AddressCarryingEvent extends Event implements Cloneable
 	public int dn_status=-1; //-1=initial, 1=broadcast, 2=hit, 3=miss
 	public Event parentEvent=null;
 	public int partitionIndex; //which partition to search in
+	public int foundIn;
+	public long sNum;
+	public AddressCarryingEvent(EventQueue eventQ, long eventTime,
+			SimulationElement requestingElement,
+			SimulationElement processingElement,
+			RequestType requestType, long address, int foundIn) {
+		super(eventQ, eventTime, requestingElement, processingElement,
+				requestType, -1);
+		this.address = address;
+		this.foundIn = foundIn;
+		partitionIndex = 0;
+	}
+	public AddressCarryingEvent(EventQueue eventQ, long eventTime,
+			SimulationElement requestingElement,
+			SimulationElement processingElement,
+			RequestType requestType, long address, long sNum) {
+		super(eventQ, eventTime, requestingElement, processingElement,
+				requestType, -1);
+		this.address = address;
+		this.sNum = sNum;
+		partitionIndex = 0;
+	}
 	public AddressCarryingEvent(EventQueue eventQ, long eventTime,
 			SimulationElement requestingElement,
 			SimulationElement processingElement,
@@ -74,6 +96,19 @@ public class AddressCarryingEvent extends Event implements Cloneable
 		this.partitionIndex = partitionIndex;
 	}
 	
+	public int getFoundIn() {
+		return foundIn;
+	}
+	public void setFoundIn(int foundIn) {
+		this.foundIn = foundIn;
+	}
+	
+	public long getsNum() {
+		return sNum;
+	}
+	public void setsNum(long sNum) {
+		this.sNum = sNum;
+	}
 	
 	public void dump()
 	{
@@ -92,8 +127,9 @@ public class AddressCarryingEvent extends Event implements Cloneable
 	
 	
 	public String toString(){
-		String s = (coreId + " req : " + requestType + " reqE : " + requestingElement + " proE : " + processingElement + " evT : " + eventTime + " addr : " + address + " # " + serializationID); 
-		return s;
+		//String s = (coreId + " req : " + requestType + " reqE : " + requestingElement + " proE : " + processingElement + " evT : " + eventTime + " addr : " + address + " # " + serializationID); 
+		
+		String s = (requestType + " reqE : " + requestingElement + " proE : " + processingElement + " evT : " + eventTime + " addr : " + (String.format("0x%016X",address)) + " # " + serializationID); return s;
 	}
 
 }

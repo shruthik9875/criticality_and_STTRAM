@@ -163,6 +163,10 @@ public class CoreConfig
 	public int[] VectorShufflePortNumbers;
 	public int[] LEAPortNumbers;
 	
+	//cacheanalysis
+    public boolean flag;
+    public static String datalineaddr;
+    
 	//criticality
 	public GraphModel graphModel;
 	public int windowSize;
@@ -175,6 +179,9 @@ public class CoreConfig
 	public int counterThreshold;
 	public boolean criticalityDump;
 	public boolean graphSnapshot;
+	public static int gslack;
+	public static boolean migration;
+	public static boolean eviction;
 	
 	public Vector<CacheConfig> coreCacheList = new Vector<CacheConfig>();
 

@@ -28,8 +28,9 @@ import config.EnergyConfig;
 import memorysystem.LSQEntry.LSQEntryType;
 import pipeline.outoforder.OutOrderCoreMemorySystem;
 import pipeline.outoforder.ReorderBufferEntry;
-
+import pipeline.outoforder.ReorderBuffer;
 import generic.*;
+import memorysystem.Cache;
 
 public class LSQ extends SimulationElement
 {
@@ -73,7 +74,7 @@ public class LSQ extends SimulationElement
 		}
 	}
 
-	public LSQEntry addEntry(boolean isLoad, long address, ReorderBufferEntry robEntry) //To be accessed at the time of allocating the entry
+	public LSQEntry addEntry(boolean isLoad, long address, ReorderBufferEntry robEntry, long sNum) //To be accessed at the time of allocating the entry
 	{
 		noOfMemRequests++;
 		LSQEntry.LSQEntryType type = (isLoad) ? LSQEntry.LSQEntryType.LOAD 
@@ -95,7 +96,7 @@ public class LSQ extends SimulationElement
 		entry.setType(type);
 		entry.setRobEntry(robEntry);
 		entry.setAddr(address);
-
+		entry.setsNum(sNum);
 		if (isLoad)
 		{
 			NoOfLd++;
@@ -166,6 +167,11 @@ public class LSQ extends SimulationElement
 					{
 						// Successfully forwarded the value
 						entry.setForwarded(true);
+						entry.getRobEntry().setExecutedFrom(6);
+						
+						//Printing loads which are resolved through Load_Resolved in LSQ
+						String msg = "@lsq.load.resolve"+"\t"+"line_addr-"+String.format("0x%016X",(entry.getAddr()>>>6))+"\t"+"req.byte-"+String.format("0x%016X",entry.getAddr())+"\t"+"req.type-"+entry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"lsq.fwd-"+ 6 +"\t"+"sl.no.-"+entry.getsNum()+  "\n";
+						ReorderBuffer.writelog(msg);
 						NoOfForwards++;
 						if (entry.getRobEntry() != null && !entry.getRobEntry().getExecuted())
 							((OutOrderCoreMemorySystem)containingMemSys).sendExecComplete(entry.getRobEntry());
@@ -213,6 +219,11 @@ public class LSQ extends SimulationElement
 					if (tmpEntry.isValid() && !tmpEntry.isForwarded())
 					{
 						tmpEntry.setForwarded(true);
+						tmpEntry.getRobEntry().setExecutedFrom(6);
+						
+						//Printing loads which are resolved through Store_Resolved in LSQ
+						String msg = "@lsq.store.resolve"+"\t"+"line_addr-"+String.format("0x%016X",(tmpEntry.getAddr()>>>6))+"\t"+"req.byte-"+String.format("0x%016X",tmpEntry.getAddr())+"\t"+"req.type-"+tmpEntry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"lsq.fwd-"+ 6 +"\t"+"sl.no.-"+tmpEntry.getsNum()+  "\n";
+						ReorderBuffer.writelog(msg);
 						if (tmpEntry.getRobEntry() != null && !tmpEntry.getRobEntry().getExecuted())
 							((OutOrderCoreMemorySystem)containingMemSys).sendExecComplete(tmpEntry.getRobEntry());
 
@@ -414,7 +425,7 @@ public class LSQ extends SimulationElement
 		if(lsqEntry.isForwarded())
 			return;
 
-		boolean requestIssued = this.containingMemSys.issueRequestToL1Cache(RequestType.Cache_Read, lsqEntry.getAddr());
+		boolean requestIssued = this.containingMemSys.issueRequestToL1Cache(RequestType.Cache_Read, lsqEntry.getAddr(),lsqEntry.getsNum());
 
 		if(requestIssued == false)
 		{
@@ -428,7 +439,7 @@ public class LSQ extends SimulationElement
 		}
 	}
 
-	public void handleMemResponse(long address)
+	public void handleMemResponse(long address,int foundIn)
 	{
 		LSQEntry lsqEntry = null;
 
@@ -455,7 +466,11 @@ public class LSQ extends SimulationElement
 				}
 
 				lsqEntry.setForwarded(true);
-
+				//FoundIn is obtained from Cache.java
+				lsqEntry.getRobEntry().setExecutedFrom(foundIn);
+				String msg = "@lsq.res2pl"+"\t"+"line_addr-"+String.format("0x%016X",(address>>>6))+"\t"+"req.byte-"+String.format("0x%016X",address)+"\t"+"req.type-"+lsqEntry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"hit@level-"+ foundIn +  "\n";
+				ReorderBuffer.writelog(msg);
+				
 				//inform pipeline that the load has completed
 				if (lsqEntry.getRobEntry() != null && !lsqEntry.getRobEntry().getExecuted())
 				{
@@ -504,7 +519,7 @@ committed
 
 				boolean requestIssued =
 						containingMemSys.issueRequestToL1Cache(RequestType.Cache_Write,
-								tmpEntry.getAddr());
+								tmpEntry.getAddr(),lsqEntry.getsNum());
 
 				if(requestIssued == false)
 				{

@@ -11,7 +11,7 @@ import generic.PortType;
 import generic.RequestType;
 import generic.SimulationElement;
 import generic.Statistics;
-
+import config.CoreConfig;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -56,6 +56,7 @@ public class ReorderBuffer extends SimulationElement{
 	long numAccesses;
 	
 	public BufferedWriter bw;
+	public static boolean flag_Read = false;
 	
 	public ReorderBuffer(Core _core, OutOrderExecutionEngine execEngine)
 	{
@@ -337,6 +338,19 @@ public class ReorderBuffer extends SimulationElement{
 				if(execEngine.criticalitySubsystem.graph.isWindowFull())
 				{
 					execEngine.criticalitySubsystem.graph.computeEdges();
+					//uncomment when temporal data at Graph.java for specific number of instructions to be written to file.
+					/*if(core.getCoreConfig().flag == true)
+					{
+						if(core.getNoOfInstructionsExecuted() >= 5000000 && core.getNoOfInstructionsExecuted() <= 5100000) {
+							flag_Read = true;
+							execEngine.criticalitySubsystem.graph.computeCriticality();
+						}
+						if(core.getNoOfInstructionsExecuted() < 5000000 || core.getNoOfInstructionsExecuted() > 5100000) {
+							flag_Read = false;
+							execEngine.criticalitySubsystem.graph.computeCriticality();
+						}
+					}*/
+					
 					execEngine.criticalitySubsystem.graph.computeCriticality();
 					execEngine.criticalitySubsystem.train();
 					execEngine.criticalitySubsystem.graph.slideWindow();
@@ -344,7 +358,16 @@ public class ReorderBuffer extends SimulationElement{
 				if(firstInstruction.getCISCProgramCounter() == -1)
 					firstInstruction.setCISCProgramCounter(lastValidIPSeen);
 				execEngine.criticalitySubsystem.graph.insert(first);
-				
+				//To print Cache and LSQ data for specific number of instructions		
+				if(core.getCoreConfig().flag == true)
+				{
+					if(core.getNoOfInstructionsExecuted() >= 5000000 && core.getNoOfInstructionsExecuted() <= 5100000) {
+						flag_Read = true;
+					}
+					if(core.getNoOfInstructionsExecuted() < 5000000 && core.getNoOfInstructionsExecuted() > 5100000) {
+						flag_Read = false;
+					}
+				}
 //				if(core.getNoOfInstructionsExecuted()%10000 == 0)
 //				{
 //					System.out.println(firstInstruction.getCISCProgramCounter()
@@ -698,6 +721,18 @@ public class ReorderBuffer extends SimulationElement{
 		EnergyConfig power = new EnergyConfig(core.getRobPower(), numAccesses);
 		power.printEnergyStats(outputFileWriter, componentName);
 		return power;
+	}
+	public static void writelog(String msg)
+	{
+		if(flag_Read == true) {
+			try {
+				pipeline.outoforder.OutOrderCoreMemorySystem.Cache_LSQ_DetailsLogger.write(msg);
+				//System.out.print(msg);
+			} catch (IOException e) {
+			e.printStackTrace();
+			}
+		}
+		
 	}
 
 }

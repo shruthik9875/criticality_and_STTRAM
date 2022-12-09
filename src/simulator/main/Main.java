@@ -2,8 +2,12 @@ package main;
 
 import misc.Error;
 import misc.ShutDownHook;
+import pipeline.criticality_subsystem.Graph;
+import pipeline.outoforder.OutOrderCoreMemorySystem;
 import pipeline.outoforder.OutOrderExecutionEngine;
-
+import pipeline.outoforder.ReorderBuffer;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
 import config.CommunicationType;
 import config.EmulatorConfig;
@@ -22,7 +26,7 @@ import generic.BenchmarkThreadMapping;
 import generic.Operand;
 import generic.PinPointsProcessing;
 import generic.Statistics;
-
+import java.util.*;
 
 public class Main {
 	
@@ -49,7 +53,7 @@ public class Main {
 	public static DebugPrinter timingLog;
 	public static DebugPrinter traceFile;
 	public static DebugPrinter outputLog;
-
+	public ReorderBuffer rob ;
 	public static void main(String[] arguments)
 	{
 		//register shut down hook
@@ -158,7 +162,16 @@ public class Main {
 		
 		if(ArchitecturalComponent.getCore(0).getCoreConfig().criticalityDump)
 			((OutOrderExecutionEngine)ArchitecturalComponent.getCore(0).getExecEngine()).criticalitySubsystem.graph.criticalityDump();
-		
+		try {
+			Graph.loadDetailsLogger.close();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		try {
+			OutOrderCoreMemorySystem.Cache_LSQ_DetailsLogger.close();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 		System.out.println("\n\nSimulation completed !!");
 		System.exit(0);
 	}

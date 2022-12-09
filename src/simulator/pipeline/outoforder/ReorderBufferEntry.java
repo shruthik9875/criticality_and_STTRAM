@@ -33,7 +33,7 @@ public class ReorderBufferEntry {
 	public long issueTime;
 	public long executionCompleteTime;
 	public boolean isMispredictedBranch;
-	
+	public int executedFrom;
 	int pos;
 	
 	OutOrderExecutionEngine execEngine;
@@ -242,7 +242,13 @@ public class ReorderBufferEntry {
 	public void setValid(boolean isValid) {
 		this.isValid = isValid;
 	}
+	public int getExecutedFrom() {
+		return executedFrom;
+	}
 
+	public void setExecutedFrom(int executedFrom) {
+		this.executedFrom = executedFrom;
+	}
 	public String toString()
 	{
 		StringBuilder sb = new StringBuilder();
@@ -276,6 +282,7 @@ public class ReorderBufferEntry {
 		this.issueTime = source.issueTime;
 		this.executionCompleteTime = source.executionCompleteTime;
 		this.isMispredictedBranch = source.isMispredictedBranch;
+		this.executedFrom = source.executedFrom;
 	}
 
 }
