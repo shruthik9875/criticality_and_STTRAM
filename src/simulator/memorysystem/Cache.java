@@ -769,7 +769,7 @@ public class Cache extends SimulationElement {
 					scheduleEventForPartition(migrationEvent);	
 				}
 			
-					if(curPartition == 1 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
+				if(curPartition == 1 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
 				{
 					st_sr_mig++;
 					updateStateOfCacheLine(addr, MESI.INVALID);
@@ -1049,7 +1049,7 @@ public class Cache extends SimulationElement {
 
 	public void fillAndSatisfyRequests(long addr, int partitionIndex) {
 		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex);
-		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2)
+		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2 && CoreConfig.migration)
 		{
 			//System.out.println("evicted line"+evictedLine);
 			long evictedlineaddr = evictedLine.getAddress();

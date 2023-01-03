@@ -162,15 +162,21 @@ public class Main {
 		
 		if(ArchitecturalComponent.getCore(0).getCoreConfig().criticalityDump)
 			((OutOrderExecutionEngine)ArchitecturalComponent.getCore(0).getExecEngine()).criticalitySubsystem.graph.criticalityDump();
-		try {
-			Graph.loadDetailsLogger.close();
-		} catch (IOException e) {
-			e.printStackTrace();
+		if(ReorderBuffer.flag_Read == true)
+		{
+			try {
+				Graph.loadDetailsLogger.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 		}
-		try {
-			OutOrderCoreMemorySystem.Cache_LSQ_DetailsLogger.close();
-		} catch (IOException e) {
-			e.printStackTrace();
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().flag == true)
+		{
+			try {
+				OutOrderCoreMemorySystem.Cache_LSQ_DetailsLogger.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 		}
 		System.out.println("\n\nSimulation completed !!");
 		System.exit(0);

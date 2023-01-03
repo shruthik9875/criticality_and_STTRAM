@@ -102,10 +102,13 @@ public class Graph {
 		
 		if(containingCore.getCoreConfig().criticalityDump)
 			slackCountsForDump = new HashMap<Long, SlackCounters>();
-		try {
-			loadDetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_sttram_logs/xalancbmk/graph_log1.txt");
-		} catch (IOException e) {
-			e.printStackTrace();
+		if(ReorderBuffer.flag_Read == true)
+		{
+			try {
+				loadDetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_sttram_logs/xalancbmk/graph_log1.txt");
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 	
@@ -471,7 +474,7 @@ public class Graph {
 				slack=nodes[i].globalSlack;
 				//foundIn = In which level of Cache the dataline was found; 1 = SRAM, 2 = STTRAM, 3 = L2, 4 = L3, 5 = Main Memory, 6 = LSQ Forwarding
 				//uncomment below section for writing the temporal data to file
-				/*int foundIn = nodes[i].robEntry.getExecutedFrom();
+				int foundIn = nodes[i].robEntry.getExecutedFrom();
 				if(ReorderBuffer.flag_Read == true) {
 					try {
 						loadDetailsLogger.write((String.valueOf(nodes[i].robEntry.getInstruction().getSerialNo()))+ ",");
@@ -484,7 +487,7 @@ public class Graph {
 					} catch (IOException e) {
 						e.printStackTrace();
 					}
-				}*/
+				}
 				
 				//criticality predictor stats
 				totalpredictions++;

@@ -2,6 +2,8 @@ package pipeline.outoforder;
 
 import java.io.FileWriter;
 import java.io.IOException;
+
+import config.CoreConfig;
 import generic.Core;
 import generic.Event;
 import generic.EventQueue;
@@ -25,10 +27,13 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		super(core);
 		core.getExecEngine().setCoreMemorySystem(this);
 		containingExecEngine = (OutOrderExecutionEngine)core.getExecEngine();
-		try {
-			Cache_LSQ_DetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_sttram_logs/xalancbmk/0x00000000000BC667.txt");
-		} catch (IOException e) {
-			e.printStackTrace();
+		if(core.getCoreConfig().flag == true)
+		{
+			try {
+				Cache_LSQ_DetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_sttram_logs/xalancbmk/" + CoreConfig.datalineaddr);
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 		}
 	}
 	
