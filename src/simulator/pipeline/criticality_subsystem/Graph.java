@@ -14,7 +14,7 @@ import generic.OperationType;
 import pipeline.outoforder.OutOrderExecutionEngine;
 import pipeline.outoforder.ReorderBufferEntry;
 import pipeline.outoforder.ReorderBuffer;
-
+import config.CoreConfig;
 public class Graph {
 	public CriticalitySubsystem criticalitySubsystem;
 	public GraphModel graphModel;
@@ -102,10 +102,10 @@ public class Graph {
 		
 		if(containingCore.getCoreConfig().criticalityDump)
 			slackCountsForDump = new HashMap<Long, SlackCounters>();
-		if(ReorderBuffer.flag_Read == true)
+		if(containingCore.getCoreConfig().flag==true)
 		{
 			try {
-				loadDetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_sttram_logs/xalancbmk/graph_log1.txt");
+				loadDetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_STTRAM/graph_lbm5.txt");
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -475,14 +475,19 @@ public class Graph {
 				//foundIn = In which level of Cache the dataline was found; 1 = SRAM, 2 = STTRAM, 3 = L2, 4 = L3, 5 = Main Memory, 6 = LSQ Forwarding
 				//uncomment below section for writing the temporal data to file
 				int foundIn = nodes[i].robEntry.getExecutedFrom();
-				if(ReorderBuffer.flag_Read == true) {
+				
+				if(ReorderBuffer.flag_Read == true && (nodes[i].robEntry.getInstruction().getSerialNo()>=5000000 && nodes[i].robEntry.getInstruction().getSerialNo()<=5100500)) {
+					//System.out.println("foundIN"+"\t"+ foundIn +"\t"+ nodes[i].robEntry.getInstruction().getSerialNo());
 					try {
+						
 						loadDetailsLogger.write((String.valueOf(nodes[i].robEntry.getInstruction().getSerialNo()))+ ",");
+						loadDetailsLogger.write((String.valueOf(nodes[i].robEntry.getInstruction().getOperationType()))+",");
 						loadDetailsLogger.write(String.format("0x%016X", (int)(nodes[i].robEntry.getInstruction().getCISCProgramCounter())) + ",");
 						loadDetailsLogger.write(String.format("0x%016X",memadd) + ",");
 						loadDetailsLogger.write(String.format("0x%016X",cacheadd) + ",");
 						loadDetailsLogger.write(String.valueOf(slack) + ",");
-						loadDetailsLogger.write(String.valueOf(foundIn));
+						//loadDetailsLogger.write(String.valueOf(foundIn));
+						loadDetailsLogger.write(String.valueOf(nodes[i].robEntry.getExecutedFrom()));
 						loadDetailsLogger.write("\n");
 					} catch (IOException e) {
 						e.printStackTrace();

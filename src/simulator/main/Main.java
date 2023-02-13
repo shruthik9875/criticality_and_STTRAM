@@ -162,7 +162,8 @@ public class Main {
 		
 		if(ArchitecturalComponent.getCore(0).getCoreConfig().criticalityDump)
 			((OutOrderExecutionEngine)ArchitecturalComponent.getCore(0).getExecEngine()).criticalitySubsystem.graph.criticalityDump();
-		if(ReorderBuffer.flag_Read == true)
+		//if(ReorderBuffer.flag_Read == true)
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().flag == true)
 		{
 			try {
 				Graph.loadDetailsLogger.close();

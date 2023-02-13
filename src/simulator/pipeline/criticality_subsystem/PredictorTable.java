@@ -28,6 +28,8 @@ public class PredictorTable {
 		this.counterThreshold = counterThreshold;
 		this.maxCounterValue = (int)(Math.pow(2, counterWidth) - 1);
 		table = new int[numEntries];
+		for (int i = 0; i < table.length; i++)
+		       table[i] = 10;//set the initial value of counter to 10 in every table entry.
 	}
 	
 	public void train(long PC, boolean increment)

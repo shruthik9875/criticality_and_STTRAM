@@ -335,6 +335,10 @@ public class Cache extends SimulationElement {
 		long addr = ((AddressCarryingEvent) event).getAddress();
 		RequestType requestType = event.getRequestType();
 		long sNum = event.getsNum();
+		/*if(sNum==5000004)
+		{
+			System.out.println("entering to check" );
+		}*/
 		/*if(e.serializationID==402319){
 			
 			System.out.println("current time="+GlobalClock.currentTime);
@@ -600,7 +604,7 @@ public class Cache extends SimulationElement {
 			noncriticalhits++;
 		}
 		//Finding the value of FoundIn for temporal data in Graph.java.Uncomment when dataline hit from which level cache is to be found..
-			/*int foundIn =-1;
+		//	int foundIn =-1;
 			if(!(this.isIcache()) && requestType == RequestType.Cache_Read )
 			{	
 				if(cl!=null)
@@ -609,38 +613,42 @@ public class Cache extends SimulationElement {
 					if(ReorderBuffer.flag_Read == true) {
 						if(this.isL1cache() && curPartition == 0) {
 							foundIn = 1; //partition 0
+						//	System.out.println(sNum + "\t"+ foundIn);
 							//System.out.println((String.format("0x%016X",addr)) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "SRAM");
-							//String msg = String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "SRAM"+"\n";
-							//ReorderBuffer.writelog(msg);
+							String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "SRAM"+"\n";
+							ReorderBuffer.writelog(msg);
 						}
 						if(this.isL1cache() && curPartition == 1){
 							foundIn = 2;//partition 1
+						//	System.out.println(sNum + "\t"+ foundIn);
 							//System.out.println((String.format("0x%016X",addr))+ "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "STT");
-							//String msg = String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "STT"+"\n";
-							//ReorderBuffer.writelog(msg);
+						String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "STT"+"\n";
+						ReorderBuffer.writelog(msg);
 						}
 						if(this.isL2cache()) {
 							foundIn = 3;
+							//System.out.println(sNum + "\t"+ foundIn);
 							//System.out.println((String.format("0x%016X",addr)) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L2");
-						//	String msg = String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L2"+"\n";
-						//	ReorderBuffer.writelog(msg);
+						String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L2"+"\n";
+						//ReorderBuffer.writelog(msg);
 						}		
 						if(this.isSharedCache()){
 							foundIn = 4;
+							//System.out.println(sNum + "\t"+ foundIn);
 							//System.out.println((String.format("0x%016X",addr))+ "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L3");
-							//String msg = String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L3"+"\n";
-							//ReorderBuffer.writelog(msg);
+						String msg = sNum +","+ String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L3"+"\n";
+							ReorderBuffer.writelog(msg);
 						}
 					}
 					
 				}
-			}*/
+			}
 		// IF HIT
 		if (cl != null) 
 		{
 
 			hits[curPartition]++;
-			//cacheHit1(addr, requestType, cl, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
+			cacheHit1(addr, requestType, cl, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
 			String cacheAdd= String.format("0x%016X",getLineAddress(addr));
 			String Dataline = config.CoreConfig.datalineaddr;
 			if(cacheAdd.equals(Dataline)) 
@@ -654,7 +662,7 @@ public class Cache extends SimulationElement {
 			}
 				String msg = "@h.access-hit"+"\t"+"line.addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"c.level-"+ this + "\t" + "partition-"+ curPartition + "\t" + "set.no.-"+ set_No+ "\t" + msg1+"\n";
 				ReorderBuffer.writelog(msg);
-				cacheHit(addr, requestType, cl, event);
+				//cacheHit(addr, requestType, cl, event);
 		} 
 		else 
 		{
@@ -760,14 +768,14 @@ public class Cache extends SimulationElement {
 		{
 			if(this.isL1cache() && numPartitions == 2 )
 			{
-				if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
+				/*if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
 				{
 					sr_st_mig++;
 					updateStateOfCacheLine(addr, MESI.INVALID);
 					AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
 					migrationEvent.partitionIndex = 1;
 					scheduleEventForPartition(migrationEvent);	
-				}
+				}*/
 			
 				if(curPartition == 1 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
 				{
@@ -823,7 +831,7 @@ public class Cache extends SimulationElement {
 		{
 			if(this.isL1cache() && numPartitions == 2 )
 			{
-				if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
+				/*if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
 				{
 					sr_st_mig++;
 					sttrammigrate=true;
@@ -831,7 +839,7 @@ public class Cache extends SimulationElement {
 					AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
 					migrationEvent.partitionIndex = 1;
 					scheduleEventForPartition(migrationEvent);	
-				}
+				}*/
 			
 					if(curPartition == 1 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
 				{
@@ -866,7 +874,9 @@ public class Cache extends SimulationElement {
 		
 		long addr = memResponseEvent.getAddress();
 		int foundIn = memResponseEvent.getFoundIn();
-		if(foundIn == 0) {
+		//System.out.println("respnse from mm" + "\t"+ String.format("0x%016X",addr));
+		if(foundIn == 0 || foundIn == -1) {
+		//	System.out.println("respnse from mm" + "\t"+ String.format("0x%016X",addr));
 			foundIn = 5;
 		}
 		processReadEventsInMSHR(addr,foundIn); //while the content is being written to the right partition, waiting read requests may be serviced

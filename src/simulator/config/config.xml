@@ -78,7 +78,7 @@ TDP = 15W
 		<pinpointsFile>/mnt/srishtistr0/scratch/rajshekar/tejas/PinPoints_working_directory/soplex.test.Data/t.sorted</pinpointsFile>
 		<NumInsToIgnore>05000000</NumInsToIgnore>	<!--Ignores these many profilable instructions from the start of the program-->
 		<subsetSim>true</subsetSim>
-		<subsetSimSize>06000000</subsetSimSize>
+		<subsetSimSize>10000000</subsetSimSize>
 		<markerFunctions>false</markerFunctions>
 		<startSimMarker>add</startSimMarker>
 		<endSimMarker>sub</endSimMarker>
@@ -459,10 +459,10 @@ TDP = 15W
 			<!--Here core0,core1 will use L2[0] and core2,core3 will use L2[1]-->
 			
 			<Cache name="I1" nextLevel="L2" firstLevel="true" type="ICache_32K_8"/>
-			<Cache name="L1" nextLevel="L2" firstLevel="true" type="L1Cache_32K_8"/>
+			<Cache name="L1" nextLevel="L2" firstLevel="true" type="L1Cache_Hybrid_16K_32K_8"/>
 			<Cache name="L2" nextLevel="L3" type="L2Cache_256K_4"/>
 			<cacheanalysis>
-               	<datalineaddr>0x00000000000BC667</datalineaddr> <!--Address of the dataline to be studied-->
+               	<datalineaddr>0x000001FFA80162B8</datalineaddr> <!--Address of the dataline to be studied-->
             	<flag>true</flag>   <!-- Flag(present in ROB) to be set for file writing-->
             </cacheanalysis>
 			<Criticality>
@@ -479,7 +479,7 @@ TDP = 15W
 				<GraphSnapshot>false</GraphSnapshot>
 				<migration>true</migration>
 				<eviction>true</eviction>
-				<gslack>1</gslack>
+				<gslack>10</gslack>
 			</Criticality>
 		</Core>
 		
@@ -659,9 +659,9 @@ TDP = 15W
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
-		<Size>16384</Size>					<!--In Bytes-->
-		<ReadLatency>3</ReadLatency>				<!--In clock cycles-->
-		<WriteLatency>3</WriteLatency>				<!--In clock cycles-->
+		<Size>4092</Size>					<!--In Bytes-->
+		<ReadLatency>1</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>1</WriteLatency>				<!--In clock cycles-->
 		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>
 		<ReadWritePorts>0</ReadWritePorts>
@@ -756,8 +756,8 @@ TDP = 15W
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>4</Associativity>
 		<Size>262144</Size>					<!--In Bytes-->
-		<ReadLatency>12</ReadLatency>				<!--In clock cycles-->
-		<WriteLatency>12</WriteLatency>				<!--In clock cycles-->
+		<ReadLatency>5</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>5</WriteLatency>				<!--In clock cycles-->
 		<PortType>FCFS</PortType>				<!--Type of access ports in the Cache (UL : Unlimited; FCFS : First Come First Serve; PR : Priority port)-->
 		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>

@@ -30,7 +30,7 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		if(core.getCoreConfig().flag == true)
 		{
 			try {
-				Cache_LSQ_DetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_sttram_logs/xalancbmk/" + CoreConfig.datalineaddr);
+				Cache_LSQ_DetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_STTRAM/" + CoreConfig.datalineaddr);
 			} catch (IOException e) {
 				e.printStackTrace();
 			}

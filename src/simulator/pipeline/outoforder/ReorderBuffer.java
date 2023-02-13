@@ -339,19 +339,19 @@ public class ReorderBuffer extends SimulationElement{
 				{
 					execEngine.criticalitySubsystem.graph.computeEdges();
 					//uncomment when temporal data at Graph.java for specific number of instructions to be written to file.
-					/*if(core.getCoreConfig().flag == true)
+					if(core.getCoreConfig().flag == true)
 					{
-						if(core.getNoOfInstructionsExecuted() >= 5000000 && core.getNoOfInstructionsExecuted() <= 5100000) {
+						if(core.getNoOfInstructionsExecuted() >= 4000000 && core.getNoOfInstructionsExecuted() <= 6000000) {
 							flag_Read = true;
 							execEngine.criticalitySubsystem.graph.computeCriticality();
 						}
-						if(core.getNoOfInstructionsExecuted() < 5000000 || core.getNoOfInstructionsExecuted() > 5100000) {
+						if(core.getNoOfInstructionsExecuted() < 4000000 || core.getNoOfInstructionsExecuted() > 6000000) {
 							flag_Read = false;
 							execEngine.criticalitySubsystem.graph.computeCriticality();
 						}
-					}*/
+					}
 					
-					execEngine.criticalitySubsystem.graph.computeCriticality();
+				//	execEngine.criticalitySubsystem.graph.computeCriticality();
 					execEngine.criticalitySubsystem.train();
 					execEngine.criticalitySubsystem.graph.slideWindow();
 				}
@@ -361,10 +361,10 @@ public class ReorderBuffer extends SimulationElement{
 				//To print Cache and LSQ data for specific number of instructions		
 				if(core.getCoreConfig().flag == true)
 				{
-					if(core.getNoOfInstructionsExecuted() >= 5000000 && core.getNoOfInstructionsExecuted() <= 5100000) {
+					if(core.getNoOfInstructionsExecuted() >= 4000000 && core.getNoOfInstructionsExecuted() <= 6000000) {
 						flag_Read = true;
 					}
-					if(core.getNoOfInstructionsExecuted() < 5000000 && core.getNoOfInstructionsExecuted() > 5100000) {
+					if(core.getNoOfInstructionsExecuted() < 4000000 && core.getNoOfInstructionsExecuted() > 6000000) {
 						flag_Read = false;
 					}
 				}

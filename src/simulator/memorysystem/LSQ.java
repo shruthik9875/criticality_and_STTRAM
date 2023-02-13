@@ -97,6 +97,7 @@ public class LSQ extends SimulationElement
 		entry.setRobEntry(robEntry);
 		entry.setAddr(address);
 		entry.setsNum(sNum);
+		
 		if (isLoad)
 		{
 			NoOfLd++;
