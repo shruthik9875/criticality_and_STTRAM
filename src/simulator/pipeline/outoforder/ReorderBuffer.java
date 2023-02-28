@@ -21,9 +21,11 @@ import java.io.OutputStreamWriter;
 import java.util.zip.GZIPOutputStream;
 
 import main.CustomObjectPool;
+import pipeline.branchpredictor.TAGESCL.TAGESCL;
 import config.EmulatorConfig;
 import config.EnergyConfig;
 import config.SimulationConfig;
+import config.BranchPredictorConfig.BP;
 
 public class ReorderBuffer extends SimulationElement{
 	
@@ -266,14 +268,28 @@ public class ReorderBuffer extends SimulationElement{
 						mispredCount++;
 						first.isMispredictedBranch = true;
 					}	
+					
 					this.execEngine.getBranchPredictor().incrementNumAccesses(1);
 					
 					//train predictor
-					execEngine.getBranchPredictor().Train(
-							lastValidIPSeen,
-							firstInstruction.isBranchTaken(),
-							prediction
-							);	
+					if(core.getCoreConfig().branchPredictor.predictorMode != BP.TAGE_SC_L)
+					{
+						execEngine.getBranchPredictor().Train(
+								lastValidIPSeen,
+								firstInstruction.isBranchTaken(),
+								prediction
+								);
+					}
+					else
+					{
+						((TAGESCL)execEngine.getBranchPredictor()).Train(
+								lastValidIPSeen,
+								9, //OPTYPE_JMP_DIRECT_COND,
+								firstInstruction.isBranchTaken(),
+								prediction,
+								firstInstruction.getBranchTargetAddress()
+								);
+					}
 					this.execEngine.getBranchPredictor().incrementNumAccesses(1);
 					
 					this.execEngine.getBTB().GHRTrain(firstInstruction.isBranchTaken());
@@ -295,6 +311,17 @@ public class ReorderBuffer extends SimulationElement{
 					}
 					
 					this.execEngine.getBTB().BTBTrain(lastValidIPSeen, actualTarget);
+					
+					if(core.getCoreConfig().branchPredictor.predictorMode == BP.TAGE_SC_L)
+					{
+						((TAGESCL)execEngine.getBranchPredictor()).Train(
+								lastValidIPSeen,
+								4, //OPTYPE_JMP_DIRECT_UNCOND,
+								true,
+								true,
+								firstInstruction.getBranchTargetAddress()
+								);
+					}
 					jumpCount++;
 				}
 				

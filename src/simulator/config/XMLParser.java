@@ -1308,9 +1308,14 @@ public class XMLParser
 		{
                         branchPredictor.predictorMode = BP.TAGE;
 		}
+		else if(tempStr.equalsIgnoreCase("TAGE-SC-L"))
+		{
+                        branchPredictor.predictorMode = BP.TAGE_SC_L;
+		}
 		branchPredictor.PCBits = Integer.parseInt(getImmediateString("PCBits", predictorElmnt));
 		branchPredictor.BHRsize = Integer.parseInt(getImmediateString("BHRsize", predictorElmnt));
 		branchPredictor.saturating_bits = Integer.parseInt(getImmediateString("SaturatingBits", predictorElmnt));
+		branchPredictor.TAGESCLLibDirectory = getImmediateString("TAGESCLLibDirectory", predictorElmnt);
 	}
 	
 	private static boolean setDirectoryCoherent(String immediateString) {

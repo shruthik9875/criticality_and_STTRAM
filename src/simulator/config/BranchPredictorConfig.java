@@ -5,8 +5,9 @@ public class BranchPredictorConfig {
 	public int BHRsize;
 	public int saturating_bits;
 	public BP predictorMode;
+	public String TAGESCLLibDirectory;
 	
 	public static enum BP {
-		NoPredictor, PerfectPredictor, AlwaysTaken, AlwaysNotTaken, Tournament, Bimodal, GShare, GAg, GAp, PAg, PAp,TAGE
+		NoPredictor, PerfectPredictor, AlwaysTaken, AlwaysNotTaken, Tournament, Bimodal, GShare, GAg, GAp, PAg, PAp,TAGE, TAGE_SC_L
 	}
 }
