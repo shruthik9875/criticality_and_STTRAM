@@ -181,7 +181,8 @@ public class CoreConfig
 	public boolean graphSnapshot;
 	public static int gslack;
 	public static boolean migration;
-	public static boolean eviction;
+	public static boolean evictionHybrid;
+	public static boolean evictionBase;
 	
 	public Vector<CacheConfig> coreCacheList = new Vector<CacheConfig>();
 

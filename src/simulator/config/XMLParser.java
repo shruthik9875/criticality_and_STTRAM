@@ -834,7 +834,8 @@ public class XMLParser
 				core.graphSnapshot = Boolean.parseBoolean(getImmediateString("GraphSnapshot", criticalityElmnt));
 				core.gslack = Integer.parseInt(getImmediateString("gslack", criticalityElmnt));
 				core.migration = Boolean.parseBoolean(getImmediateString("migration", criticalityElmnt));
-				core.eviction = Boolean.parseBoolean(getImmediateString("eviction", criticalityElmnt));
+				core.evictionHybrid = Boolean.parseBoolean(getImmediateString("evictionHybrid", criticalityElmnt));
+				core.evictionBase = Boolean.parseBoolean(getImmediateString("evictionBase", criticalityElmnt));
 				
 				//set Branch Predictor Parameters
 				core.branchPredictor = new BranchPredictorConfig();

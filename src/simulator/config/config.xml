@@ -459,7 +459,7 @@ TDP = 15W
 			<!--Here core0,core1 will use L2[0] and core2,core3 will use L2[1]-->
 			
 			<Cache name="I1" nextLevel="L2" firstLevel="true" type="ICache_32K_8"/>
-			<Cache name="L1" nextLevel="L2" firstLevel="true" type="L1Cache_Hybrid_16K_32K_8"/>
+			<Cache name="L1" nextLevel="L2" firstLevel="true" type="L1Cache_32K_8"/>
 			<Cache name="L2" nextLevel="L3" type="L2Cache_256K_4"/>
 			<cacheanalysis>
                	<datalineaddr>0x000001FFA80162B8</datalineaddr> <!--Address of the dataline to be studied-->
@@ -478,7 +478,8 @@ TDP = 15W
 				<CriticalityDump>false</CriticalityDump>
 				<GraphSnapshot>false</GraphSnapshot>
 				<migration>true</migration>
-				<eviction>true</eviction>
+				<evictionHybrid>true</evictionHybrid>
+				<evictionBase>false</evictionBase>
 				<gslack>10</gslack>
 			</Criticality>
 		</Core>
@@ -629,9 +630,9 @@ TDP = 15W
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
-		<Size>32768</Size>					<!--In Bytes-->
-		<ReadLatency>4</ReadLatency>				<!--In clock cycles-->
-		<WriteLatency>4</WriteLatency>				<!--In clock cycles-->
+		<Size>4096</Size>					<!--In Bytes-->
+		<ReadLatency>1</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>1</WriteLatency>				<!--In clock cycles-->
 		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>
 		<ReadWritePorts>0</ReadWritePorts>
@@ -669,7 +670,7 @@ TDP = 15W
 		<PortWriteOccupancy>1</PortWriteOccupancy>
 		<Associativity>8</Associativity>
 		<Size>32768</Size>					<!--In Bytes-->
-		<ReadLatency>8</ReadLatency>				<!--In clock cycles-->
+		<ReadLatency>7</ReadLatency>				<!--In clock cycles-->
 		<WriteLatency>105</WriteLatency>				<!--In clock cycles-->
 		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>
@@ -724,7 +725,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
-		<Associativity>8</Associativity>
+		<Associativity>4</Associativity>
 		<Size>262144</Size>					<!--In Bytes-->
 		<ReadLatency>12</ReadLatency>				<!--In clock cycles-->
 		<WriteLatency>12</WriteLatency>				<!--In clock cycles-->
@@ -756,8 +757,8 @@ TDP = 15W
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>4</Associativity>
 		<Size>262144</Size>					<!--In Bytes-->
-		<ReadLatency>5</ReadLatency>				<!--In clock cycles-->
-		<WriteLatency>5</WriteLatency>				<!--In clock cycles-->
+		<ReadLatency>12</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>12</WriteLatency>				<!--In clock cycles-->
 		<PortType>FCFS</PortType>				<!--Type of access ports in the Cache (UL : Unlimited; FCFS : First Come First Serve; PR : Priority port)-->
 		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>
