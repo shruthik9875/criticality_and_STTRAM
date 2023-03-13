@@ -519,7 +519,7 @@ public class Statistics {
 	}
 
 	static void printStatisticsForACache(String name, int numPartitions, long requests, 
-		long hits[], long misses[], long halfmisses, long combinedWrites, long numberOfCompulsoryMisses, long evictions[], long accesses, double avgNumEventsInMSHR, double avgNumEventsInMSHREntry) throws IOException 
+		long hits[], long misses[], long halfmisses, long combinedWrites, long numberOfCompulsoryMisses, long evictions[], long accesses, double avgNumEventsInMSHR, double avgNumEventsInMSHREntry, long victimCacheHits) throws IOException 
 	{
 		outputFileWriter.write("\n");
 		outputFileWriter.write("\n" + name + " Requests\t=\t" + requests);
@@ -534,6 +534,8 @@ public class Statistics {
 			totalHits += hits[partitionIndex];
 			totalEvictions += evictions[partitionIndex];
 		}
+		if(name.contains("L1[0]"))
+			outputFileWriter.write("\nVictim Cache hits\t=\t" + victimCacheHits + "\t//this number is already included in P0 hits");
 		totalMisses = misses[numPartitions-1];
 		outputFileWriter.write("\n" + name + " Half-Misses\t=\t" + halfmisses);
 		outputFileWriter.write("\n" + name + " Combined-Writes\t=\t" + combinedWrites);
@@ -554,7 +556,7 @@ public class Statistics {
 	
 	static void printCacheStats(Cache c) throws IOException
 	{
-		printStatisticsForACache(c.toString(), c.numPartitions,  c.noOfRequests, c.hits, c.misses, c.halfmisses, c.combinedWrites, c.numberOfCompulsoryMisses, c.evictions, c.noOfAccesses, c.getAvgNumEventsPendingInMSHR(), c.getAvgNumEventsPendingInMSHREntry());
+		printStatisticsForACache(c.toString(), c.numPartitions,  c.noOfRequests, c.hits, c.misses, c.halfmisses, c.combinedWrites, c.numberOfCompulsoryMisses, c.evictions, c.noOfAccesses, c.getAvgNumEventsPendingInMSHR(), c.getAvgNumEventsPendingInMSHREntry(), c.victimCacheHits);
 	}
 	
 	/*

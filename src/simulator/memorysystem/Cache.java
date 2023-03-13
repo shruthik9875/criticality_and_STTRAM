@@ -124,6 +124,7 @@ public class Cache extends SimulationElement {
 	public long sttramplaced=0;
 	public long criticalhits=0;
 	public long noncriticalhits=0;
+	public long victimCacheHits = 0;
 	public int set_No;
 	public String msg;
     public String msg1;
@@ -304,6 +305,9 @@ public class Cache extends SimulationElement {
 		}
 		
 		halfmissList = new ArrayList<Event>();
+		
+		if(this.isL1cache() && numPartitions == 2)
+			p0VictimCache = new VictimCache(cacheParameters.victimCacheSize);
 	}
 
 	
@@ -386,6 +390,10 @@ public class Cache extends SimulationElement {
 			}
 			
 			case Cache_Line_Migrate_Partition: {
+				if(this.isL1cache() && ((AddressCarryingEvent) event).partitionIndex==1 && numPartitions==2 && CoreConfig.migration)
+				{
+					p0VictimCache.removeFromVictimCache(getLineAddress(addr));
+				}
 				fillAndSatisfyRequests(addr, ((AddressCarryingEvent) event).partitionIndex,fin);
 				break;
 			}
@@ -601,6 +609,9 @@ public class Cache extends SimulationElement {
 		if(this.isL1cache() && cl!=null && curPartition == 1 ) {
 			noncriticalhits++;
 		}
+		if(this.isL1cache() && numPartitions == 2 && curPartition == 0 && p0VictimCache.contains(getLineAddress(addr))) {
+			victimCacheHits++;
+		}
 		//Finding the value of FoundIn for temporal data in Graph.java.Uncomment when dataline hit from which level cache is to be found..
 			
 			if(!(this.isIcache()) && requestType == RequestType.Cache_Read )
@@ -643,7 +654,8 @@ public class Cache extends SimulationElement {
 			
 			}
 		// IF HIT
-		if (cl != null) 
+		if (cl != null
+				|| (this.isL1cache() && numPartitions == 2 && curPartition == 0 && p0VictimCache.contains(getLineAddress(addr)))) 
 		{
 
 			hits[curPartition]++;
@@ -753,7 +765,7 @@ public class Cache extends SimulationElement {
 					sendRequestToNextLevel(addr, RequestType.Cache_Write);
 				}
 				
-				if( (cl.getState() == MESI.SHARED || cl.getState() == MESI.EXCLUSIVE)  && 
+				if( cl != null && (cl.getState() == MESI.SHARED || cl.getState() == MESI.EXCLUSIVE)  && 
 						(mycoherence!=null)) {
 					handleCleanToModified(addr, event);
 				}
@@ -1057,9 +1069,10 @@ public class Cache extends SimulationElement {
 		}
 	}
 
+	VictimCache p0VictimCache;
 	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin) {
 		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex);
-		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2 && CoreConfig.migration)
+		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2 && CoreConfig.migration && p0VictimCache.isFull() == false)
 		{
 			//System.out.println("evicted line"+evictedLine);
 			long evictedlineaddr = evictedLine.getAddress();
@@ -1067,6 +1080,7 @@ public class Cache extends SimulationElement {
 			//String msg = String.format("0x%016X",addr) + getLineAddress(evictedlineaddr) + "\t" + "Evicted line from P0 sent to P1 at Time :" + GlobalClock.getCurrentTime()+ "\n";
 			//ReorderBuffer.writelog(msg);
 			updateStateOfCacheLine(evictedlineaddr, MESI.INVALID);
+			p0VictimCache.addToVictimCache(getLineAddress(evictedlineaddr));
 			AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, evictedlineaddr, fin);
 			migrationEvent.partitionIndex = 1;
 			scheduleEventForPartition(migrationEvent);
@@ -1940,5 +1954,39 @@ public class Cache extends SimulationElement {
 
 	public void setMyprefetcher(Prefetcher myprefetcher) {
 		this.myprefetcher = myprefetcher;
+	}
+}
+
+class VictimCache
+{
+	int maxSize;
+	ArrayList<Long> linesInCache;
+	
+	VictimCache(int maxSize)
+	{
+		this.maxSize = maxSize;
+		linesInCache = new ArrayList<Long>();
+	}
+	
+	void addToVictimCache(long evictedLineAddress)
+	{
+		if(linesInCache.size() < maxSize)
+			linesInCache.add(evictedLineAddress);
+	}
+	
+	void removeFromVictimCache(long placedLineAddress)
+	{
+		if(linesInCache.size() > 0 && linesInCache.get(0) == placedLineAddress)
+			linesInCache.remove(0);
+	}
+	
+	boolean contains(long lineAddress)
+	{
+		return linesInCache.contains(lineAddress);
+	}
+	
+	boolean isFull()
+	{
+		return linesInCache.size() >= maxSize;
 	}
 }

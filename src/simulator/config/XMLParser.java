@@ -1231,6 +1231,9 @@ public class XMLParser
 	    		}
 	    	}
 	    }
+	    
+	    if(cache.numPartitions == 2)
+	    	cache.victimCacheSize = Integer.parseInt(getImmediateString("VictimCacheSize", CacheType));
 		
 		nodeLst = CacheType.getElementsByTagName("IsDirectory");
 		if (nodeLst.item(0) == null) {

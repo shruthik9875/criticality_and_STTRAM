@@ -464,7 +464,7 @@ TDP = 15W
 			<Cache name="L2" nextLevel="L3" type="L2Cache_256K_4"/>
 			<cacheanalysis>
                	<datalineaddr>0x000001FFA80162B8</datalineaddr> <!--Address of the dataline to be studied-->
-            	<flag>true</flag>   <!-- Flag(present in ROB) to be set for file writing-->
+            	<flag>false</flag>   <!-- Flag(present in ROB) to be set for file writing-->
             </cacheanalysis>
 			<Criticality>
 				<GraphModel>Fields</GraphModel>
@@ -661,7 +661,7 @@ TDP = 15W
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
-		<Size>4092</Size>					<!--In Bytes-->
+		<Size>4096</Size>					<!--In Bytes-->
 		<ReadLatency>1</ReadLatency>				<!--In clock cycles-->
 		<WriteLatency>1</WriteLatency>				<!--In clock cycles-->
 		<ReadPorts>2</ReadPorts>
@@ -669,6 +669,7 @@ TDP = 15W
 		<ReadWritePorts>0</ReadWritePorts>
 		<PortReadOccupancy>1</PortReadOccupancy>
 		<PortWriteOccupancy>1</PortWriteOccupancy>
+		<VictimCacheSize>8</VictimCacheSize>
 		<Associativity>8</Associativity>
 		<Size>32768</Size>					<!--In Bytes-->
 		<ReadLatency>7</ReadLatency>				<!--In clock cycles-->

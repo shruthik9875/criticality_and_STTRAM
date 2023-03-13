@@ -79,6 +79,8 @@ public class CacheConfig
 	public PrefetcherType prefetcherType;
 	
 	public int AMAT;
+	
+	public int victimCacheSize;
 
 	//Getters and setters
 	
