@@ -207,6 +207,10 @@ public class Core extends SimulationElement{
 		return coreConfig.DecodeWidth;
 	}
 
+	public int getRenameWidth() {
+		return coreConfig.RenameWidth;
+	}
+
 	public int getVectorRegisterFileSize() {
 		return coreConfig.VectorRegFileSize;
 	}

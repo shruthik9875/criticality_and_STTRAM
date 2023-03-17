@@ -173,6 +173,7 @@ TDP = 15W
 			</Decode>
 			
 			<Rename>
+				<Width>6</Width>
 				<RAT>
 					<Integer>
 						<LeakageEnergy>0.0045</LeakageEnergy>

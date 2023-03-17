@@ -502,6 +502,7 @@ public class XMLParser
 				core.resultsBroadcastBusPower = getEnergyConfig(resultsBroadcastBusElmnt);
 				
 				Element renameElmnt = (Element)(coreElmnt.getElementsByTagName("Rename")).item(0);
+				core.RenameWidth = Integer.parseInt(getImmediateString("Width", renameElmnt));
 				
 				Element ratElmnt = (Element)(renameElmnt.getElementsByTagName("RAT")).item(0);
 				core.intRATPower = getEnergyConfig((Element)ratElmnt.getElementsByTagName("Integer").item(0));

@@ -62,6 +62,7 @@ public class CoreConfig
 	public int STLBPortOccupancy;
 
 	public int DecodeWidth;
+	public int RenameWidth;
 	public int IssueWidth;
 	public int RetireWidth;
 	public int ROBSize;

@@ -16,7 +16,7 @@ public class IWPushLogic extends SimulationElement {
 	OutOrderExecutionEngine execEngine;
 	GenericCircularQueue<ReorderBufferEntry> renameBuffer;
 	InstructionWindow IW;
-	int decodeWidth;	
+	int renameWidth;	
 	
 	public IWPushLogic(Core core, OutOrderExecutionEngine execEngine)
 	{
@@ -25,7 +25,7 @@ public class IWPushLogic extends SimulationElement {
 		this.execEngine = execEngine;
 		renameBuffer = execEngine.getRenameBuffer();		
 		IW = execEngine.getInstructionWindow();
-		decodeWidth = core.getDecodeWidth();
+		renameWidth = core.getRenameWidth();
 	}
 	
 	/*
@@ -39,7 +39,7 @@ public class IWPushLogic extends SimulationElement {
 			return;
 		}
 		
-		for(int i = 0; i < decodeWidth; i++)
+		for(int i = 0; i < renameWidth; i++)
 		{
 			ReorderBufferEntry headROBEntry = renameBuffer.peek(0);
 			if(headROBEntry != null)
