@@ -472,6 +472,7 @@ TDP = 15W
 				<WindowSize>448</WindowSize>
 				<ApportioningStrategy>None</ApportioningStrategy>
 				<CounterModel>Fields</CounterModel>
+				<CounterInitialValue>8</CounterInitialValue>
 				<CounterWidth>6</CounterWidth>
 				<Increment>8</Increment>
 				<Decrement>1</Decrement>

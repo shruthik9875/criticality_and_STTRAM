@@ -13,9 +13,10 @@ public class PredictorTable {
 	int inc1;
 	int dec1;
 	int gs1;
+	int cinit;
 	Random randGenerator;
 	
-	public PredictorTable(CounterModel counterModel, int numEntries, int counterWidth, int counterThreshold, int inc1, int dec1, int gsl)
+	public PredictorTable(CounterModel counterModel, int numEntries, int counterWidth, int counterThreshold, int inc1, int dec1, int gsl, int cinitial)
 	{
 		this.counterModel = counterModel;
 		if(counterModel == CounterModel.Probabilistic)
@@ -27,9 +28,10 @@ public class PredictorTable {
 		this.counterWidth = counterWidth;
 		this.counterThreshold = counterThreshold;
 		this.maxCounterValue = (int)(Math.pow(2, counterWidth) - 1);
+		this.cinit = cinitial;
 		table = new int[numEntries];
 		for (int i = 0; i < table.length; i++)
-		       table[i] = 10;//set the initial value of counter to 10 in every table entry.
+		       table[i] = cinit;//set the initial value of counter to 10 in every table entry.
 	}
 	
 	public void train(long PC, boolean increment)

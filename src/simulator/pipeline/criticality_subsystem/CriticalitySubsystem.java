@@ -47,7 +47,8 @@ public class CriticalitySubsystem {
 					containingCore.getCoreConfig().counterThreshold,
 				    containingCore.getCoreConfig().Increment, 
 				    containingCore.getCoreConfig().Decrement,
-				    containingCore.getCoreConfig().gslack);
+				    containingCore.getCoreConfig().gslack,
+				    containingCore.getCoreConfig().CounterInitialValue);
 		
 //		this.localSlackPredictorTable[0] = new PredictorTable(containingCore.getCoreConfig().counterModel,
 //				containingCore.getCoreConfig().numEntriesPredictorTable,

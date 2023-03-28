@@ -826,6 +826,7 @@ public class XMLParser
 				{
 					core.counterModel = CounterModel.Probabilistic;
 				}
+				core.CounterInitialValue = Integer.parseInt(getImmediateString("CounterInitialValue", criticalityElmnt));
 				core.counterWidth = Integer.parseInt(getImmediateString("CounterWidth", criticalityElmnt));
 				core.Increment = Integer.parseInt(getImmediateString("Increment", criticalityElmnt));
 				core.Decrement = Integer.parseInt(getImmediateString("Decrement", criticalityElmnt));

@@ -173,6 +173,7 @@ public class CoreConfig
 	public int windowSize;
 	public ApportioningStrategy apportioningStrategy;
 	public CounterModel counterModel;
+	public int CounterInitialValue;
 	public int counterWidth;
 	public int Increment;
 	public int Decrement;
