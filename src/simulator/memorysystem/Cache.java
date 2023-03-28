@@ -308,6 +308,8 @@ public class Cache extends SimulationElement {
 		
 		if(this.isL1cache() && numPartitions == 2)
 			p0VictimCache = new VictimCache(cacheParameters.victimCacheSize);
+		
+		blockAddressesPrefetched = new ArrayList<Long>();
 	}
 
 	
@@ -735,11 +737,19 @@ public class Cache extends SimulationElement {
 		}
 	}
 
+	public ArrayList<Long> blockAddressesPrefetched;
 
 	protected void cacheHit1(long addr, RequestType requestType, CacheLine cl,
 			AddressCarryingEvent event, int foundIn) {
 		
 		int curPartition = event.partitionIndex;
+		
+		if(blockAddressesPrefetched.contains(getLineAddress(addr)))
+		{
+			myprefetcher.incrementNumberOfUsefulPrefetches();;
+			while(blockAddressesPrefetched.contains(getLineAddress(addr)))
+				blockAddressesPrefetched.remove(getLineAddress(addr));
+		}
 		
 		if (requestType == RequestType.Cache_Read) {
 			sendAcknowledgement1(event, foundIn);
@@ -919,6 +929,7 @@ public class Cache extends SimulationElement {
 			if(cachewritemiss || cachereadmiss) {
 				toplaceline=true;
 			}
+			updateStateOfCacheLine(addr, MESI.INVALID);
 			this.fillAndSatisfyRequests(addr, partitionToPlaceLineIn,foundIn);
 		} else {
 			memResponseEvent.setEventTime(GlobalClock.getCurrentTime()+1);
@@ -1263,6 +1274,8 @@ public class Cache extends SimulationElement {
 			} else if (evictedLine.isModified() && writePolicy == WritePolicy.WRITE_BACK) {
 				sendRequestToNextLevel(evictedLine.getAddress(), RequestType.Cache_Write);
 			}
+			while(blockAddressesPrefetched.contains(getLineAddress(evictedLine.getAddress())))
+				blockAddressesPrefetched.remove(getLineAddress(evictedLine.getAddress()));
 		}
 	}
 

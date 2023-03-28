@@ -557,6 +557,9 @@ public class Statistics {
 	static void printCacheStats(Cache c) throws IOException
 	{
 		printStatisticsForACache(c.toString(), c.numPartitions,  c.noOfRequests, c.hits, c.misses, c.halfmisses, c.combinedWrites, c.numberOfCompulsoryMisses, c.evictions, c.noOfAccesses, c.getAvgNumEventsPendingInMSHR(), c.getAvgNumEventsPendingInMSHREntry(), c.victimCacheHits);
+		outputFileWriter.write("\nnumber of prefetches issued = " + c.myprefetcher.getNumberOfPrefetchesIssued());
+		outputFileWriter.write("\nnumber of useful prefetches = " + c.myprefetcher.getNumberOfUsefulPrefetches());
+		outputFileWriter.write("\n");
 	}
 	
 	/*

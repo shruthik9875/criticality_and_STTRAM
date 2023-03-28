@@ -152,6 +152,7 @@ public class Power4Prefetcher extends Prefetcher {
 		{
 			associatedCache.sendRequestToNextLevel(addr, RequestType.Cache_Read);
 			numberOfPrefetchesIssued++;
+			associatedCache.blockAddressesPrefetched.add(associatedCache.getLineAddress(addr));
 		}
 	}
 }
