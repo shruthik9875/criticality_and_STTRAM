@@ -929,7 +929,12 @@ public class Cache extends SimulationElement {
 			if(cachewritemiss || cachereadmiss) {
 				toplaceline=true;
 			}
-			updateStateOfCacheLine(addr, MESI.INVALID);
+			if(this.isL1cache() && this.numPartitions == 2)
+			{
+				CacheLine cl = this.access(addr, (1 - partitionToPlaceLineIn));
+				if(cl != null)
+					cl.setState(MESI.INVALID);
+			}
 			this.fillAndSatisfyRequests(addr, partitionToPlaceLineIn,foundIn);
 		} else {
 			memResponseEvent.setEventTime(GlobalClock.getCurrentTime()+1);
