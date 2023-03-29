@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.util.zip.GZIPOutputStream;
 
+import main.ArchitecturalComponent;
 import main.CustomObjectPool;
 import pipeline.branchpredictor.TAGESCL.TAGESCL;
 import config.EmulatorConfig;
@@ -58,7 +59,6 @@ public class ReorderBuffer extends SimulationElement{
 	long numAccesses;
 	
 	public BufferedWriter bw;
-	public static boolean flag_Read = false;
 	
 	public ReorderBuffer(Core _core, OutOrderExecutionEngine execEngine)
 	{
@@ -364,37 +364,15 @@ public class ReorderBuffer extends SimulationElement{
 				//criticality training
 				if(execEngine.criticalitySubsystem.graph.isWindowFull())
 				{
-					execEngine.criticalitySubsystem.graph.computeEdges();
-					//uncomment when temporal data at Graph.java for specific number of instructions to be written to file.
-					if(core.getCoreConfig().flag == true)
-					{
-						if(core.getNoOfInstructionsExecuted() >= 4000000 && core.getNoOfInstructionsExecuted() <= 6000000) {
-							flag_Read = true;
-							execEngine.criticalitySubsystem.graph.computeCriticality();
-						}
-						if(core.getNoOfInstructionsExecuted() < 4000000 || core.getNoOfInstructionsExecuted() > 6000000) {
-							flag_Read = false;
-							execEngine.criticalitySubsystem.graph.computeCriticality();
-						}
-					}
-					
-				//	execEngine.criticalitySubsystem.graph.computeCriticality();
+					execEngine.criticalitySubsystem.graph.computeEdges();					
+					execEngine.criticalitySubsystem.graph.computeCriticality();
 					execEngine.criticalitySubsystem.train();
 					execEngine.criticalitySubsystem.graph.slideWindow();
 				}
 				if(firstInstruction.getCISCProgramCounter() == -1)
 					firstInstruction.setCISCProgramCounter(lastValidIPSeen);
 				execEngine.criticalitySubsystem.graph.insert(first);
-				//To print Cache and LSQ data for specific number of instructions		
-				if(core.getCoreConfig().flag == true)
-				{
-					if(core.getNoOfInstructionsExecuted() >= 4000000 && core.getNoOfInstructionsExecuted() <= 6000000) {
-						flag_Read = true;
-					}
-					if(core.getNoOfInstructionsExecuted() < 4000000 && core.getNoOfInstructionsExecuted() > 6000000) {
-						flag_Read = false;
-					}
-				}
+				
 //				if(core.getNoOfInstructionsExecuted()%10000 == 0)
 //				{
 //					System.out.println(firstInstruction.getCISCProgramCounter()
@@ -751,7 +729,8 @@ public class ReorderBuffer extends SimulationElement{
 	}
 	public static void writelog(String msg)
 	{
-		if(flag_Read == true) {
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning == true
+				&& ArchitecturalComponent.getCore(0).getNoOfInstructionsExecuted() >= 1000000 && ArchitecturalComponent.getCore(0).getNoOfInstructionsExecuted() <= 1100000) {
 			try {
 				pipeline.outoforder.OutOrderCoreMemorySystem.Cache_LSQ_DetailsLogger.write(msg);
 				//System.out.print(msg);

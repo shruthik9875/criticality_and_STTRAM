@@ -27,10 +27,10 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		super(core);
 		core.getExecEngine().setCoreMemorySystem(this);
 		containingExecEngine = (OutOrderExecutionEngine)core.getExecEngine();
-		if(core.getCoreConfig().flag == true)
+		if(core.getCoreConfig().LogMemorySystemFunctioning == true)
 		{
 			try {
-				Cache_LSQ_DetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_STTRAM/" + CoreConfig.datalineaddr);
+				Cache_LSQ_DetailsLogger = new FileWriter(core.getCoreConfig().MemorySystemLogFile);
 			} catch (IOException e) {
 				e.printStackTrace();
 			}

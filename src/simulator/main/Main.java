@@ -163,7 +163,7 @@ public class Main {
 		if(ArchitecturalComponent.getCore(0).getCoreConfig().criticalityDump)
 			((OutOrderExecutionEngine)ArchitecturalComponent.getCore(0).getExecEngine()).criticalitySubsystem.graph.criticalityDump();
 		//if(ReorderBuffer.flag_Read == true)
-		if(ArchitecturalComponent.getCore(0).getCoreConfig().flag == true)
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().LogPerLoadSummaries == true)
 		{
 			try {
 				Graph.loadDetailsLogger.close();
@@ -171,7 +171,7 @@ public class Main {
 				e.printStackTrace();
 			}
 		}
-		if(ArchitecturalComponent.getCore(0).getCoreConfig().flag == true)
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning == true)
 		{
 			try {
 				OutOrderCoreMemorySystem.Cache_LSQ_DetailsLogger.close();

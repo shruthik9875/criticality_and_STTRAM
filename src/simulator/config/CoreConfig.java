@@ -165,8 +165,10 @@ public class CoreConfig
 	public int[] LEAPortNumbers;
 	
 	//cacheanalysis
-    public boolean flag;
-    public static String datalineaddr;
+    public boolean LogMemorySystemFunctioning;
+    public String MemorySystemLogFile;
+    public boolean LogPerLoadSummaries;
+    public String PerLoadSummaryFile;
     
 	//criticality
 	public GraphModel graphModel;
@@ -181,10 +183,10 @@ public class CoreConfig
 	public int counterThreshold;
 	public boolean criticalityDump;
 	public boolean graphSnapshot;
-	public static int gslack;
-	public static boolean migration;
-	public static boolean evictionHybrid;
-	public static boolean evictionBase;
+	public int gslack;
+	public boolean MigrateOnEvictionP0toP1;
+	public boolean MigrateOnHitP0toP1;
+	public boolean MigrateOnHitP1toP0;
 	
 	public Vector<CacheConfig> coreCacheList = new Vector<CacheConfig>();
 

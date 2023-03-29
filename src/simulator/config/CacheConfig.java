@@ -78,6 +78,12 @@ public class CacheConfig
 	
 	public PrefetcherType prefetcherType;
 	
+	public static enum EvictionPolicy{
+		LRU, CALRU /*criticality-aware LRU*/
+	}
+	
+	public EvictionPolicy evictionPolicy;
+	
 	public int AMAT;
 	
 	public int victimCacheSize;

@@ -464,8 +464,10 @@ TDP = 15W
 			<Cache name="L1" nextLevel="L2" firstLevel="true" type="L1Cache_32K_8"/>
 			<Cache name="L2" nextLevel="L3" type="L2Cache_256K_4"/>
 			<cacheanalysis>
-               	<datalineaddr>0x000001FFA80162B8</datalineaddr> <!--Address of the dataline to be studied-->
-            	<flag>false</flag>   <!-- Flag(present in ROB) to be set for file writing-->
+				<LogMemorySystemFunctioning>false</LogMemorySystemFunctioning>
+				<MemorySystemLogFile>/home/shruthi/Documents/criticality_and_STTRAM/detailedMemorySystemLog.txt</MemorySystemLogFile>
+				<LogPerLoadSummaries>false</LogPerLoadSummaries>
+				<PerLoadSummaryFile>/home/shruthi/Documents/criticality_and_STTRAM/graph_lbm5.txt</PerLoadSummaryFile>
             </cacheanalysis>
 			<Criticality>
 				<GraphModel>Fields</GraphModel>
@@ -480,9 +482,9 @@ TDP = 15W
 				<CounterThreshold>8</CounterThreshold>
 				<CriticalityDump>false</CriticalityDump>
 				<GraphSnapshot>false</GraphSnapshot>
-				<migration>true</migration>
-				<evictionHybrid>true</evictionHybrid>
-				<evictionBase>false</evictionBase>
+				<MigrateOnEvictionP0toP1>true</MigrateOnEvictionP0toP1>
+				<MigrateOnHitP0toP1>false</MigrateOnHitP0toP1>
+				<MigrateOnHitP1toP0>true</MigrateOnHitP1toP0>
 				<gslack>10</gslack>
 			</Criticality>
 		</Core>
@@ -600,6 +602,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
 		<Size>32768</Size>					<!--In Bytes-->
@@ -631,6 +634,7 @@ TDP = 15W
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<PortType>FCFS</PortType>				<!--Type of access ports in the Cache (UL : Unlimited; FCFS : First Come First Serve; PR : Priority port)-->
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
 		<Size>4096</Size>					<!--In Bytes-->
@@ -661,6 +665,7 @@ TDP = 15W
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<PortType>FCFS</PortType>				<!--Type of access ports in the Cache (UL : Unlimited; FCFS : First Come First Serve; PR : Priority port)-->
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>CALRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
 		<Size>4096</Size>					<!--In Bytes-->
@@ -701,6 +706,7 @@ TDP = 15W
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<PortType>FCFS</PortType>				<!--Type of access ports in the Cache (UL : Unlimited; FCFS : First Come First Serve; PR : Priority port)-->
 		<WriteMode>WT</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
 		<Size>65536</Size>					<!--In Bytes-->
@@ -728,6 +734,7 @@ TDP = 15W
 	<L2Cache_256K_8>
 		<AMAT>-1</AMAT>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>4</Associativity>
 		<Size>262144</Size>					<!--In Bytes-->
@@ -758,6 +765,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>			<!-- private caches take frequency of containing core -->
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>4</Associativity>
 		<Size>262144</Size>					<!--In Bytes-->
@@ -786,6 +794,7 @@ TDP = 15W
 	<L2Cache_1M_16>
 		<AMAT>-1</AMAT>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>16</Associativity>
 		<Size>1048576</Size>					<!--In Bytes-->
@@ -814,6 +823,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>2000</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
 		<Size>1048576</Size>					<!--In Bytes-->
@@ -843,6 +853,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>4000</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>16</Associativity>
 		<Size>8388608</Size>					<!--In Bytes-->
@@ -873,6 +884,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>2500</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
 		<Size>4194304</Size>					<!--In Bytes-->
@@ -902,6 +914,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>2000</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>16</Associativity>
 		<Size>12582912</Size>					<!--In Bytes-->
@@ -931,6 +944,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>2000</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>16</Associativity>
 		<Size>23068672</Size>					<!--In Bytes-->
@@ -960,6 +974,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>2000</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>16</Associativity>
 		<Size>16777216</Size>					<!--In Bytes-->
@@ -990,6 +1005,7 @@ TDP = 15W
 		<AMAT>-1</AMAT>
 		<Frequency>2400</Frequency>
 		<WriteMode>WB</WriteMode>			<!--Write-back (WB) or write-through (WT)-->
+		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<LastLevel>N</LastLevel>			<!--Whether this is the last level in the hierarchy or not (Y for yes, N for no)-->
 		<BlockSize>64</BlockSize>			<!--In bytes (this should be same as the block size of the Caches between those you want coherence)-->
 		<Associativity>64</Associativity>

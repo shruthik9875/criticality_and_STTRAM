@@ -11,6 +11,7 @@ import config.SimulationConfig;
 import generic.Core;
 import generic.Instruction;
 import generic.OperationType;
+import main.ArchitecturalComponent;
 import pipeline.outoforder.OutOrderExecutionEngine;
 import pipeline.outoforder.ReorderBufferEntry;
 import pipeline.outoforder.ReorderBuffer;
@@ -102,10 +103,10 @@ public class Graph {
 		
 		if(containingCore.getCoreConfig().criticalityDump)
 			slackCountsForDump = new HashMap<Long, SlackCounters>();
-		if(containingCore.getCoreConfig().flag==true)
+		if(containingCore.getCoreConfig().LogPerLoadSummaries==true)
 		{
 			try {
-				loadDetailsLogger = new FileWriter("/home/shruthi/Documents/criticality_and_STTRAM/graph_lbm5.txt");
+				loadDetailsLogger = new FileWriter(containingCore.getCoreConfig().PerLoadSummaryFile);
 			} catch (IOException e) {
 				e.printStackTrace();
 			}
@@ -476,7 +477,8 @@ public class Graph {
 				//uncomment below section for writing the temporal data to file
 				int foundIn = nodes[i].robEntry.getExecutedFrom();
 				
-				if(ReorderBuffer.flag_Read == true && (nodes[i].robEntry.getInstruction().getSerialNo()>=5000000 && nodes[i].robEntry.getInstruction().getSerialNo()<=5100500)) {
+				if(containingCore.getCoreConfig().LogPerLoadSummaries
+						&& (nodes[i].robEntry.getInstruction().getSerialNo()>=1000000 && nodes[i].robEntry.getInstruction().getSerialNo()<=1100000)) {
 					//System.out.println("foundIN"+"\t"+ foundIn +"\t"+ nodes[i].robEntry.getInstruction().getSerialNo());
 					try {
 						
@@ -496,7 +498,7 @@ public class Graph {
 				
 				//criticality predictor stats
 				totalpredictions++;
-				if(slack < config.CoreConfig.gslack) 
+				if(slack < ArchitecturalComponent.getCore(0).getCoreConfig().gslack) 
 				{
 						criticalloads++;
 						//System.out.println("critical loads increment="+criticalloads);

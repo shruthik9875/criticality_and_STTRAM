@@ -48,6 +48,7 @@ import pipeline.outoforder.OutOrderCoreMemorySystem;
 import pipeline.outoforder.OutOrderExecutionEngine;
 import pipeline.outoforder.ReorderBuffer;
 import config.CacheConfig;
+import config.CacheConfig.EvictionPolicy;
 import config.CacheConfig.PrefetcherType;
 import config.CacheConfig.WritePolicy;
 import config.CacheDataType;
@@ -88,6 +89,7 @@ public class Cache extends SimulationElement {
 	public boolean isLastLevel; // Tells whether there are any more levels of
 								// cache
 	public CacheConfig.WritePolicy writePolicy; // WRITE_BACK or WRITE_THROUGH
+	public CacheConfig.EvictionPolicy evictionPolicy; // LRU or CALRU
 	public String nextLevelName; // Name of the next level cache according to
 									// the configuration file
 	public ArrayList<Cache> prevLevel = new ArrayList<Cache>(); // Points
@@ -253,6 +255,7 @@ public class Cache extends SimulationElement {
 		}
 
 		this.writePolicy = cacheParameters.getWritePolicy();
+		this.evictionPolicy = cacheParameters.evictionPolicy;
 
 		this.cacheConfig = cacheParameters;
 		if (this.containingMemSys == null) {
@@ -392,7 +395,7 @@ public class Cache extends SimulationElement {
 			}
 			
 			case Cache_Line_Migrate_Partition: {
-				if(this.isL1cache() && ((AddressCarryingEvent) event).partitionIndex==1 && numPartitions==2 && CoreConfig.migration)
+				if(this.isL1cache() && ((AddressCarryingEvent) event).partitionIndex==1)
 				{
 					p0VictimCache.removeFromVictimCache(getLineAddress(addr));
 				}
@@ -621,7 +624,7 @@ public class Cache extends SimulationElement {
 				if(cl!=null)
 				{ 
 					long cacheAdd= getLineAddress(addr);
-					if(ReorderBuffer.flag_Read == true) {
+					
 						if(this.isL1cache() && curPartition == 0) {
 							foundIn = 1; //partition 0
 						//	System.out.println(sNum + "\t"+ foundIn);
@@ -654,7 +657,6 @@ public class Cache extends SimulationElement {
 					
 				}
 			
-			}
 		// IF HIT
 		if (cl != null
 				|| (this.isL1cache() && numPartitions == 2 && curPartition == 0 && p0VictimCache.contains(getLineAddress(addr)))) 
@@ -662,18 +664,8 @@ public class Cache extends SimulationElement {
 
 			hits[curPartition]++;
 			cacheHit1(addr, requestType, cl, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
-			String cacheAdd= String.format("0x%016X",getLineAddress(addr));
-			String Dataline = config.CoreConfig.datalineaddr;
-			if(cacheAdd.equals(Dataline)) 
-			{
-				 msg1 = "given dl found";
-			}
-			else
-			{
-				 msg1 = "not the given dl";
-				 
-			}
-				String msg = "@h.access-hit"+"\t"+"line.addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"c.level-"+ this + "\t" + "partition-"+ curPartition + "\t" + "set.no.-"+ set_No+ "\t" + msg1+"\n";
+			
+				String msg = "@h.access-hit"+"\t"+"line.addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"c.level-"+ this + "\t" + "partition-"+ curPartition + "\t" + "set.no.-"+ set_No+"\n";
 				ReorderBuffer.writelog(msg);
 				//cacheHit(addr, requestType, cl, event);
 		} 
@@ -785,27 +777,26 @@ public class Cache extends SimulationElement {
 		}
 		
 		//XXX (hybrid-cache) do we want to do any migrations?
-	if(config.CoreConfig.migration==true)
+		if(this.isL1cache() && numPartitions == 2 )
 		{
-			if(this.isL1cache() && numPartitions == 2 )
+			if(curPartition == 0 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP0toP1
+					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
 			{
-				/*if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
-				{
-					sr_st_mig++;
-					updateStateOfCacheLine(addr, MESI.INVALID);
-					AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
-					migrationEvent.partitionIndex = 1;
-					scheduleEventForPartition(migrationEvent);	
-				}*/
-			
-				if(curPartition == 1 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
-				{
-					st_sr_mig++;
-					updateStateOfCacheLine(addr, MESI.INVALID);
-					AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr, foundIn);
-					migrationEvent.partitionIndex = 0;
-					scheduleEventForPartition(migrationEvent);						
-				}
+				sr_st_mig++;
+				updateStateOfCacheLine(addr, MESI.INVALID);
+				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
+				migrationEvent.partitionIndex = 1;
+				scheduleEventForPartition(migrationEvent);	
+			}
+		
+			if(curPartition == 1 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP1toP0
+					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
+			{
+				st_sr_mig++;
+				updateStateOfCacheLine(addr, MESI.INVALID);
+				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr, foundIn);
+				migrationEvent.partitionIndex = 0;
+				scheduleEventForPartition(migrationEvent);						
 			}
 		}
 	}
@@ -848,29 +839,26 @@ public class Cache extends SimulationElement {
 		}
 		
 		//XXX (hybrid-cache) do we want to do any migrations?
-		if(config.CoreConfig.migration==true)
+		if(this.isL1cache() && numPartitions == 2 )
 		{
-			if(this.isL1cache() && numPartitions == 2 )
+			if(curPartition == 0 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP0toP1
+					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
 			{
-				/*if(curPartition == 0 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0)
-				{
-					sr_st_mig++;
-					sttrammigrate=true;
-					updateStateOfCacheLine(addr, MESI.INVALID);
-					AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
-					migrationEvent.partitionIndex = 1;
-					scheduleEventForPartition(migrationEvent);	
-				}*/
-			
-					if(curPartition == 1 && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
-				{
-					st_sr_mig++;
-					srammigrate=true;
-					updateStateOfCacheLine(addr, MESI.INVALID);
-					AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
-					migrationEvent.partitionIndex = 0;
-					scheduleEventForPartition(migrationEvent);						
-				}
+				sr_st_mig++;
+				updateStateOfCacheLine(addr, MESI.INVALID);
+				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
+				migrationEvent.partitionIndex = 1;
+				scheduleEventForPartition(migrationEvent);	
+			}
+		
+			if(curPartition == 1 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP1toP0
+					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
+			{
+				st_sr_mig++;
+				updateStateOfCacheLine(addr, MESI.INVALID);
+				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr, foundIn);
+				migrationEvent.partitionIndex = 0;
+				scheduleEventForPartition(migrationEvent);						
 			}
 		}
 	}
@@ -1088,7 +1076,7 @@ public class Cache extends SimulationElement {
 	VictimCache p0VictimCache;
 	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin) {
 		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex);
-		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2 && CoreConfig.migration && p0VictimCache.isFull() == false)
+		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1 && p0VictimCache.isFull() == false)
 		{
 			//System.out.println("evicted line"+evictedLine);
 			long evictedlineaddr = evictedLine.getAddress();
@@ -1497,17 +1485,16 @@ public class Cache extends SimulationElement {
 			}
 		}
 		
+		//CALRU
 		if(fillLine == null)
 		{
-			// find the LRU non-critical line, if any
-			if(this.isL1cache() && numPartitions == 2 && partitionIndex == 0)
+			if(evictionPolicy == EvictionPolicy.CALRU)
 			{
+				double minTimeStamp = Double.MAX_VALUE;
 				for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {
-					double minTimeStamp = Double.MAX_VALUE;
 					int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
 					CacheLine ll = this.lines[partitionIndex][nextIdx];
-					if(config.CoreConfig.evictionHybrid==true)//true-NC-LRU in P0, false-LRU in P0
-					{
+					
 					if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(ll.getAddress())) == 0) 						{
 						if(mshr.isAddrInMSHR(ll.getAddress())==true) {
 							continue;
@@ -1523,67 +1510,19 @@ public class Cache extends SimulationElement {
 							evicted = true;
 						}
 					}
-					}
-					else
-					{
-						if(mshr.isAddrInMSHR(ll.getAddress())==true) {
-							continue;
-						}
-						if (minTimeStamp > ll.getTimestamp()) {
-							minTimeStamp = ll.getTimestamp();
-							fillLine = ll;
-							set_No = startIdx;
-							evict_cond="found LRU line";
-							cond3=true;
-							//String msg = "@fill- found LRU line in P0"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"requested byte-"+String.format("0x%016X",addr)+"\t"+"request type-"+"ld/st"+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other details"+":"+"cache level-"+ this + "\t" + "partition-"+ partitionIndex + "\t" + "set no.-"+ set_No+ "\n";
-							//ReorderBuffer.writelog(msg);
-							evicted = true;
-						}
-					}
 				}
 			}
 		}
-		//criticality condition in base case - checking. to be kept false when hybrid cache is simulated.
-		if(config.CoreConfig.evictionBase==true)
-				{
-					if (fillLine == null) 
-				{
-								if(this.isL1cache())
-					{
-						//evicted = true; // We need eviction in this case
-					double minTimeStamp = Double.MAX_VALUE;
-					for (int idx = 0; idx < assoc[partitionIndex]; idx++) {
-						int index = getNextIdx(startIdx, idx, partitionIndex);
-						CacheLine ll = this.lines[partitionIndex][index];							
-						if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(ll.getAddress())) == 0) 
-						{
-							if(mshr.isAddrInMSHR(ll.getAddress())==true) {
-								continue;
-							}
-							if (minTimeStamp > ll.getTimestamp()) {
-								minTimeStamp = ll.getTimestamp();
-								fillLine = ll;
-								set_No = startIdx;
-								//String msg = "@fill- found nc LRU line in P0"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"requested byte-"+String.format("0x%016X",addr)+"\t"+"request type-"+"ld/st"+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other details"+":"+"cache level-"+ this + "\t" + "partition-"+ partitionIndex + "\t" + "set no.-"+ set_No+ "\n";
-								//ReorderBuffer.writelog(msg);
-								evict_cond="found LRU non-critical line";
-								cond3=true;
-								evicted = true;
-							}
-						}
-						
-					}	
-					}
-				}
-	}
-		// ------- Check if there's an unlocked valid line ---------
-		if (fillLine == null) {
-			evicted = true; // We need eviction in this case
+		
+		//LRU
+		if(fillLine == null)
+		{
+			evicted = true;
 			double minTimeStamp = Double.MAX_VALUE;
 			for (int idx = 0; idx < assoc[partitionIndex]; idx++) {
 				int index = getNextIdx(startIdx, idx, partitionIndex);
 				CacheLine ll = this.lines[partitionIndex][index];
-				
+
 				if(mshr.isAddrInMSHR(ll.getAddress())==true) {
 					continue;
 				}
@@ -1599,64 +1538,14 @@ public class Cache extends SimulationElement {
 				}
 			}
 		}
-
+		
 		if (fillLine == null) {
 			//System.out.println("event id="+e.serializationID);
 			misc.Error.showErrorAndExit("Unholy mess !!");
-			
-			
+
+
 		}
-		if(this.isL1cache())
-		{
-			if(fillLine!=null)
-		{
-						
-			if(srammigrate)
-			{
-				reason="write in sram due to sttram migration";
-				srammigrate=false;
-			}
-			if(sttrammigrate)
-			{
-				reason="write in sttram due to sram migration";
-				sttrammigrate=false;
-			}
-			if(directorywritehit)
-			{
-				reason="write due to directory write hit";
-				directorywritehit=false;
-			}
-			if(toplaceline)
-			{
-				reason="write due to placing line";
-				toplaceline=false;
-				cachereadmiss=false;
-				cachewritemiss=false;
-			}
-			if(cond1)
-			{
-				cond="found cache add";
-				cond1=false;
-			}
-			if(cond2)
-			{
-				cond="found invalid line ";
-				cond2=false;
-			}
-			if(cond3)
-			{
-				cond="found LRU non-critical line";
-				cond3=false;
-			}
-			if(cond4)
-			{
-				cond="found unlocked valid line";
-				cond4=false;
-			}
-			String msg = "@fill"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+"ld/st"+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"cache.level-"+ this + "\t" + "partition-"+ partitionIndex + "\t" + "set.no.-"+ set_No+ "\t"+cond+"\t"+reason+"\n";
-			ReorderBuffer.writelog(msg);
-		}
-		}
+		
 		/* if there has been an eviction */
 		if (evicted) {
 			evictedLine = (CacheLine) fillLine.clone();
@@ -1671,45 +1560,52 @@ public class Cache extends SimulationElement {
 		fillLine.setState(stateToSet);
 		fillLine.setAddress(addr);
 		mark(fillLine, tag);
-		if(evictedLine!= null) {
-			long addrs = evictedLine.getAddress();
-			String cacheAdd1= String.format("0x%016X",getLineAddress(addrs));
-			String Dataline1 = config.CoreConfig.datalineaddr;
-			if(cacheAdd1.equals(Dataline1)) 
-			{
-				 msg2 = "Given Dataline Evicted";
-			}else {
-				 msg2 = "Given Dataline not Evicted";
-			}
-			if(this.isL1cache() )
-			{
-									
-				if(srammigrate)
-				{
-					reason="write in sram due to sttram migration";
-					srammigrate=false;
-				}
-				if(sttrammigrate)
-				{
-					reason="write in sttram due to sram migration";
-					sttrammigrate=false;
-				}
-				if(directorywritehit)
-				{
-					reason="write due to directory write hit";
-					directorywritehit=false;
-				}
-				if(toplaceline)
-				{
-					reason="write due to placing line";
-					toplaceline=false;
-					cachereadmiss=false;
-					cachewritemiss=false;
-				}
-			String msg = "@fill"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+"ld/st"+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"cache.level-"+ this + "\t" + "partition-"+ partitionIndex + "\t" + "set.no.-"+ set_No+"\t"+msg2+ "\t"+evict_cond+"\t"+reason+"\n";
-			ReorderBuffer.writelog(msg);	
+		
+		if(srammigrate)
+		{
+			reason="write in sram due to sttram migration";
+			srammigrate=false;
 		}
+		if(sttrammigrate)
+		{
+			reason="write in sttram due to sram migration";
+			sttrammigrate=false;
 		}
+		if(directorywritehit)
+		{
+			reason="write due to directory write hit";
+			directorywritehit=false;
+		}
+		if(toplaceline)
+		{
+			reason="write due to placing line";
+			toplaceline=false;
+			cachereadmiss=false;
+			cachewritemiss=false;
+		}
+		if(cond1)
+		{
+			cond="found cache add";
+			cond1=false;
+		}
+		if(cond2)
+		{
+			cond="found invalid line ";
+			cond2=false;
+		}
+		if(cond3)
+		{
+			cond="found LRU non-critical line";
+			cond3=false;
+		}
+		if(cond4)
+		{
+			cond="found unlocked valid line";
+			cond4=false;
+		}
+		String msg = "@fill"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+"ld/st"+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"cache.level-"+ this + "\t" + "partition-"+ partitionIndex + "\t" + "set.no.-"+ set_No+ "\t"+cond+"\t"+reason+"\t"+"evicted_line_addr-"+String.format("0x%016X",getLineAddress(evictedLine!=null ? evictedLine.getAddress() : 0))+"\n";
+		ReorderBuffer.writelog(msg);
+
 		return evictedLine;
 	}
 

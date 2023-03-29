@@ -758,8 +758,10 @@ public class XMLParser
 				core.LEAPower = getEnergyConfig(leaElmnt);
 				//To print Dataline Details
 				Element cacheanalysisElmnt = (Element)(coreElmnt.getElementsByTagName("cacheanalysis")).item(0);
-                core.datalineaddr = getImmediateString("datalineaddr", cacheanalysisElmnt);
-                core.flag = Boolean.parseBoolean(getImmediateString("flag", cacheanalysisElmnt));
+				core.LogMemorySystemFunctioning = Boolean.parseBoolean(getImmediateString("LogMemorySystemFunctioning", cacheanalysisElmnt));
+				core.MemorySystemLogFile = getImmediateString("MemorySystemLogFile", cacheanalysisElmnt);
+				core.LogPerLoadSummaries = Boolean.parseBoolean(getImmediateString("LogPerLoadSummaries", cacheanalysisElmnt));
+                core.PerLoadSummaryFile = getImmediateString("PerLoadSummaryFile", cacheanalysisElmnt);
                 //criticality parameters
 				Element criticalityElmnt = (Element)(coreElmnt.getElementsByTagName("Criticality")).item(0);
 				String graphModelString = getImmediateString("GraphModel", criticalityElmnt);
@@ -835,9 +837,9 @@ public class XMLParser
 				core.criticalityDump = Boolean.parseBoolean(getImmediateString("CriticalityDump", criticalityElmnt));
 				core.graphSnapshot = Boolean.parseBoolean(getImmediateString("GraphSnapshot", criticalityElmnt));
 				core.gslack = Integer.parseInt(getImmediateString("gslack", criticalityElmnt));
-				core.migration = Boolean.parseBoolean(getImmediateString("migration", criticalityElmnt));
-				core.evictionHybrid = Boolean.parseBoolean(getImmediateString("evictionHybrid", criticalityElmnt));
-				core.evictionBase = Boolean.parseBoolean(getImmediateString("evictionBase", criticalityElmnt));
+				core.MigrateOnEvictionP0toP1 = Boolean.parseBoolean(getImmediateString("MigrateOnEvictionP0toP1", criticalityElmnt));
+				core.MigrateOnHitP0toP1 = Boolean.parseBoolean(getImmediateString("MigrateOnHitP0toP1", criticalityElmnt));
+				core.MigrateOnHitP1toP0 = Boolean.parseBoolean(getImmediateString("MigrateOnHitP1toP0", criticalityElmnt)); 
 				
 				//set Branch Predictor Parameters
 				core.branchPredictor = new BranchPredictorConfig();
@@ -1052,6 +1054,17 @@ public class XMLParser
 			cache.writePolicy = CacheConfig.WritePolicy.WRITE_BACK;
 		else if (tempStr.equalsIgnoreCase("WT"))
 			cache.writePolicy = CacheConfig.WritePolicy.WRITE_THROUGH;
+		else
+		{
+			System.err.println("XML Configuration error : Invalid Write Mode (please enter WB for write-back or WT for write-through)");
+			System.exit(1);
+		}
+		
+		tempStr = getImmediateString("EvictionPolicy", CacheType);
+		if (tempStr.equalsIgnoreCase("LRU"))
+			cache.evictionPolicy = CacheConfig.EvictionPolicy.LRU;
+		else if (tempStr.equalsIgnoreCase("CALRU"))
+			cache.evictionPolicy = CacheConfig.EvictionPolicy.CALRU;
 		else
 		{
 			System.err.println("XML Configuration error : Invalid Write Mode (please enter WB for write-back or WT for write-through)");

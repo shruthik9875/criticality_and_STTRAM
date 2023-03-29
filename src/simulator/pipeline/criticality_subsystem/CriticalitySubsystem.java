@@ -2,6 +2,7 @@ package pipeline.criticality_subsystem;
 
 import generic.Core;
 import generic.OperationType;
+import main.ArchitecturalComponent;
 
 public class CriticalitySubsystem {
 	
@@ -491,7 +492,7 @@ public class CriticalitySubsystem {
 			
 			if(graph.nodes[i].robEntry.getInstruction().getOperationType() == OperationType.load)
 			{
-				if(graph.nodes[i].globalSlack < config.CoreConfig.gslack) //TODO threshold to be configurable
+				if(graph.nodes[i].globalSlack < ArchitecturalComponent.getCore(0).getCoreConfig().gslack)
 				{
 					datalinePredictorTable.train(
 							containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(graph.nodes[i].robEntry.getInstruction().getSourceOperand1MemValue()), true);
