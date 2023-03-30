@@ -352,8 +352,25 @@ public class Statistics {
 				outputFileWriter.write("Software read prefetches\t\t=\t" + coreMemSys[i].getNumberOfSoftwareReadPrefetches() + "\n");
 				outputFileWriter.write("Software write prefetches\t\t=\t" + coreMemSys[i].getNumberOfSoftwareWritePrefetches() + "\n");
 				outputFileWriter.write("LSQ forwardings\t=\t" + coreMemSys[i].getNumberOfValueForwardings() + "\n");
-				
-				
+				//counters for energy calculation
+				outputFileWriter.write("--counters for energy calculation--\n");
+				outputFileWriter.write("Read accesses to L1\t=\t" +coreMemSys[i].getl1ReadAccesses()+"\n");
+				outputFileWriter.write("Write accesses to L1\t=\t"+coreMemSys[i].getl1WriteAccesses()+"\n");
+				outputFileWriter.write("Read accesses to L2\t=\t"+coreMemSys[i].getl2ReadAccesses()+"\n");
+				outputFileWriter.write("Write accesses to L2\t=\t"+coreMemSys[i].getl2WriteAccesses()+"\n");
+				outputFileWriter.write("Partition 0 write hits\t=\t"+coreMemSys[i].getp0writeHits()+"\n");
+				outputFileWriter.write("Partition 0 read hits\t=\t"+coreMemSys[i].getp0readHits()+"\n");
+				outputFileWriter.write("Partition 1 write hits\t=\t"+coreMemSys[i].getp1writeHits()+"\n");
+				outputFileWriter.write("Partition 1 read hits\t=\t"+coreMemSys[i].getp1readHits()+"\n");
+				outputFileWriter.write("Partition 1 write miss\t=\t"+coreMemSys[i].getp1writeMiss()+"\n");
+				outputFileWriter.write("L2 write hit\t=\t"+coreMemSys[i].getl2writeHits()+"\n");
+				outputFileWriter.write("Partition 1 to 0 migration\t=\t"+coreMemSys[i].getp1p0migs()+"\n");
+				outputFileWriter.write("Partition 0  to 1 eviction\t=\t"+coreMemSys[i].getp0p1evicts()+"\n");
+				outputFileWriter.write("L2 to P0 line placement\t=\t"+coreMemSys[i].getl2p0placed()+"\n");
+				outputFileWriter.write("L2 to P1 line placement\t=\t"+coreMemSys[i].getl2p1placed()+"\n");
+				outputFileWriter.write("L3 to L2 line placement\t=\t"+coreMemSys[i].getl3l2placed()+"\n");
+				outputFileWriter.write("\n");
+				outputFileWriter.write("\n");
 				//criticality predictor stats
 				outputFileWriter.write("criticality predictor stats\n");
 				outputFileWriter.write("\n");

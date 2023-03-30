@@ -146,7 +146,22 @@ public class Cache extends SimulationElement {
 	public String reason;
 	public String cond;
     CacheEnergyConfig energy;
-
+//energy calculation stats variables
+    public static long numReadL1=0;
+    public static long numWriteL1=0;
+    public static long numReadL2=0;//number of L1 misses.
+    public static long numWriteL2=0;
+    public static long p0WriteHit=0;
+    public static long p0ReadHit=0;
+    public static long p1WriteHit=0;
+    public static long p1ReadHit=0;
+    public static long p1WriteMiss=0;
+    public static long l2WriteHit=0;
+    public static long p1p0Migration=0;
+    public static long p0p1Eviction=0;
+    public static long l2p0NewLine=0;
+    public static long l2p1NewLine=0;
+    public static long l3l2NewLine=0;
 	public String cacheName;
 
 	public void createLinkToNextLevelCache(Cache nextLevelCache) {
@@ -356,7 +371,23 @@ public class Cache extends SimulationElement {
 		//String msg = "@handle event"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"requested byte-"+String.format("0x%016X",addr)+"\t"+"request type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other details"+":"+"sl.no.-"+sNum+"\n";
 		//ReorderBuffer.writelog(msg);
 		noOfAccesses++;
-		
+		int Partition = event.partitionIndex;
+		if(this.isL1cache() && requestType==RequestType.Cache_Read && Partition == 0)
+		{
+			numReadL1++;
+		}
+		if(this.isL1cache() && requestType==RequestType.Cache_Write && Partition == 0)
+		{
+			numWriteL1++;
+		}
+		if(this.isL2cache() && requestType==RequestType.Cache_Write)
+		{
+			numWriteL2++;
+		}
+		if(this.isL2cache() && requestType==RequestType.Cache_Read)
+		{
+			numReadL2++;
+		}
 		if (requestType == RequestType.Cache_Write) {
 			numberOfOutstandingWrites--;
 		}
@@ -607,7 +638,26 @@ public class Cache extends SimulationElement {
 			if(cl != null)
 				break;
 		}
-		
+		if(cl!=null && requestType == RequestType.Cache_Write && this.isL1cache() && curPartition==0)
+		{
+			p0WriteHit++;
+		}
+		if(cl!=null && requestType == RequestType.Cache_Read && this.isL1cache() && curPartition==0)
+		{
+			p0ReadHit++;
+		}
+		if(cl!=null && requestType == RequestType.Cache_Write && this.isL1cache() && curPartition==1)
+		{
+			p1WriteHit++;
+		}
+		if(cl!=null && requestType == RequestType.Cache_Read && this.isL1cache() && curPartition==1)
+		{
+			p1ReadHit++;
+		}
+		if(cl!=null && requestType == RequestType.Cache_Write && this.isL2cache())
+		{
+			l2WriteHit++;
+		}
 		if(this.isL1cache() && cl!=null && curPartition == 0 ) {
 			criticalhits++;
 		}
@@ -619,7 +669,7 @@ public class Cache extends SimulationElement {
 		}
 		//Finding the value of FoundIn for temporal data in Graph.java.Uncomment when dataline hit from which level cache is to be found..
 			
-			if(!(this.isIcache()) && requestType == RequestType.Cache_Read )
+			/*if(!(this.isIcache()) && requestType == RequestType.Cache_Read )
 			{	
 				if(cl!=null)
 				{ 
@@ -655,7 +705,7 @@ public class Cache extends SimulationElement {
 						}
 					}
 					
-				}
+				}*/
 			
 		// IF HIT
 		if (cl != null
@@ -663,11 +713,11 @@ public class Cache extends SimulationElement {
 		{
 
 			hits[curPartition]++;
-			cacheHit1(addr, requestType, cl, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
+			//cacheHit1(addr, requestType, cl, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
 			
 				String msg = "@h.access-hit"+"\t"+"line.addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"c.level-"+ this + "\t" + "partition-"+ curPartition + "\t" + "set.no.-"+ set_No+"\n";
 				ReorderBuffer.writelog(msg);
-				//cacheHit(addr, requestType, cl, event);
+				cacheHit(addr, requestType, cl, event);
 		} 
 		else 
 		{
@@ -675,7 +725,10 @@ public class Cache extends SimulationElement {
 //			{
 //				System.out.println("miss : partition " + curPartition);
 //			}
-			
+			if(this.isL1cache() && curPartition == 1 && requestType == RequestType.Cache_Write )
+			{
+				p1WriteMiss++;
+			}
 			misses[curPartition]++;
 			String msg = "@h.access-miss"+"\t"+"line.addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"c.level-"+ this + "\t" + "partition-"+ curPartition + "\n";
 			ReorderBuffer.writelog(msg);
@@ -792,6 +845,7 @@ public class Cache extends SimulationElement {
 			if(curPartition == 1 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP1toP0
 					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
 			{
+				p1p0Migration++;
 				st_sr_mig++;
 				updateStateOfCacheLine(addr, MESI.INVALID);
 				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr, foundIn);
@@ -829,7 +883,7 @@ public class Cache extends SimulationElement {
 					sendRequestToNextLevel(addr, RequestType.Cache_Write);
 				}
 				
-				if( (cl.getState() == MESI.SHARED || cl.getState() == MESI.EXCLUSIVE)  && 
+				if(cl != null &&  (cl.getState() == MESI.SHARED || cl.getState() == MESI.EXCLUSIVE)  && 
 						(mycoherence!=null)) {
 					handleCleanToModified(addr, event);
 				}
@@ -854,6 +908,7 @@ public class Cache extends SimulationElement {
 			if(curPartition == 1 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP1toP0
 					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
 			{
+				p1p0Migration++;
 				st_sr_mig++;
 				updateStateOfCacheLine(addr, MESI.INVALID);
 				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr, foundIn);
@@ -869,11 +924,14 @@ public class Cache extends SimulationElement {
 		if (this.isL1cache() && numPartitions == 2
 				&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
 		{
+			l2p1NewLine++;
 			sttramplaced++;
 			return 1;
 		}
 		else
 		{
+			if(this.isL1cache())
+				l2p0NewLine++;
 			sramplaced++;
 			return 0;
 		}
@@ -917,6 +975,10 @@ public class Cache extends SimulationElement {
 			if(cachewritemiss || cachereadmiss) {
 				toplaceline=true;
 			}
+			if (this.isL2cache() && memResponseEvent.partitionIndex ==0 )
+		 {
+			 l3l2NewLine++;
+		 }
 			if(this.isL1cache() && this.numPartitions == 2)
 			{
 				CacheLine cl = this.access(addr, (1 - partitionToPlaceLineIn));
@@ -1076,6 +1138,10 @@ public class Cache extends SimulationElement {
 	VictimCache p0VictimCache;
 	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin) {
 		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex);
+		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1)
+		{
+			p0p1Eviction++;	
+		}
 		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1 && p0VictimCache.isFull() == false)
 		{
 			//System.out.println("evicted line"+evictedLine);

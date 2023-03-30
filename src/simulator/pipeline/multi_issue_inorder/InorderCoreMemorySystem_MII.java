@@ -166,6 +166,7 @@ public class InorderCoreMemorySystem_MII extends CoreMemorySystem {
 		}
 	}
 
+	
 	@Override
 	public long getNumberOfMemoryRequests() {
 		return containingExecEngine.noOfMemRequests;
@@ -216,6 +217,126 @@ public class InorderCoreMemorySystem_MII extends CoreMemorySystem {
 		return NoOfSoftwareWritePrefetch;
 	}
 
+	@Override
+	public long getl1ReadAccesses() {
+		return Cache.numReadL1;
+	}
+	@Override
+	public void setl1ReadAccesses(long l1readaccess) {
+		 Cache.numReadL1 = l1readaccess;
+	}
+	@Override
+	public long getl1WriteAccesses() {
+		return Cache.numWriteL1;
+	}
+	@Override
+	public void setl1WriteAccesses(long l1writeaccess) {
+		 Cache.numWriteL1 = l1writeaccess;
+	}
+	@Override
+	public long getl2ReadAccesses() {
+		return Cache.numReadL2;
+	}
+	@Override
+	public void setl2ReadAccesses(long l2readaccess) {
+		 Cache.numReadL2 = l2readaccess;
+	}
+	@Override
+	public long getl2WriteAccesses() {
+		return Cache.numWriteL2;
+	}
+	@Override
+	public void setl2WriteAccesses(long l2writeaccess) {
+		 Cache.numWriteL2=l2writeaccess;
+	}
+	@Override
+	public long getp0writeHits() {
+		return Cache.p0WriteHit;
+	}
+	@Override
+	public void setp0writeHits(long p0writehits) {
+		 Cache.p0WriteHit = p0writehits;
+	}
+	@Override
+	public long getp0readHits() {
+		return Cache.p0ReadHit;
+	}
+	@Override
+	public  void setp0readHits(long p0readhits) {
+		 Cache.p0ReadHit = p0readhits;
+	}
+	@Override
+	public long getp1readHits() {
+		return Cache.p1ReadHit;
+	}
+	@Override
+	public void setp1readHits(long p1readhits) {
+		 Cache.p1ReadHit = p1readhits;
+	}
+	@Override
+	public long getp1writeHits() {
+		return Cache.p1WriteHit;
+	}
+	@Override
+	public void setp1writeHits(long p1writehits) {
+		Cache.p1WriteHit = p1writehits ;
+	}
+	@Override
+	public long getp1writeMiss() {
+		return Cache.p1WriteMiss;
+	}
+	@Override
+	public void setp1writeMiss(long p1writemiss) {
+		Cache.p1WriteMiss = p1writemiss;
+	}
+	@Override
+	public long getl2writeHits() {
+		return Cache.l2WriteHit;
+	}
+	@Override
+	public void setl2writeHits(long l2writehits) {
+		 Cache.l2WriteHit = l2writehits;
+	}
+	@Override
+	public long getp1p0migs() {
+		return Cache.p1p0Migration;
+	}
+	@Override
+	public void setp1p0migs(long p1p0migs) {
+		Cache.p1p0Migration = p1p0migs ;
+	}
+	@Override
+	public long getp0p1evicts() {
+		return Cache.p0p1Eviction;
+	}
+	@Override
+	public void setp0p1evicts(long p0p1evicts) {
+		Cache.p0p1Eviction = p0p1evicts;
+	}
+	@Override
+	public long getl2p0placed() {
+		return Cache.l2p0NewLine;
+	}
+	@Override
+	public void setl2p0placed(long l2p0placed) {
+		 Cache.l2p0NewLine = l2p0placed;
+	}
+	@Override
+	public long getl2p1placed() {
+		return Cache.l2p1NewLine;
+	}
+	@Override
+	public void setl2p1placed(long l2p1placed) {
+		 Cache.l2p1NewLine = l2p1placed;
+	}
+	@Override
+	public long getl3l2placed() {
+		return Cache.l3l2NewLine;
+	}
+	@Override
+	public void setl3l2placed(long l3l2placed) {
+		 Cache.l3l2NewLine = l3l2placed;
+	}
 	
 	
 	@Override
