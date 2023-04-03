@@ -758,6 +758,7 @@ public class XMLParser
 				core.LEAPower = getEnergyConfig(leaElmnt);
 				//To print Dataline Details
 				Element cacheanalysisElmnt = (Element)(coreElmnt.getElementsByTagName("cacheanalysis")).item(0);
+				core.WriteFile = Boolean.parseBoolean(getImmediateString("WriteFile", cacheanalysisElmnt));
 				core.LogMemorySystemFunctioning = Boolean.parseBoolean(getImmediateString("LogMemorySystemFunctioning", cacheanalysisElmnt));
 				core.MemorySystemLogFile = getImmediateString("MemorySystemLogFile", cacheanalysisElmnt);
 				core.LogPerLoadSummaries = Boolean.parseBoolean(getImmediateString("LogPerLoadSummaries", cacheanalysisElmnt));

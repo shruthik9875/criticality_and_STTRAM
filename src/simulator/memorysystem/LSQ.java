@@ -30,6 +30,7 @@ import pipeline.outoforder.OutOrderCoreMemorySystem;
 import pipeline.outoforder.ReorderBufferEntry;
 import pipeline.outoforder.ReorderBuffer;
 import generic.*;
+import main.ArchitecturalComponent;
 import memorysystem.Cache;
 
 public class LSQ extends SimulationElement
@@ -171,8 +172,11 @@ public class LSQ extends SimulationElement
 						entry.getRobEntry().setExecutedFrom(6);
 						
 						//Printing loads which are resolved through Load_Resolved in LSQ
+						if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+						{
 						String msg = "@lsq.load.resolve"+"\t"+"line_addr-"+String.format("0x%016X",(entry.getAddr()>>>6))+"\t"+"req.byte-"+String.format("0x%016X",entry.getAddr())+"\t"+"req.type-"+entry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"lsq.fwd-"+ 6 +"\t"+"sl.no.-"+entry.getsNum()+  "\n";
 						ReorderBuffer.writelog(msg);
+						}
 						NoOfForwards++;
 						if (entry.getRobEntry() != null && !entry.getRobEntry().getExecuted())
 							((OutOrderCoreMemorySystem)containingMemSys).sendExecComplete(entry.getRobEntry());
@@ -223,8 +227,12 @@ public class LSQ extends SimulationElement
 						tmpEntry.getRobEntry().setExecutedFrom(6);
 						
 						//Printing loads which are resolved through Store_Resolved in LSQ
-						String msg = "@lsq.store.resolve"+"\t"+"line_addr-"+String.format("0x%016X",(tmpEntry.getAddr()>>>6))+"\t"+"req.byte-"+String.format("0x%016X",tmpEntry.getAddr())+"\t"+"req.type-"+tmpEntry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"lsq.fwd-"+ 6 +"\t"+"sl.no.-"+tmpEntry.getsNum()+  "\n";
-						ReorderBuffer.writelog(msg);
+						
+						if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+						{
+							String msg = "@lsq.store.resolve"+"\t"+"line_addr-"+String.format("0x%016X",(tmpEntry.getAddr()>>>6))+"\t"+"req.byte-"+String.format("0x%016X",tmpEntry.getAddr())+"\t"+"req.type-"+tmpEntry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"lsq.fwd-"+ 6 +"\t"+"sl.no.-"+tmpEntry.getsNum()+  "\n";
+							ReorderBuffer.writelog(msg);
+						}
 						if (tmpEntry.getRobEntry() != null && !tmpEntry.getRobEntry().getExecuted())
 							((OutOrderCoreMemorySystem)containingMemSys).sendExecComplete(tmpEntry.getRobEntry());
 
@@ -469,9 +477,11 @@ public class LSQ extends SimulationElement
 				lsqEntry.setForwarded(true);
 				//FoundIn is obtained from Cache.java
 				lsqEntry.getRobEntry().setExecutedFrom(foundIn);
+				if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+				{
 				String msg = "@lsq.res2pl"+"\t"+"line_addr-"+String.format("0x%016X",(address>>>6))+"\t"+"req.byte-"+String.format("0x%016X",address)+"\t"+"req.type-"+lsqEntry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"hit@level-"+ foundIn +  "\n";
 				ReorderBuffer.writelog(msg);
-				
+				}
 				//inform pipeline that the load has completed
 				if (lsqEntry.getRobEntry() != null && !lsqEntry.getRobEntry().getExecuted())
 				{

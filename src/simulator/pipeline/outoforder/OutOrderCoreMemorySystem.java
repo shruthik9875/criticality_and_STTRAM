@@ -137,8 +137,11 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		}
 		
 		this.l1Cache.getPort().put(addressEvent);		
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+		{
 		String msg = "req.2.l1"+"\t"+"line_addr-"+String.format("0x%016X",(address>>>6))+"\t"+"req.byte-"+String.format("0x%016X",address)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"sl.no.-"+sNum+  "\n";
 		ReorderBuffer.writelog(msg);
+		}
 		return true;
 	}
 	

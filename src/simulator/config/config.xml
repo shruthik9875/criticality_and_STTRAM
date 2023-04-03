@@ -112,7 +112,7 @@ TDP = 15W
 			<PipelineType>outOfOrder</PipelineType>	<!--inOrder,outOfOrder(set issue width for multi-issue in-order)-->
 			
 			<BranchPredictor>
-				<Predictor_Mode>TAGE-SC-L</Predictor_Mode>	<!-- Legal Values are NoPredictor, PerfectPredictor, AlwaysTaken, AlwaysNotTaken, Tournament, Bimodal, GAg, GAp, GShare, PAg, PAp, TAGE, TAGE-SC-L -->
+				<Predictor_Mode>TAGE</Predictor_Mode>	<!-- Legal Values are NoPredictor, PerfectPredictor, AlwaysTaken, AlwaysNotTaken, Tournament, Bimodal, GAg, GAp, GShare, PAg, PAp, TAGE, TAGE-SC-L -->
 				<PCBits>8</PCBits>
 				<BHRsize>16</BHRsize>
 				<BranchMispredPenalty>17</BranchMispredPenalty>	<!--Branch misprediction penalty--><!-- https://www.7-cpu.com/cpu/Skylake.html -->
@@ -464,10 +464,11 @@ TDP = 15W
 			<Cache name="L1" nextLevel="L2" firstLevel="true" type="L1Cache_32K_8"/>
 			<Cache name="L2" nextLevel="L3" type="L2Cache_256K_4"/>
 			<cacheanalysis>
+				<WriteFile>false</WriteFile>
 				<LogMemorySystemFunctioning>false</LogMemorySystemFunctioning>
 				<MemorySystemLogFile>/home/shruthi/Documents/criticality_and_STTRAM/detailedMemorySystemLog.txt</MemorySystemLogFile>
 				<LogPerLoadSummaries>false</LogPerLoadSummaries>
-				<PerLoadSummaryFile>/home/shruthi/Documents/criticality_and_STTRAM/graph_lbm5.txt</PerLoadSummaryFile>
+				<PerLoadSummaryFile>/home/shruthi/Documents/criticality_and_STTRAM/graph_lbm.txt</PerLoadSummaryFile>
             </cacheanalysis>
 			<Criticality>
 				<GraphModel>Fields</GraphModel>

@@ -679,29 +679,41 @@ public class Cache extends SimulationElement {
 							foundIn = 1; //partition 0
 						//	System.out.println(sNum + "\t"+ foundIn);
 							//System.out.println((String.format("0x%016X",addr)) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "SRAM");
-							String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "SRAM"+"\n";
-							ReorderBuffer.writelog(msg);
+							if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+							{
+								String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "SRAM"+"\n";
+								ReorderBuffer.writelog(msg);
+							}
 						}
 						if(this.isL1cache() && curPartition == 1){
 							foundIn = 2;//partition 1
 						//	System.out.println(sNum + "\t"+ foundIn);
 							//System.out.println((String.format("0x%016X",addr))+ "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "STT");
-						String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "STT"+"\n";
-						ReorderBuffer.writelog(msg);
+							if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+							{
+							String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "STT"+"\n";
+							ReorderBuffer.writelog(msg);
+						}
 						}
 						if(this.isL2cache()) {
 							foundIn = 3;
 							//System.out.println(sNum + "\t"+ foundIn);
 							//System.out.println((String.format("0x%016X",addr)) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L2");
-						String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L2"+"\n";
+							if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+							{
+							String msg = sNum +","+String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L2"+"\n";
 						ReorderBuffer.writelog(msg);
-						}		
+						}	
+						}
 						if(this.isSharedCache()){
 							foundIn = 4;
 							//System.out.println(sNum + "\t"+ foundIn);
 							//System.out.println((String.format("0x%016X",addr))+ "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L3");
-						String msg = sNum +","+ String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L3"+"\n";
+							if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+							{
+							String msg = sNum +","+ String.format("0x%016X",addr) + "," + (String.format("0x%016X",cacheAdd)) + "," + foundIn + "," + "L3"+"\n";
 							ReorderBuffer.writelog(msg);
+						}
 						}
 					}
 					
@@ -714,9 +726,11 @@ public class Cache extends SimulationElement {
 
 			hits[curPartition]++;
 			//cacheHit1(addr, requestType, cl, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
-			
+			if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+			{
 				String msg = "@h.access-hit"+"\t"+"line.addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"c.level-"+ this + "\t" + "partition-"+ curPartition + "\t" + "set.no.-"+ set_No+"\n";
 				ReorderBuffer.writelog(msg);
+			}
 				cacheHit(addr, requestType, cl, event);
 		} 
 		else 
@@ -730,8 +744,11 @@ public class Cache extends SimulationElement {
 				p1WriteMiss++;
 			}
 			misses[curPartition]++;
+			if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+			{
 			String msg = "@h.access-miss"+"\t"+"line.addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"c.level-"+ this + "\t" + "partition-"+ curPartition + "\n";
 			ReorderBuffer.writelog(msg);
+			}
 			curPartition++;
 			if(curPartition < numPartitions)
 			{
@@ -995,8 +1012,11 @@ public class Cache extends SimulationElement {
 	public void sendRequestToNextLevel(long addr, RequestType requestType) {
 		Cache c = this.nextLevel;
 		AddressCarryingEvent event = null;
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+		{
 		String msg = "@s.request"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"cache.level.request.sent-"+ c + "\n";
 		ReorderBuffer.writelog(msg);
+		}
 		if (c != null) {
 			if(c.AMAT != -1 && requestType == RequestType.Cache_Read)
 			{
@@ -1386,8 +1406,12 @@ public class Cache extends SimulationElement {
 	}
 	public void sendAcknowledgement(AddressCarryingEvent event) {
 		RequestType returnType = null;
-		String msg = "@s.Ack"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(event.getAddress()))+"\t"+"req.byte-"+String.format("0x%016X",event.getAddress())+"\t"+"req.type-"+event.getRequestType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"nil"+"\n";
-		ReorderBuffer.writelog(msg);
+		
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+		{
+			String msg = "@s.Ack"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(event.getAddress()))+"\t"+"req.byte-"+String.format("0x%016X",event.getAddress())+"\t"+"req.type-"+event.getRequestType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"nil"+"\n";
+			ReorderBuffer.writelog(msg);
+		}
 		if(event.getRequestType()==RequestType.Cache_Read) {
 			returnType = RequestType.Mem_Response;
 		} else {
@@ -1669,9 +1693,11 @@ public class Cache extends SimulationElement {
 			cond="found unlocked valid line";
 			cond4=false;
 		}
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+		{
 		String msg = "@fill"+"\t"+"line_addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+"ld/st"+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"cache.level-"+ this + "\t" + "partition-"+ partitionIndex + "\t" + "set.no.-"+ set_No+ "\t"+cond+"\t"+reason+"\t"+"evicted_line_addr-"+String.format("0x%016X",getLineAddress(evictedLine!=null ? evictedLine.getAddress() : 0))+"\n";
 		ReorderBuffer.writelog(msg);
-
+		}
 		return evictedLine;
 	}
 
