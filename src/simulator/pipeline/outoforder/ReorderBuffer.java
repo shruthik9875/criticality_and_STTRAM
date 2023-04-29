@@ -361,6 +361,8 @@ public class ReorderBuffer extends SimulationElement{
 					writeInstructionToFile(firstInstruction);
 				}
 				
+				first.commitTime = GlobalClock.getCurrentTime();
+				
 				//criticality training
 				if(execEngine.criticalitySubsystem.graph.isWindowFull())
 				{
@@ -423,6 +425,7 @@ public class ReorderBuffer extends SimulationElement{
 		ROB[head].executionCompleteTime = -1;
 		ROB[head].isMispredictedBranch = false;
 		ROB[head].issueTime = -1;
+		ROB[head].commitTime = -1;
 		if(head == tail)
 		{
 			head = -1;

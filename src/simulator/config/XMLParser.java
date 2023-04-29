@@ -758,7 +758,6 @@ public class XMLParser
 				core.LEAPower = getEnergyConfig(leaElmnt);
 				//To print Dataline Details
 				Element cacheanalysisElmnt = (Element)(coreElmnt.getElementsByTagName("cacheanalysis")).item(0);
-				core.WriteFile = Boolean.parseBoolean(getImmediateString("WriteFile", cacheanalysisElmnt));
 				core.LogMemorySystemFunctioning = Boolean.parseBoolean(getImmediateString("LogMemorySystemFunctioning", cacheanalysisElmnt));
 				core.MemorySystemLogFile = getImmediateString("MemorySystemLogFile", cacheanalysisElmnt);
 				core.LogPerLoadSummaries = Boolean.parseBoolean(getImmediateString("LogPerLoadSummaries", cacheanalysisElmnt));
@@ -1249,7 +1248,10 @@ public class XMLParser
 	    }
 	    
 	    if(cache.numPartitions == 2)
-	    	cache.victimCacheSize = Integer.parseInt(getImmediateString("VictimCacheSize", CacheType));
+	    {
+	    	cache.p0IncomingWriteBufferSize = Integer.parseInt(getImmediateString("P0IncomingWriteBufferSize", CacheType));
+	    	cache.p1IncomingWriteBufferSize = Integer.parseInt(getImmediateString("P1IncomingWriteBufferSize", CacheType));
+	    }
 		
 		nodeLst = CacheType.getElementsByTagName("IsDirectory");
 		if (nodeLst.item(0) == null) {

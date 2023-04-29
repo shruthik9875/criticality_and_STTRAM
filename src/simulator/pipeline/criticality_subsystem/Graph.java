@@ -526,6 +526,13 @@ public class Graph {
 
 
 				}
+			ReorderBufferEntry re = nodes[i].robEntry;
+			if(nodes[i].globalSlack < (re.executionCompleteTime - re.issueTime)/ArchitecturalComponent.getCore(0).getStepSize())
+			{
+				opPenalty = opPenalty + (re.executionCompleteTime - re.issueTime)/ArchitecturalComponent.getCore(0).getStepSize() - nodes[i].globalSlack;
+				if(re.getInstruction().getOperationType() == OperationType.load)
+					memOpPenalty = memOpPenalty + (re.executionCompleteTime - re.issueTime)/ArchitecturalComponent.getCore(0).getStepSize() - nodes[i].globalSlack;
+			}
 		}
 
 		if(graphModel != GraphModel.Fields) //TODO sanity check 1 case happens often in fields. assumed as sane. needs more thought!
@@ -550,6 +557,9 @@ public class Graph {
 			}
 		}
 	}
+	long baseTime = -1;
+	public double opPenalty = 0.0;
+	public double memOpPenalty = 0.0;
 	
 	void computeASAPSchedule(int nodeIndex)
 	{

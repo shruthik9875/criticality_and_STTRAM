@@ -464,7 +464,6 @@ TDP = 15W
 			<Cache name="L1" nextLevel="L2" firstLevel="true" type="L1Cache_32K_8"/>
 			<Cache name="L2" nextLevel="L3" type="L2Cache_256K_4"/>
 			<cacheanalysis>
-				<WriteFile>false</WriteFile>
 				<LogMemorySystemFunctioning>false</LogMemorySystemFunctioning>
 				<MemorySystemLogFile>/home/shruthi/Documents/criticality_and_STTRAM/detailedMemorySystemLog.txt</MemorySystemLogFile>
 				<LogPerLoadSummaries>false</LogPerLoadSummaries>

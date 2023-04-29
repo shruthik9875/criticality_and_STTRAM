@@ -32,6 +32,7 @@ public class ReorderBufferEntry {
 	
 	public long issueTime;
 	public long executionCompleteTime;
+	public long commitTime;
 	public boolean isMispredictedBranch;
 	public int executedFrom;
 	int pos;
@@ -281,6 +282,7 @@ public class ReorderBufferEntry {
 		this.FUInstance = source.FUInstance;			//which FU has been assigned
 		this.issueTime = source.issueTime;
 		this.executionCompleteTime = source.executionCompleteTime;
+		this.commitTime = source.commitTime;
 		this.isMispredictedBranch = source.isMispredictedBranch;
 		this.executedFrom = source.executedFrom;
 	}

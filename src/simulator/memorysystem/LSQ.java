@@ -172,7 +172,7 @@ public class LSQ extends SimulationElement
 						entry.getRobEntry().setExecutedFrom(6);
 						
 						//Printing loads which are resolved through Load_Resolved in LSQ
-						if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+						if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)
 						{
 						String msg = "@lsq.load.resolve"+"\t"+"line_addr-"+String.format("0x%016X",(entry.getAddr()>>>6))+"\t"+"req.byte-"+String.format("0x%016X",entry.getAddr())+"\t"+"req.type-"+entry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"lsq.fwd-"+ 6 +"\t"+"sl.no.-"+entry.getsNum()+  "\n";
 						ReorderBuffer.writelog(msg);
@@ -228,7 +228,7 @@ public class LSQ extends SimulationElement
 						
 						//Printing loads which are resolved through Store_Resolved in LSQ
 						
-						if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+						if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)
 						{
 							String msg = "@lsq.store.resolve"+"\t"+"line_addr-"+String.format("0x%016X",(tmpEntry.getAddr()>>>6))+"\t"+"req.byte-"+String.format("0x%016X",tmpEntry.getAddr())+"\t"+"req.type-"+tmpEntry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"lsq.fwd-"+ 6 +"\t"+"sl.no.-"+tmpEntry.getsNum()+  "\n";
 							ReorderBuffer.writelog(msg);
@@ -477,7 +477,7 @@ public class LSQ extends SimulationElement
 				lsqEntry.setForwarded(true);
 				//FoundIn is obtained from Cache.java
 				lsqEntry.getRobEntry().setExecutedFrom(foundIn);
-				if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+				if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)
 				{
 				String msg = "@lsq.res2pl"+"\t"+"line_addr-"+String.format("0x%016X",(address>>>6))+"\t"+"req.byte-"+String.format("0x%016X",address)+"\t"+"req.type-"+lsqEntry.getType()+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"hit@level-"+ foundIn +  "\n";
 				ReorderBuffer.writelog(msg);

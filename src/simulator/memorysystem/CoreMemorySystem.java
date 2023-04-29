@@ -267,6 +267,8 @@ public abstract class CoreMemorySystem extends SimulationElement
 	public abstract void setp1writeMiss(long p1writemiss);
 	public abstract long getl2writeHits();
 	public abstract void setl2writeHits(long l2writehits);
+	public abstract long getp0p1migs();
+	public abstract void setp0p1migs(long p0p1migs);
 	public abstract long getp1p0migs();
 	public abstract void setp1p0migs(long p1p0migs);
 	public abstract long getp0p1evicts();

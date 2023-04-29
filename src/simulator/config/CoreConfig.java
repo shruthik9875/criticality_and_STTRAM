@@ -165,8 +165,7 @@ public class CoreConfig
 	public int[] LEAPortNumbers;
 	
 	//cacheanalysis
-	public boolean WriteFile;
-    public boolean LogMemorySystemFunctioning;
+	public boolean LogMemorySystemFunctioning;
     public String MemorySystemLogFile;
     public boolean LogPerLoadSummaries;
     public String PerLoadSummaryFile;

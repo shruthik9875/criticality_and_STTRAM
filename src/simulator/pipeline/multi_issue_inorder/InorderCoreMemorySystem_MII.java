@@ -298,6 +298,14 @@ public class InorderCoreMemorySystem_MII extends CoreMemorySystem {
 		 Cache.l2WriteHit = l2writehits;
 	}
 	@Override
+	public long getp0p1migs() {
+		return Cache.p0p1Migration;
+	}
+	@Override
+	public void setp0p1migs(long p0p1migs) {
+		Cache.p0p1Migration = p0p1migs ;
+	}
+	@Override
 	public long getp1p0migs() {
 		return Cache.p1p0Migration;
 	}

@@ -85,8 +85,9 @@ public class CacheConfig
 	public EvictionPolicy evictionPolicy;
 	
 	public int AMAT;
-	
-	public int victimCacheSize;
+
+	public int p0IncomingWriteBufferSize;
+	public int p1IncomingWriteBufferSize;
 
 	//Getters and setters
 	

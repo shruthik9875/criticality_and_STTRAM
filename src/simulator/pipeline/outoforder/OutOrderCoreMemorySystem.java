@@ -137,7 +137,7 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		}
 		
 		this.l1Cache.getPort().put(addressEvent);		
-		if(ArchitecturalComponent.getCore(0).getCoreConfig().WriteFile==true)
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)
 		{
 		String msg = "req.2.l1"+"\t"+"line_addr-"+String.format("0x%016X",(address>>>6))+"\t"+"req.byte-"+String.format("0x%016X",address)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"sl.no.-"+sNum+  "\n";
 		ReorderBuffer.writelog(msg);
@@ -355,6 +355,14 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 	@Override
 	public void setl2writeHits(long l2writehits) {
 		 Cache.l2WriteHit = l2writehits;
+	}
+	@Override
+	public long getp0p1migs() {
+		return Cache.p0p1Migration;
+	}
+	@Override
+	public void setp0p1migs(long p0p1migs) {
+		Cache.p0p1Migration = p0p1migs ;
 	}
 	@Override
 	public long getp1p0migs() {
