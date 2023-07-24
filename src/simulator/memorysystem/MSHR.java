@@ -101,7 +101,7 @@ public class MSHR {
         public LinkedList<AddressCarryingEvent> getWaitingEventsInMSHR(long addr) {
                 long lineAddr = getLineAddr(addr);
                 for (LinkedList<AddressCarryingEvent> missList : missRegister) {
-                        if (getLineAddr(missList.peek().getAddress()) == lineAddr) {
+                        if (missList.isEmpty() == false && getLineAddr(missList.peek().getAddress()) == lineAddr) {
                                 return missList;
                         }
                 }
@@ -118,6 +118,23 @@ public class MSHR {
                 }
 
                 misc.Error.showErrorAndExit("No event for addr : " + addr);
+                return null;
+        }
+        
+        public AddressCarryingEvent getFirstWaitingWriteEventInMSHR(long addr) {
+                long lineAddr = getLineAddr(addr);
+                for (LinkedList<AddressCarryingEvent> missList : missRegister) {
+                        if (missList.isEmpty() == false && getLineAddr(missList.peek().getAddress()) == lineAddr) {
+                        	for(AddressCarryingEvent event : missList)
+                        	{
+                        		if(event.getRequestType() == RequestType.Cache_Write)
+                        		{
+                        			return event;
+                        		}
+                        	}
+                            return null;
+                        }
+                }
                 return null;
         }
 

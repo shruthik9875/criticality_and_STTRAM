@@ -26,7 +26,7 @@ public class InorderCoreMemorySystem_MII extends CoreMemorySystem {
 	//To issue the request directly to L1 cache
 	//missPenalty field has been added to accomodate the missPenalty incurred due to TLB miss
 	public boolean issueRequestToL1Cache(RequestType requestType, 
-											long address, long sNum)
+											long address, long sNum, long PC)
 	{
 		if(l1Cache.AMAT != -1)
 		{

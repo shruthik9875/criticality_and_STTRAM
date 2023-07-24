@@ -31,6 +31,7 @@ public class LSQEntry
         private ReorderBufferEntry robEntry;
         private long addr;
         private long sNum;
+        public long PC;
         private boolean valid;
         private boolean issued;
         private boolean forwarded;//Whether the load has got its value or not

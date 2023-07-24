@@ -364,7 +364,7 @@ public class ReorderBuffer extends SimulationElement{
 				first.commitTime = GlobalClock.getCurrentTime();
 				
 				//criticality training
-				if(execEngine.criticalitySubsystem.graph.isWindowFull())
+				if(core.getCoreConfig().APMModel == false && execEngine.criticalitySubsystem.graph.isWindowFull())
 				{
 					execEngine.criticalitySubsystem.graph.computeEdges();					
 					execEngine.criticalitySubsystem.graph.computeCriticality();
@@ -373,7 +373,8 @@ public class ReorderBuffer extends SimulationElement{
 				}
 				if(firstInstruction.getCISCProgramCounter() == -1)
 					firstInstruction.setCISCProgramCounter(lastValidIPSeen);
-				execEngine.criticalitySubsystem.graph.insert(first);
+				if(core.getCoreConfig().APMModel == false)
+					execEngine.criticalitySubsystem.graph.insert(first);
 				
 //				if(core.getNoOfInstructionsExecuted()%10000 == 0)
 //				{
@@ -733,7 +734,7 @@ public class ReorderBuffer extends SimulationElement{
 	public static void writelog(String msg)
 	{
 		if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning == true
-				&& ArchitecturalComponent.getCore(0).getNoOfInstructionsExecuted() >= 1000000 && ArchitecturalComponent.getCore(0).getNoOfInstructionsExecuted() <= 1100000) {
+				&& ArchitecturalComponent.getCore(0).getNoOfInstructionsExecuted() >= 0 && ArchitecturalComponent.getCore(0).getNoOfInstructionsExecuted() <= 200000) {
 			try {
 				pipeline.outoforder.OutOrderCoreMemorySystem.Cache_LSQ_DetailsLogger.write(msg);
 				//System.out.print(msg);

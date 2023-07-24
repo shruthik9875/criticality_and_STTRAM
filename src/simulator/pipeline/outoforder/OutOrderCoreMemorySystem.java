@@ -59,9 +59,9 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		this.iCache.getPort().put(addressEvent);
 	}
 	
-	public void allocateLSQEntry(boolean isLoad, long address, ReorderBufferEntry robEntry, long sNum )
+	public void allocateLSQEntry(boolean isLoad, long address, ReorderBufferEntry robEntry, long sNum , long PC)
 	{
-		robEntry.setLsqEntry(lsqueue.addEntry(isLoad, address, robEntry, sNum));
+		robEntry.setLsqEntry(lsqueue.addEntry(isLoad, address, robEntry, sNum, PC));
 	}
 	
 	//To issue the request to LSQ
@@ -104,7 +104,7 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 	
 	//To issue the request directly to L1 cache
 	public boolean issueRequestToL1Cache(RequestType requestType, 
-											long address, long sNum)
+											long address, long sNum, long PC)
 	{
 		if(l1Cache.AMAT != -1)
 		{
@@ -118,7 +118,7 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		}
 		
 		AddressCarryingEvent addressEvent = new AddressCarryingEvent(getCore().getEventQueue(),
-			0, this, l1Cache, requestType, address, sNum);		
+			0, this, l1Cache, requestType, address, sNum, PC);		
 		
 		if(l1Cache.isBusy(address)) {
 			return false;

@@ -19,6 +19,7 @@ public class AddressCarryingEvent extends Event implements Cloneable
 	public int partitionIndex; //which partition to search in
 	public int foundIn;
 	public long sNum;
+	public long PC;
 	public AddressCarryingEvent(EventQueue eventQ, long eventTime,
 			SimulationElement requestingElement,
 			SimulationElement processingElement,
@@ -32,11 +33,12 @@ public class AddressCarryingEvent extends Event implements Cloneable
 	public AddressCarryingEvent(EventQueue eventQ, long eventTime,
 			SimulationElement requestingElement,
 			SimulationElement processingElement,
-			RequestType requestType, long address, long sNum) {
+			RequestType requestType, long address, long sNum, long PC) {
 		super(eventQ, eventTime, requestingElement, processingElement,
 				requestType, -1);
 		this.address = address;
 		this.sNum = sNum;
+		this.PC = PC;
 		partitionIndex = 0;
 	}
 	public AddressCarryingEvent(EventQueue eventQ, long eventTime,

@@ -75,7 +75,7 @@ public class LSQ extends SimulationElement
 		}
 	}
 
-	public LSQEntry addEntry(boolean isLoad, long address, ReorderBufferEntry robEntry, long sNum) //To be accessed at the time of allocating the entry
+	public LSQEntry addEntry(boolean isLoad, long address, ReorderBufferEntry robEntry, long sNum, long PC) //To be accessed at the time of allocating the entry
 	{
 		noOfMemRequests++;
 		LSQEntry.LSQEntryType type = (isLoad) ? LSQEntry.LSQEntryType.LOAD 
@@ -98,6 +98,7 @@ public class LSQ extends SimulationElement
 		entry.setRobEntry(robEntry);
 		entry.setAddr(address);
 		entry.setsNum(sNum);
+		entry.PC = PC;
 		
 		if (isLoad)
 		{
@@ -434,7 +435,7 @@ public class LSQ extends SimulationElement
 		if(lsqEntry.isForwarded())
 			return;
 
-		boolean requestIssued = this.containingMemSys.issueRequestToL1Cache(RequestType.Cache_Read, lsqEntry.getAddr(),lsqEntry.getsNum());
+		boolean requestIssued = this.containingMemSys.issueRequestToL1Cache(RequestType.Cache_Read, lsqEntry.getAddr(),lsqEntry.getsNum(), lsqEntry.getRobEntry().getInstruction().getCISCProgramCounter());
 
 		if(requestIssued == false)
 		{
@@ -530,7 +531,7 @@ committed
 
 				boolean requestIssued =
 						containingMemSys.issueRequestToL1Cache(RequestType.Cache_Write,
-								tmpEntry.getAddr(),lsqEntry.getsNum());
+								tmpEntry.getAddr(),tmpEntry.getsNum(), tmpEntry.PC);
 
 				if(requestIssued == false)
 				{

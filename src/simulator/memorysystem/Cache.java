@@ -492,7 +492,7 @@ public class Cache extends SimulationElement {
 			misc.Error.showErrorAndExit("Ack write hit expects cache line");
 			// writehit expects a line to be present
 			if(isThereAnUnlockedOrInvalidEntryInCacheSet(addr)) {
-				fillAndSatisfyRequests(addr, whichPartitionToPlaceLine(addr),0);
+				fillAndSatisfyRequests(addr, whichPartitionToPlaceLine(addr, -1),0);
 				return;
 			} else {
 				event.setEventTime(event.getEventTime() + 1);
@@ -751,6 +751,14 @@ public class Cache extends SimulationElement {
 				ReorderBuffer.writelog(msg);
 			}
 				//cacheHit(addr, requestType, cl, event);
+			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && event.getRequestType() == RequestType.Cache_Read)
+			{
+				((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.coreReadHit(event.PC, getLineAddress(addr));
+			}
+			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && event.getRequestType() == RequestType.Cache_Write)
+			{
+				((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.coreWriteHit(event.PC, getLineAddress(addr));
+			}
 		} 
 		else 
 		{
@@ -784,6 +792,11 @@ public class Cache extends SimulationElement {
 					noOfWritesReceived--;
 				//misses[curPartition]--;
 				
+				if(this.myprefetcher != null && this.isL1cache() && numPartitions > 1)
+				{
+					this.myprefetcher.handleMissAtAddress(addr);
+				}
+				
 				//XXX (hybrid-cache) possible optimization:
 				//should we wait for a miss in all partitions before we request the lower level, or should we request the lower level earlier?
 				//if we know it is a critical line, it is less likely that it will be found in later partitions
@@ -809,12 +822,16 @@ public class Cache extends SimulationElement {
 				} 
 				else 
 				{
-					sendRequestToNextLevel(addr, RequestType.Cache_Read);
+					if(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMModel == true)
+						sendRequestToNextLevel(addr, RequestType.Cache_Write);
+					else
+						sendRequestToNextLevel(addr, RequestType.Cache_Read);
 				}
 				
-				mshr.addToMSHR(event);
+				if(!(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMModel == true))
+					mshr.addToMSHR(event);
 				
-				if(this.myprefetcher != null)
+				if(this.myprefetcher != null && !(this.isL1cache() && numPartitions > 1))
 				{
 					this.myprefetcher.handleMissAtAddress(addr);
 				}
@@ -874,7 +891,8 @@ public class Cache extends SimulationElement {
 		{
 			if(curPartition == 0 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP0toP1
 					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0
-					&& incomingWriteBuffer[1].isFull() == false)
+					&& incomingWriteBuffer[1].isFull() == false
+					&& containingMemSys.core.getCoreConfig().APMModel == false)
 			{
 				p0p1Migration++;
 				sr_st_mig++;
@@ -884,8 +902,13 @@ public class Cache extends SimulationElement {
 				scheduleEventForPartition(migrationEvent);	
 			}
 		
-			if(curPartition == 1 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP1toP0
-					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1
+			if(curPartition == 1
+					&& ((containingMemSys.core.getCoreConfig().APMModel == false
+							&& ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP1toP0
+							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
+						|| (containingMemSys.core.getCoreConfig().APMModel == true
+							&& requestType == RequestType.Cache_Write
+							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurst(event.PC)))
 					&& incomingWriteBuffer[0].isFull() == false)
 			{
 				p1p0Migration++;
@@ -964,13 +987,27 @@ public class Cache extends SimulationElement {
 		}
 	}
 	
-	protected int whichPartitionToPlaceLine(long address)
+	protected int whichPartitionToPlaceLine(long address, long PC)
 	{
 		//XXX (hybrid-cache)
-		if (this.isL1cache() && numPartitions == 2
-				&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
+		if (this.isL1cache() && numPartitions == 2)
 		{
-			return 1;
+			if(containingMemSys.core.getCoreConfig().APMModel == true)
+			{
+				if(blockAddressesPrefetched.contains(getLineAddress(address)))
+					return 0;
+				else if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDead(PC))
+					return -1; // -1 indicates no-allocate : the cache line is not placed in any of the partitions
+				else
+					return 1;
+			}
+			else
+			{
+				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
+					return 1;
+				else
+					return 0;
+			}
 		}
 		else
 		{
@@ -997,8 +1034,16 @@ public class Cache extends SimulationElement {
 		int partitionToPlaceLineIn;
 		if(memResponseEvent.partitionIndex == 0)
 		{
-			partitionToPlaceLineIn = whichPartitionToPlaceLine(addr);
-			if(partitionToPlaceLineIn != 0)
+			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true)
+			{
+				long PC = (mshr.getFirstWaitingWriteEventInMSHR(addr) == null)?-1:mshr.getFirstWaitingWriteEventInMSHR(addr).PC;
+				partitionToPlaceLineIn = whichPartitionToPlaceLine(addr, PC);
+			}
+			else
+			{
+				partitionToPlaceLineIn = whichPartitionToPlaceLine(addr, -1);
+			}
+			if(partitionToPlaceLineIn > 0)
 			{
 				// (hybrid-cache) only write latency of first partition has been spent; to spend write latency of current partition
 				if(incomingWriteBuffer[1].isFull() == false)
@@ -1020,35 +1065,43 @@ public class Cache extends SimulationElement {
 			partitionToPlaceLineIn = memResponseEvent.partitionIndex;
 		}
 		
-		if(isThereAnUnlockedOrInvalidEntryInCacheSet(addr)) {
-			noOfResponsesReceived++;
-			if(cachewritemiss || cachereadmiss) {
-				toplaceline=true;
+		if(partitionToPlaceLineIn != -1)
+		{
+			if(isThereAnUnlockedOrInvalidEntryInCacheSet(addr)) {
+				noOfResponsesReceived++;
+				if(cachewritemiss || cachereadmiss) {
+					toplaceline=true;
+				}
+				if (this.isL1cache() && memResponseEvent.partitionIndex ==0 )
+				{
+					l2p0NewLine++;
+					sramplaced++;
+				}
+				if (this.isL1cache() && memResponseEvent.partitionIndex ==1 )
+				{
+					l2p1NewLine++;
+					sttramplaced++;
+				}
+				if (this.isL2cache() && memResponseEvent.partitionIndex ==0 )
+			 {
+				 l3l2NewLine++;
+			 }
+				if(this.isL1cache() && this.numPartitions == 2)
+				{// make sure that the line is in no other partition 
+					CacheLine cl = this.access(addr, (1 - partitionToPlaceLineIn));
+					if(cl != null)
+						cl.setState(MESI.INVALID);
+				}
+				this.fillAndSatisfyRequests(addr, partitionToPlaceLineIn,foundIn);
+			} else {
+				memResponseEvent.setEventTime(GlobalClock.getCurrentTime()+1);
+				this.getEventQueue().addEvent(memResponseEvent);
 			}
-			if (this.isL1cache() && memResponseEvent.partitionIndex ==0 )
-			{
-				l2p0NewLine++;
-				sramplaced++;
-			}
-			if (this.isL1cache() && memResponseEvent.partitionIndex ==1 )
-			{
-				l2p1NewLine++;
-				sttramplaced++;
-			}
-			if (this.isL2cache() && memResponseEvent.partitionIndex ==0 )
-		 {
-			 l3l2NewLine++;
-		 }
-			if(this.isL1cache() && this.numPartitions == 2)
-			{
-				CacheLine cl = this.access(addr, (1 - partitionToPlaceLineIn));
-				if(cl != null)
-					cl.setState(MESI.INVALID);
-			}
-			this.fillAndSatisfyRequests(addr, partitionToPlaceLineIn,foundIn);
-		} else {
-			memResponseEvent.setEventTime(GlobalClock.getCurrentTime()+1);
-			this.getEventQueue().addEvent(memResponseEvent);
+		}
+		else
+		{
+			processWriteEventsInMSHR(addr);
+			processEventsInPendingList();
 		}
 	}
 
@@ -1200,8 +1253,15 @@ public class Cache extends SimulationElement {
 
 	LineBuffer incomingWriteBuffer[];
 	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin) {
+		if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && blockAddressesPrefetched.contains(getLineAddress(addr)))
+		{
+			((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.prefetchWrite(getLineAddress(addr));
+		}
 		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex);
-		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1 && incomingWriteBuffer[1].isFull() == false)
+		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2
+				&& ((containingMemSys.core.getCoreConfig().APMModel == false && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1)
+					|| (containingMemSys.core.getCoreConfig().APMModel == true && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDead(addr) == false))
+				&& incomingWriteBuffer[1].isFull() == false)
 		{
 			p0p1Eviction++;
 			//System.out.println("evicted line"+evictedLine);
@@ -1353,6 +1413,19 @@ public class Cache extends SimulationElement {
 //						halfmissList.remove(event);
 //					}
 					break;
+				}
+			}
+		}
+	}
+	protected void processWriteEventsInMSHR(long addr) {
+		LinkedList<AddressCarryingEvent> missList = mshr.removeEventsFromMSHR(addr);
+		
+		for(AddressCarryingEvent event : missList) {
+			
+			switch(event.getRequestType()) {
+				case Cache_Write: {
+					sendRequestToNextLevel(event.getAddress(), RequestType.Cache_Write);
+					return;
 				}
 			}
 		}
@@ -1617,7 +1690,8 @@ public class Cache extends SimulationElement {
 		//CALRU
 		if(fillLine == null)
 		{
-			if(evictionPolicy == EvictionPolicy.CALRU)
+			if(evictionPolicy == EvictionPolicy.CALRU
+					&& (!(this.isL1cache() && this.numPartitions == 2 && this.containingMemSys.core.getCoreConfig().APMModel == true)))
 			{
 				double minTimeStamp = Double.MAX_VALUE;
 				for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {

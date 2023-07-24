@@ -764,6 +764,7 @@ public class XMLParser
                 core.PerLoadSummaryFile = getImmediateString("PerLoadSummaryFile", cacheanalysisElmnt);
                 //criticality parameters
 				Element criticalityElmnt = (Element)(coreElmnt.getElementsByTagName("Criticality")).item(0);
+				core.APMModel = Boolean.parseBoolean(getImmediateString("APMModel", criticalityElmnt));
 				String graphModelString = getImmediateString("GraphModel", criticalityElmnt);
 				if(graphModelString.equalsIgnoreCase("Fields"))
 				{

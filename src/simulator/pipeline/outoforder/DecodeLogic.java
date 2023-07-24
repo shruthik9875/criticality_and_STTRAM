@@ -151,7 +151,7 @@ public class DecodeLogic extends SimulationElement {
 					
 				containingExecutionEngine.getCoreMemorySystem().allocateLSQEntry(isLoad, 
 						newROBEntry.getInstruction().getSourceOperand1MemValue(),
-						newROBEntry,sNum);
+						newROBEntry,sNum, newROBEntry.getInstruction().getCISCProgramCounter());
 			}
 			
 			if(newInstruction.getOperationType() == OperationType.cpuid)

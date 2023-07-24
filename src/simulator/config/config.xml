@@ -470,6 +470,7 @@ TDP = 15W
 				<PerLoadSummaryFile>/home/shruthi/Documents/criticality_and_STTRAM/graph_lbm.txt</PerLoadSummaryFile>
             </cacheanalysis>
 			<Criticality>
+				<APMModel>true</APMModel>
 				<GraphModel>Fields</GraphModel>
 				<WindowSize>448</WindowSize>
 				<ApportioningStrategy>None</ApportioningStrategy>

@@ -171,6 +171,7 @@ public class CoreConfig
     public String PerLoadSummaryFile;
     
 	//criticality
+    public boolean APMModel;
 	public GraphModel graphModel;
 	public int windowSize;
 	public ApportioningStrategy apportioningStrategy;

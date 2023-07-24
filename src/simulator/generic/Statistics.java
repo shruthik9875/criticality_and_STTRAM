@@ -391,8 +391,16 @@ public class Statistics {
 				outputFileWriter.write("critical loads misprediction\t=\t = " + formatDouble((double)((double)1-(double)coreMemSys[i].gettotalcriticalloadspredictions()/(double)coreMemSys[i].gettotalcriticalloads())*100)+"%\n");
 				outputFileWriter.write("noncritical loads prediction\t=\t = " + formatDouble((double)((double)(double)coreMemSys[i].gettotalnoncriticalloadspredictions()/(double)coreMemSys[i].gettotalnoncriticalloads())*100)+"%\n");
 				outputFileWriter.write("noncritical loads misprediction\t=\t = " + formatDouble((double)((double)1-(double)coreMemSys[i].gettotalnoncriticalloadspredictions()/(double)coreMemSys[i].gettotalnoncriticalloads())*100)+"%\n");
-				outputFileWriter.write("op penalty\t=\t = " + formatDouble(((OutOrderExecutionEngine)cores[i].getExecEngine()).criticalitySubsystem.graph.opPenalty/cores[i].getNoOfInstructionsExecuted())+"\n");
-				outputFileWriter.write("mem op penalty\t=\t = " + formatDouble(((OutOrderExecutionEngine)cores[i].getExecEngine()).criticalitySubsystem.graph.memOpPenalty/coreMemSys[i].getNumberOfLoads())+"\n");
+				if(((OutOrderExecutionEngine)cores[i].getExecEngine()).criticalitySubsystem.graph != null)
+				{
+					outputFileWriter.write("op penalty\t=\t = " + formatDouble(((OutOrderExecutionEngine)cores[i].getExecEngine()).criticalitySubsystem.graph.opPenalty/cores[i].getNoOfInstructionsExecuted())+"\n");
+					outputFileWriter.write("mem op penalty\t=\t = " + formatDouble(((OutOrderExecutionEngine)cores[i].getExecEngine()).criticalitySubsystem.graph.memOpPenalty/coreMemSys[i].getNumberOfLoads())+"\n");
+				}
+				else
+				{
+					outputFileWriter.write("op penalty\t=\t = 0.0" +"\n");
+					outputFileWriter.write("mem op penalty\t=\t = 0.0"+"\n");
+				}
 							
 				printCacheStatistics("iTLB[" + i + "]", coreMemSys[i].getiTLB().getTlbHits(), coreMemSys[i].getiTLB().getTlbMisses());
 				printCacheStatistics("dTLB[" + i + "]", coreMemSys[i].getdTLB().getTlbHits(), coreMemSys[i].getdTLB().getTlbMisses());
@@ -559,7 +567,7 @@ public class Statistics {
 			for(int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++)
 			{
 				outputFileWriter.write("\np" + partitionIndex + "IncomingWriteBuffer hits\t=\t" + incomingWriteBufferHits[partitionIndex] + "\t//this number is already included in P0 hits");
-				totalHits += incomingWriteBufferHits[partitionIndex];
+				//totalHits += incomingWriteBufferHits[partitionIndex];
 			}
 		}
 		totalMisses = requests - totalHits;
@@ -583,8 +591,16 @@ public class Statistics {
 	static void printCacheStats(Cache c) throws IOException
 	{
 		printStatisticsForACache(c.toString(), c.numPartitions,  c.noOfRequests, c.hits, c.misses, c.halfmisses, c.combinedWrites, c.numberOfCompulsoryMisses, c.evictions, c.noOfAccesses, c.getAvgNumEventsPendingInMSHR(), c.getAvgNumEventsPendingInMSHREntry(), c.incomingWriteBufferHits);
-		outputFileWriter.write("\nnumber of prefetches issued = " + c.myprefetcher.getNumberOfPrefetchesIssued());
-		outputFileWriter.write("\nnumber of useful prefetches = " + c.myprefetcher.getNumberOfUsefulPrefetches());
+		if(c.myprefetcher != null)
+		{
+			outputFileWriter.write("\nnumber of prefetches issued = " + c.myprefetcher.getNumberOfPrefetchesIssued());
+			outputFileWriter.write("\nnumber of useful prefetches = " + c.myprefetcher.getNumberOfUsefulPrefetches());
+		}
+		else
+		{
+			outputFileWriter.write("\nnumber of prefetches issued = 0");
+			outputFileWriter.write("\nnumber of useful prefetches = 0");
+		}
 		outputFileWriter.write("\n");
 	}
 	

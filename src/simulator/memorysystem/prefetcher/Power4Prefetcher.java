@@ -4,7 +4,9 @@ import java.util.HashMap;
 
 import generic.GlobalClock;
 import generic.RequestType;
+import main.ArchitecturalComponent;
 import memorysystem.Cache;
+import pipeline.outoforder.ReorderBuffer;
 
 /* based on the following papers:
  * "Feedback Directed Prefetching: Improving the Performance and Bandwidth-Efficiency of Hardware Prefetchers", Srinath et al., 2006
@@ -153,6 +155,11 @@ public class Power4Prefetcher extends Prefetcher {
 			associatedCache.sendRequestToNextLevel(addr, RequestType.Cache_Read);
 			numberOfPrefetchesIssued++;
 			associatedCache.blockAddressesPrefetched.add(associatedCache.getLineAddress(addr));
+			if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)
+			{
+				String msg = "@prefetch issued"+"\t"+"line_addr-"+String.format("0x%016X",associatedCache.getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+"prefetch"+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"cache.level-"+ associatedCache+"\n";
+				ReorderBuffer.writelog(msg);
+			}
 		}
 	}
 }
