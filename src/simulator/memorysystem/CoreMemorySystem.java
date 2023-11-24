@@ -32,7 +32,7 @@ import config.CacheConfig;
 
 public abstract class CoreMemorySystem extends SimulationElement
 {
-	protected int coreID;
+	public int coreID;
 	protected Core core;
 	protected Cache iCache;
 	protected Cache l1Cache;

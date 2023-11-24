@@ -29,6 +29,9 @@ import generic.PortType;
 import generic.RequestType;
 import generic.SimulationElement;
 
+import java.io.BufferedReader;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -67,7 +70,7 @@ public class Cache extends SimulationElement {
 	public int assoc[];
 	protected int assocBits[]; // in bits
 	protected int size[]; // MegaBytes
-	protected int numLines[];
+	public int numLines[];
 	protected int numLinesBits[];
 	public int numSetsBits[];
 	protected long timestamp;
@@ -100,7 +103,7 @@ public class Cache extends SimulationElement {
 																// hierarchy
 	public Cache nextLevel; // Points towards the next level in the cache
 							// hierarchy
-	protected CacheLine lines[][];
+	public CacheLine lines[][];
 	
 	public static boolean toCountCompulsoryMisses = true;
 	public TreeSet<Long> addressesAccessedSoFar;
@@ -164,6 +167,7 @@ public class Cache extends SimulationElement {
     public static long l2p1NewLine=0;
     public static long l3l2NewLine=0;
 	public String cacheName;
+	public DeadWriteRPWTable CharacterisationTable;
 
 	public void createLinkToNextLevelCache(Cache nextLevelCache) {
 		this.nextLevel = nextLevelCache;
@@ -180,6 +184,14 @@ public class Cache extends SimulationElement {
 	
 	private int maximumNumberOfOutstandingWrites;
 	protected int numberOfOutstandingWrites;
+	public int[] binCountWriteIntensive;
+	public int[] binCountReadsperWrite;
+	public int[] binCountCriticality;
+	private int[] globalSlack;
+	private int[] instructionSerialNumber;
+	private int numLinesInSlackTableb;
+	public int totalNumLinesCharacterised;
+	
 	public void incrementNumberOfOutstandingWrites()
 	{
 		numberOfOutstandingWrites++;
@@ -334,9 +346,49 @@ public class Cache extends SimulationElement {
 		}
 		
 		blockAddressesPrefetched = new ArrayList<Long>();
+		
+		if(this.isL1cache()&&this.containingMemSys.coreID==0 && this.containingMemSys.core.getCoreConfig().CharacteriseDeadWriteIntensiveRPWCritical)
+		{
+			CharacterisationTable = new DeadWriteRPWTable();
+			binCountWriteIntensive = new int[101];
+			binCountReadsperWrite = new int[101];
+			binCountCriticality = new int[101];
+			deadCount=0;
+			notDeadCount=0;
+			totalNumLinesCharacterised=0;
+	        String slackSNumfilePath = this.containingMemSys.core.getCoreConfig().slackTraceFilePath;
+	        try {
+				reader = new BufferedReader(new FileReader(slackSNumfilePath));
+			} catch (FileNotFoundException e) {
+				e.printStackTrace();
+			}
+	        String line;
+	        try {
+	        	globalSlack = new int[3000000]; //max lines in cactu = 2714133
+	        	instructionSerialNumber = new int[3000000];
+	        	numLinesInSlackTableb=0;
+				while ((line = reader.readLine()) != null) 
+				{						
+					// Split the line into parts based on comma
+					String[] parts = line.split(",");
+					//System.out.println(parts.length);
+					// Check if the instruction serial number matches the target
+					if (parts.length == 2) {
+						globalSlack[numLinesInSlackTableb] = Integer.parseInt(parts[1]);
+						//long loadNumber = Integer.parseInt(parts[1]);
+						instructionSerialNumber[numLinesInSlackTableb] = Integer.parseInt(parts[0]);
+					}
+					numLinesInSlackTableb++;
+				}
+				reader.close();
+			} catch (NumberFormatException | IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
 	}
 
-	
+
 	public void setCoherence(Coherence c) {
 		this.mycoherence = c;
 	}
@@ -356,9 +408,8 @@ public class Cache extends SimulationElement {
 	//				- latest MSHR entry for that addr is a write (combinedWrites++)
 	//			- no MSHR entry (misses++)
 	ArrayList<Event> halfmissList;
+	private BufferedReader reader;
 	public void handleEvent(EventQueue eventQ, Event e) {
-		
-
 		AddressCarryingEvent event = (AddressCarryingEvent) e;
 		printCacheDebugMessage(event);
 
@@ -366,7 +417,6 @@ public class Cache extends SimulationElement {
 		RequestType requestType = event.getRequestType();
 		long sNum = event.getsNum();
 		int fin = event.getFoundIn();
-		
 		/*if(e.serializationID==402319){
 			
 			System.out.println("current time="+GlobalClock.currentTime);
@@ -707,11 +757,17 @@ public class Cache extends SimulationElement {
 					
 				}
 			
+			
 		// IF HIT
 		if (cl != null
 				|| (this.isL1cache() && numPartitions == 2 && incomingWriteBuffer[0].contains(getLineAddress(addr)))
 				|| (this.isL1cache() && numPartitions == 2 && incomingWriteBuffer[1].contains(getLineAddress(addr)))) 
 		{
+			
+			if(this.isL1cache() && requestType == RequestType.Cache_Read && this.containingMemSys.core.getCoreConfig().CharacteriseDeadWriteIntensiveRPWCritical)
+			{
+				criticalityCharacterisationUpdates(event, addr);
+			}			
 			if(cl != null)
 				hits[curPartition]++;
 			if(this.isL1cache() && numPartitions == 2 && incomingWriteBuffer[0].contains(getLineAddress(addr)))
@@ -755,6 +811,7 @@ public class Cache extends SimulationElement {
 			{
 				((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.coreReadHit(event.PC, getLineAddress(addr));
 			}
+
 			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && event.getRequestType() == RequestType.Cache_Write)
 			{
 				((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.coreWriteHit(event.PC, getLineAddress(addr));
@@ -766,6 +823,7 @@ public class Cache extends SimulationElement {
 //			{
 //				System.out.println("miss : partition " + curPartition);
 //			}
+
 			if(this.isL1cache() && curPartition == 1 && requestType == RequestType.Cache_Write )
 			{
 				p1WriteMiss++;
@@ -854,6 +912,14 @@ public class Cache extends SimulationElement {
 		}
 		
 		if (requestType == RequestType.Cache_Read) {
+			if(this.isL1cache()&& this.containingMemSys.core.getCoreConfig().CharacteriseDeadWriteIntensiveRPWCritical)
+			{
+				updateOnReadHit(addr);
+			}
+			if(this.isL1cache()&& this.containingMemSys.core.getCoreConfig().CharacteriseDeadWriteIntensiveRPWCritical)
+			{
+				updateOnWriteHit(addr);
+			}
 			sendAcknowledgement1(event, foundIn);
 		} else if (requestType == RequestType.Cache_Write) {
 			if(event.getRequestingElement() != this
@@ -918,6 +984,32 @@ public class Cache extends SimulationElement {
 				migrationEvent.partitionIndex = 0;
 				scheduleEventForPartition(migrationEvent);						
 			}
+		}
+	}
+	private void updateOnWriteHit(long addr) {
+		CharacterisationTable.resetDeadBit(getLineAddress(addr));
+		CharacterisationTable.checkandIncrementReadSatCount(getLineAddress(addr));
+		CharacterisationTable.incrementnumWriteCount(getLineAddress(addr));
+		for (int idx = 0; idx < assoc[0]; idx++)
+		{
+			int index = getNextIdx(getStartIdx(addr,0), idx, 0);
+			CacheLine ll = this.lines[0][index];
+			//System.out.println(ll.getAddress()+"   "+ getLineAddress(ll.getAddress()));
+			//System.out.println("Cache Write hit ");
+			CharacterisationTable.incrementnumAccessesCount(getLineAddress(ll.getAddress()));
+		}
+
+	}
+	private void updateOnReadHit(long addr) {
+		CharacterisationTable.resetDeadBit(getLineAddress(addr));
+		CharacterisationTable.incrementReadCount(getLineAddress(addr));
+		for (int idx = 0; idx < assoc[0]; idx++)
+		{
+			int index = getNextIdx(getStartIdx(addr,0), idx, 0);
+			CacheLine ll = this.lines[0][index];
+			//System.out.println(ll.getAddress()+"   "+ getLineAddress(ll.getAddress()));
+			//System.out.println("Cache Read hit ");
+			CharacterisationTable.incrementnumAccessesCount(getLineAddress(ll.getAddress()));
 		}
 	}
 	protected void cacheHit(long addr, RequestType requestType, CacheLine cl,
@@ -1025,12 +1117,16 @@ public class Cache extends SimulationElement {
 		//	System.out.println("respnse from mm" + "\t"+ String.format("0x%016X",addr));
 			foundIn = 5;
 		}
+		if(this.isL1cache()&& this.containingMemSys.core.getCoreConfig().CharacteriseDeadWriteIntensiveRPWCritical)
+		{
+			addEntriesOnMissesDemandAndPrefetch(addr);
+		}
+
 		processReadEventsInMSHR(addr,foundIn); //while the content is being written to the right partition, waiting read requests may be serviced
 		/*if(getLineAddress(140724890864448l)==getLineAddress(addr))
 		{
 			System.out.println("............");
 		}*/
-		
 		int partitionToPlaceLineIn;
 		if(memResponseEvent.partitionIndex == 0)
 		{
@@ -1105,6 +1201,19 @@ public class Cache extends SimulationElement {
 		}
 	}
 
+	private void addEntriesOnMissesDemandAndPrefetch(long addr) {
+		DataRow row = new DataRow(getLineAddress(addr), true, 1, 1, 0, 1, 0, 0);
+		this.CharacterisationTable.addRow(row);
+		for (int idx = 0; idx < assoc[0]; idx++)
+		{
+			int index = getNextIdx(getStartIdx(addr,0), idx, 0);
+			CacheLine ll = this.lines[0][index];
+			//System.out.println(ll.getAddress()+"   "+ getLineAddress(ll.getAddress()));
+			//System.out.println("Add numaccesses for other rows when Miss");
+			CharacterisationTable.incrementnumAccessesCount(getLineAddress(ll.getAddress()));
+		}
+
+	}
 	public void sendRequestToNextLevel(long addr, RequestType requestType) {
 		Cache c = this.nextLevel;
 		AddressCarryingEvent event = null;
@@ -1204,7 +1313,6 @@ public class Cache extends SimulationElement {
 	{
 		return (int) (Math.log(a)/Math.log(2));
 	}
-
 	
 	private boolean isTopLevelCache() {
 		return this.cacheConfig.firstLevel;
@@ -1252,7 +1360,11 @@ public class Cache extends SimulationElement {
 	}
 
 	LineBuffer incomingWriteBuffer[];
+	public static int deadCount;
+	public int notDeadCount;
+	public int numLineswithNoLoadAccesses;
 	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin) {
+		
 		if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && blockAddressesPrefetched.contains(getLineAddress(addr)))
 		{
 			((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.prefetchWrite(getLineAddress(addr));
@@ -1289,7 +1401,6 @@ public class Cache extends SimulationElement {
 			
 			switch(event.getRequestType()) {
 				case Cache_Read: {
-					
 					sendAcknowledgement1(event,fin);
 //					if(this.cacheName.contains("L1"))
 //					{
@@ -1406,16 +1517,41 @@ public class Cache extends SimulationElement {
 			
 			switch(event.getRequestType()) {
 				case Cache_Read: {
+					if(this.isL1cache()&& this.containingMemSys.core.getCoreConfig().CharacteriseDeadWriteIntensiveRPWCritical)
+					{
+						criticalityCharacterisationUpdates(event, addr);
+					}
 					sendAcknowledgement1(event, foundIn);
 //					if(this.cacheName.contains("L1"))
 //					{
 //						System.out.println("process read miss : " + event.serializationID);
 //						halfmissList.remove(event);
 //					}
+
 					break;
 				}
 			}
 		}
+	}
+	private void criticalityCharacterisationUpdates(AddressCarryingEvent event, long addr) {
+		long targetSerialNumber = event.sNum;
+		CharacterisationTable.incrementLoadAccessCount(getLineAddress(addr));
+		boolean lineFoundinSlackFile = false;
+		for(int i=0;i<numLinesInSlackTableb;i++)
+		{
+			if (instructionSerialNumber[i] == targetSerialNumber) 
+			{
+				if(globalSlack[i]<ArchitecturalComponent.getCore(0).getCoreConfig().gslack)
+				{
+					//System.out.println(getLineAddress(addr));
+					CharacterisationTable.incrementCriticalCount(getLineAddress(addr));
+				}
+				lineFoundinSlackFile=true;
+				break; // Stop searching after finding the first match
+			}
+		}
+		if(!lineFoundinSlackFile)
+			System.out.println(targetSerialNumber);
 	}
 	protected void processWriteEventsInMSHR(long addr) {
 		LinkedList<AddressCarryingEvent> missList = mshr.removeEventsFromMSHR(addr);
@@ -1456,6 +1592,10 @@ public class Cache extends SimulationElement {
 
 	protected void handleEvictedLine(CacheLine evictedLine) {
 		if (evictedLine != null && evictedLine.getState() != MESI.INVALID) {
+			if(this.isL1cache()&& this.containingMemSys.core.getCoreConfig().CharacteriseDeadWriteIntensiveRPWCritical)
+			{
+				CharacteriseEvictedLine(evictedLine.getAddress());
+			}
 			if(mshr.isAddrInMSHR(evictedLine.getAddress())) {
 				misc.Error.showErrorAndExit("evicting locked line : " + evictedLine + ". cache : " + this);
 			}
@@ -1470,6 +1610,45 @@ public class Cache extends SimulationElement {
 		}
 	}
 
+	public void CharacteriseEvictedLine(long address) {
+		totalNumLinesCharacterised++;
+		if(CharacterisationTable.getRowByAddress(getLineAddress(address)).isDead())
+		{
+			deadCount++;
+		}
+		else
+		{
+			notDeadCount++;
+		}
+		float writeratio = (float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getNumWrite()/ (float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getNumAccesses();
+		for (int i = 0; i < binCountWriteIntensive.length; i++)
+		{
+			if(writeratio <= (float)i/(float)(binCountWriteIntensive.length-1))
+			{
+				binCountWriteIntensive[i]++;
+				break;
+			}
+		}				
+		float readsperwriteratio = (float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getloadAccessCount()/(float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getNumWrite();
+		for (int i = 0; i < binCountReadsperWrite.length; i++)
+		{
+			if(readsperwriteratio<=i)
+			{
+				binCountReadsperWrite[i]++;
+				break;
+			}
+		}
+		float criticalRatio = (float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getcriticalCount()/(float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getloadAccessCount();
+		for (int i = 0; i < binCountCriticality.length; i++)
+		{
+			if(criticalRatio<=(float)i/(float)(binCountCriticality.length-1))
+			{
+				binCountCriticality[i]++;
+				break;
+			}
+		}
+		CharacterisationTable.deleteRowByAddress(getLineAddress(address));
+	}
 	private void handleCleanToModified(long addr, AddressCarryingEvent event) {
 		if(mycoherence!=null) {
 			mycoherence.writeHit(addr, this);

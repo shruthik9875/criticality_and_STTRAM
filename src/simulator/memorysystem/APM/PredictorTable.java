@@ -3,22 +3,22 @@ package memorysystem.APM;
 public class PredictorTable {
 	
 	int table[];
-	
+	int tablesize = 12288; //12288;
 	public PredictorTable()
 	{
-		table = new int[12288];
+		table = new int[tablesize];
 	}
 	
 	public void incrementCounter(long PC)
 	{
-		if(table[(int)(PC%12288)] < 3)
-			table[(int)(PC%12288)]++;
+		if(table[(int)(PC%tablesize)] < 3)
+			table[(int)(PC%tablesize)]++;
 	}
 	
 	public void decrementCounter(long PC)
 	{
-		if(table[(int)(PC%12288)] > 0)
-			table[(int)(PC%12288)]--;
+		if(table[(int)(PC%tablesize)] > 0)
+			table[(int)(PC%tablesize)]--;
 	}
 	
 	public boolean predict(long PC)
@@ -26,7 +26,7 @@ public class PredictorTable {
 		if(PC == -1)
 			return false;
 		else
-			return (table[(int)(PC%12288)] >= 2);
+			return (table[(int)(PC%tablesize)] >= 2);
 	}
 
 }

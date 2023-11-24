@@ -169,7 +169,10 @@ public class CoreConfig
     public String MemorySystemLogFile;
     public boolean LogPerLoadSummaries;
     public String PerLoadSummaryFile;
-    
+	public boolean CharacteriseDeadWriteIntensiveRPWCritical;
+	public String slackTraceFilePath;
+	public String outputCharacterisationResultsinFile;
+
 	//criticality
     public boolean APMModel;
 	public GraphModel graphModel;

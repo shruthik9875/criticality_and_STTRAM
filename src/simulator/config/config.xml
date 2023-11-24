@@ -76,7 +76,7 @@ TDP = 15W
 		<Broadcast>false</Broadcast>
 		<pinpointsSim>false</pinpointsSim>
 		<pinpointsFile>/mnt/srishtistr0/scratch/rajshekar/tejas/PinPoints_working_directory/soplex.test.Data/t.sorted</pinpointsFile>
-		<NumInsToIgnore>05000000</NumInsToIgnore>	<!--Ignores these many profilable instructions from the start of the program-->
+		<NumInsToIgnore>0</NumInsToIgnore>	<!--Ignores these many profilable instructions from the start of the program-->
 		<subsetSim>true</subsetSim>
 		<subsetSimSize>10000000</subsetSimSize>
 		<markerFunctions>false</markerFunctions>
@@ -468,9 +468,12 @@ TDP = 15W
 				<MemorySystemLogFile>/home/shruthi/Documents/criticality_and_STTRAM/detailedMemorySystemLog.txt</MemorySystemLogFile>
 				<LogPerLoadSummaries>false</LogPerLoadSummaries>
 				<PerLoadSummaryFile>/home/shruthi/Documents/criticality_and_STTRAM/graph_lbm.txt</PerLoadSummaryFile>
+				<CharacteriseDeadWriteIntensiveRPWCritical>true</CharacteriseDeadWriteIntensiveRPWCritical>
+				<slackTraceFilePath>/home/akash/APM/LoadSlackTraceCollection_10M/mcf_loadSlackSummary.txt</slackTraceFilePath>
+				<outputCharacterisationResultsinFile>/home/akash/APM/CharacterisationData/mcf_CharacterisationData.txt</outputCharacterisationResultsinFile>
             </cacheanalysis>
 			<Criticality>
-				<APMModel>true</APMModel>
+				<APMModel>false</APMModel>
 				<GraphModel>Fields</GraphModel>
 				<WindowSize>448</WindowSize>
 				<ApportioningStrategy>None</ApportioningStrategy>
@@ -498,7 +501,7 @@ TDP = 15W
 		<Interconnect>NOC</Interconnect>
 		
 		<NOC>
-			<NocConfigFile>/home/shruthi/Documents/config_2core_kabylake_NocConfig.txt</NocConfigFile>
+			<NocConfigFile>/home/akash/APM/criticality_and_STTRAM/src/simulator/config/NocConfig.txt</NocConfigFile>
 			<NocSelScheme>STATIC</NocSelScheme>
 			<NocNumberOfBuffers>4</NocNumberOfBuffers>
 			<NocPortType>FCFS</NocPortType>
@@ -638,9 +641,9 @@ TDP = 15W
 		<EvictionPolicy>LRU</EvictionPolicy>			<!--LRU or CALRU-->
 		<BlockSize>64</BlockSize>			<!--In bytes-->
 		<Associativity>8</Associativity>
-		<Size>4096</Size>					<!--In Bytes-->
-		<ReadLatency>1</ReadLatency>				<!--In clock cycles-->
-		<WriteLatency>1</WriteLatency>				<!--In clock cycles-->
+		<Size>32768</Size>					<!--In Bytes-->
+		<ReadLatency>4</ReadLatency>				<!--In clock cycles-->
+		<WriteLatency>4</WriteLatency>				<!--In clock cycles-->
 		<ReadPorts>2</ReadPorts>
 		<WritePorts>1</WritePorts>
 		<ReadWritePorts>0</ReadWritePorts>
@@ -678,6 +681,8 @@ TDP = 15W
 		<PortReadOccupancy>1</PortReadOccupancy>
 		<PortWriteOccupancy>1</PortWriteOccupancy>
 		<VictimCacheSize>8</VictimCacheSize>
+		<P0IncomingWriteBufferSize>4</P0IncomingWriteBufferSize>
+		<P1IncomingWriteBufferSize>16</P1IncomingWriteBufferSize>
 		<Associativity>8</Associativity>
 		<Size>32768</Size>					<!--In Bytes-->
 		<ReadLatency>7</ReadLatency>				<!--In clock cycles-->

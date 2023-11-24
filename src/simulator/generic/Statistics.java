@@ -15,6 +15,7 @@ import java.util.Vector;
 import main.ArchitecturalComponent;
 import main.Main;
 import memorysystem.Cache;
+import memorysystem.CacheLine;
 import memorysystem.CoreMemorySystem;
 import memorysystem.MainMemoryController;
 import memorysystem.MemorySystem;
@@ -590,6 +591,38 @@ public class Statistics {
 	
 	static void printCacheStats(Cache c) throws IOException
 	{
+		if(c.isL1cache()&&c.containingMemSys.coreID==0 && c.containingMemSys.getCore().coreConfig.CharacteriseDeadWriteIntensiveRPWCritical)
+		{
+			for (int idx = 0; idx < c.numLines[0]; idx++)
+			{
+				CacheLine ll = c.lines[0][idx];
+				long addresschar = ll.getAddress();
+				if(ll.isValid())
+				c.CharacteriseEvictedLine(addresschar);
+			}
+	        try (FileWriter fileWriter = new FileWriter(c.containingMemSys.getCore().getCoreConfig().outputCharacterisationResultsinFile)) {
+	            // Writing array data
+	        	for (int i = 0; i < c.binCountWriteIntensive.length; i++) {
+	    			fileWriter.write((float)c.binCountWriteIntensive[i]/(float)c.totalNumLinesCharacterised + " ");
+	    		}
+	    		fileWriter.write("\n");
+	    		for (int i = 0; i < c.binCountReadsperWrite.length; i++) {
+	    			fileWriter.write((float)c.binCountReadsperWrite[i]/(float)c.totalNumLinesCharacterised + " ");
+	    		}
+	    		fileWriter.write("\n");
+	    		for (int i = 0; i < c.binCountCriticality.length; i++) {
+	    			fileWriter.write((float)c.binCountCriticality[i]/(float)c.totalNumLinesCharacterised + " ");
+	    		}
+	    		fileWriter.write("\n");
+	            fileWriter.write("Dead Count: " + (float)c.deadCount/(float)c.totalNumLinesCharacterised + "\n");
+	            fileWriter.write("Not Dead Count: " + (float)c.notDeadCount/(float)c.totalNumLinesCharacterised + "\n");
+	            fileWriter.write("Number of Characterised Lines: " + (float)c.totalNumLinesCharacterised + "\n");
+	            fileWriter.write("Number of Lines with 0 load accesses: " + (float)c.numLineswithNoLoadAccesses + "\n");
+	            System.out.println("Data has been written to CharacterisationData.txt");
+	        } catch (IOException e) {
+	            e.printStackTrace();
+	        }
+		}
 		printStatisticsForACache(c.toString(), c.numPartitions,  c.noOfRequests, c.hits, c.misses, c.halfmisses, c.combinedWrites, c.numberOfCompulsoryMisses, c.evictions, c.noOfAccesses, c.getAvgNumEventsPendingInMSHR(), c.getAvgNumEventsPendingInMSHREntry(), c.incomingWriteBufferHits);
 		if(c.myprefetcher != null)
 		{

@@ -762,6 +762,9 @@ public class XMLParser
 				core.MemorySystemLogFile = getImmediateString("MemorySystemLogFile", cacheanalysisElmnt);
 				core.LogPerLoadSummaries = Boolean.parseBoolean(getImmediateString("LogPerLoadSummaries", cacheanalysisElmnt));
                 core.PerLoadSummaryFile = getImmediateString("PerLoadSummaryFile", cacheanalysisElmnt);
+				core.CharacteriseDeadWriteIntensiveRPWCritical = Boolean.parseBoolean(getImmediateString("CharacteriseDeadWriteIntensiveRPWCritical", cacheanalysisElmnt));
+                core.slackTraceFilePath = getImmediateString("slackTraceFilePath", cacheanalysisElmnt);
+                core.outputCharacterisationResultsinFile = getImmediateString("outputCharacterisationResultsinFile", cacheanalysisElmnt);
                 //criticality parameters
 				Element criticalityElmnt = (Element)(coreElmnt.getElementsByTagName("Criticality")).item(0);
 				core.APMModel = Boolean.parseBoolean(getImmediateString("APMModel", criticalityElmnt));
