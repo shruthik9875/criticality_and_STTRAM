@@ -98,7 +98,20 @@ public class Main {
 		} /*else if(EmulatorConfig.emulatorType==EmulatorType.none) {
 			ObjParser.initializeThreadMicroOpsList(SystemConfig.numEmuThreadsPerJavaThread);
 		}*/
+		else{
+			executableAndArguments = new String[SystemConfig.NUM_BENCHMARKS];
+		 
+			for(int i=0;i<SystemConfig.NUM_BENCHMARKS;i++){
+				executableAndArguments[i]=SystemConfig.benchmarknames[i];
+			}
+
+			for(int i=2; i < arguments.length; i++) {
+				executableAndArguments[i-2] = arguments[i]; 
+		 		benchmarkArguments = benchmarkArguments + " " + arguments[i];
+			}
+		}
 		
+		ObjParser.initializeThreadMicroOpsList(SystemConfig.numEmuThreadsPerJavaThread);
 		ObjParser.initializeDynamicInstructionBuffer(SystemConfig.numEmuThreadsPerJavaThread*SystemConfig.numEmuThreadsPerJavaThread);
 		ObjParser.initializeControlMicroOps();
 		

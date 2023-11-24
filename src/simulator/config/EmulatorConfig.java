@@ -4,6 +4,7 @@ public class EmulatorConfig {
 	
 	public static CommunicationType communicationType;
 	public static EmulatorType emulatorType;
+	public static boolean isVISATrace;
 
 	public static int maxThreadsForTraceCollection = 1024;
 	public static boolean storeExecutionTraceInAFile;

@@ -529,8 +529,15 @@ public class ObjParser
 			assemblyTokens[0] = str;
 			currentPointer = indexOf(asmBytes, ' ', previousPointer, 64);
 			
-			assemblyTokens[1] = new String(asmBytes, previousPointer, (currentPointer-previousPointer));
-			currentPointer++; previousPointer = currentPointer;
+			if(currentPointer==-1) {
+				assemblyTokens[1] = new String(asmBytes, previousPointer, len(asmBytes)-previousPointer);	// only operation field is present
+				assemblyTokens[2] = assemblyTokens[3] = assemblyTokens[4] = null;
+				return assemblyTokens;
+			}
+			else {
+				assemblyTokens[1] = new String(asmBytes, previousPointer, (currentPointer-previousPointer));
+				currentPointer++; previousPointer = currentPointer;
+			}
 		} else {
 			assemblyTokens[0] = null;
 			assemblyTokens[1] = str;

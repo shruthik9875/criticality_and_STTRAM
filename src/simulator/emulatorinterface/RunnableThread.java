@@ -116,7 +116,7 @@ public class RunnableThread implements Encoding, Runnable {
 	public void run() {
 
 		if (EmulatorConfig.emulatorType == EmulatorType.none
-				&& EmulatorConfig.communicationType == CommunicationType.file) {
+				&& EmulatorConfig.communicationType == CommunicationType.file && EmulatorConfig.isVISATrace) {
 			//trace-file based simulation
 
 //			for(int core = 0; core < maxCoreAssign; core++)

@@ -37,6 +37,7 @@ TDP = 15W
 		<!--if you are reading the packets from a file, the emulator must be set to none-->
 		<!--multiple benchmarks are specified using arguments to the simulator-->
 		<CommunicationType>file</CommunicationType>  <!--file,sharedMemory,network-->
+		<isVISATrace>false</isVISATrace> <!-- If communication type is file, is it a VISA trace? -->
 		
 		<!--We can use tejas as an interface to create a compressed (gzip) trace file using the emulator-->
 		<!--Set this option to true if you want to create a trace file of the benchmark execution-->
@@ -84,6 +85,13 @@ TDP = 15W
 		<endSimMarker>sub</endSimMarker>
 		<NumCores>2</NumCores>
 	</Simulation>
+	
+	<Applications>			<!-- Applications (traces) to run -->
+	    <Benchmark>
+			<BenchmarkPath>/store/Documents/B_Tech/Semester_7/ACA/Tejas-Dh/traces/qemuTrace/7zip</BenchmarkPath>	<!-- Path to the benchmark traces -->
+			<Threads>2</Threads>		<!-- Number of threads for the trace -->
+		</Benchmark>
+   	</Applications>
 
 	<!--System Parameters-->
 	<System>

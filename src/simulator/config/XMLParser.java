@@ -70,7 +70,7 @@ public class XMLParser
 			createSharedCacheConfigs();
 			setSimulationParameters();
 			setEmulatorParameters();
-			
+			setBenchmarks();
 			setSystemParameters();
 			
 			FrequencyConfig.setupStepSizes();
@@ -208,6 +208,7 @@ public class XMLParser
 		
 		EmulatorConfig.emulatorType = getEmulatorType(getImmediateString("EmulatorType", emulatorElmnt));
 		EmulatorConfig.communicationType = getCommunicationType(getImmediateString("CommunicationType", emulatorElmnt));
+		EmulatorConfig.isVISATrace = Boolean.parseBoolean(getImmediateString("isVISATrace", emulatorElmnt));
 				
 		EmulatorConfig.PinTool = getImmediateString("PinTool", emulatorElmnt);
 		EmulatorConfig.PinInstrumentor = getImmediateString("PinInstrumentor", emulatorElmnt);
@@ -1385,6 +1386,25 @@ public class XMLParser
 	    Element NodeElmnt = (Element) nodeLst.item(0);
 	    NodeList resultNode = NodeElmnt.getChildNodes();
 	    return ((Node) resultNode.item(0)).getNodeValue();
+	}
+	
+
+	private static void setBenchmarks() // Get the immediate string value of a particular tag name under a particular parent tag
+	{	
+	 NodeList nodeLst = doc.getElementsByTagName("Benchmark");
+	  SystemConfig.NUM_BENCHMARKS=nodeLst.getLength();
+	  SystemConfig.benchmarknames=new String[SystemConfig.NUM_BENCHMARKS];
+	  SystemConfig.numCountThreads=new String[SystemConfig.NUM_BENCHMARKS];
+	
+		for(int i=0; i< nodeLst.getLength();i++){
+			Node node = nodeLst.item(i);
+			 System.out.println("");    
+			 if (node.getNodeType() == Node.ELEMENT_NODE)
+			 {  Element eElement = (Element) node;
+			    SystemConfig.benchmarknames[i]=eElement.getElementsByTagName("BenchmarkPath").item(0).getTextContent();
+			    SystemConfig.numCountThreads[i]=eElement.getElementsByTagName("Threads").item(0).getTextContent();
+			 }
+		}
 	}
 	
 	private static PortType setPortType(String inputStr)

@@ -31,7 +31,12 @@ public class SystemConfig
 		Bus, Noc
 	}
 
+	public static  int NUM_BENCHMARKS;
+
 	public static int NoOfCores;
+	
+	public static  String benchmarknames[]; // Number of benchmarks
+	public static String numCountThreads[];
 	
 	public static int maxNumJavaThreads;
 	public static int numEmuThreadsPerJavaThread;	

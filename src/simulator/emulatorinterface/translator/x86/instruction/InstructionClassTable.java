@@ -857,7 +857,7 @@ public class InstructionClassTable {
 
 		//unhandled x86 instruction type
 		if(instructionClass == null && operation.compareTo("ud2") != 0)
-			System.out.println(operation);
+			System.out.println("[x86 Translator] Unhandled instruction type encountered: " +operation);
 		
 		if (instructionClass == null)
 			return InstructionClass.INVALID;
