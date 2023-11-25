@@ -1360,9 +1360,18 @@ public class Cache extends SimulationElement {
 	}
 
 	LineBuffer incomingWriteBuffer[];
-	public static int deadCount;
+	public int deadCount;
 	public int notDeadCount;
 	public int numLineswithNoLoadAccesses;
+	public int DeadCriticalWICount;
+	public int NotDeadCriticalWICount;
+	public int NotDeadNotCriticalWICount;
+	public int NotDeadNotCriticalNotWICount;
+	public int NotDeadCriticalNotWICount;
+	public int DeadCriticalNotWICount;
+	public int DeadNotCriticalNotWICount;
+	public int DeadNotCriticalWICount;
+	public int NotCategorised;
 	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin) {
 		
 		if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && blockAddressesPrefetched.contains(getLineAddress(addr)))
@@ -1612,9 +1621,11 @@ public class Cache extends SimulationElement {
 
 	public void CharacteriseEvictedLine(long address) {
 		totalNumLinesCharacterised++;
+		boolean isDead=false;
 		if(CharacterisationTable.getRowByAddress(getLineAddress(address)).isDead())
 		{
 			deadCount++;
+			isDead = true;
 		}
 		else
 		{
@@ -1628,7 +1639,7 @@ public class Cache extends SimulationElement {
 				binCountWriteIntensive[i]++;
 				break;
 			}
-		}				
+		}
 		float readsperwriteratio = (float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getloadAccessCount()/(float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getNumWrite();
 		for (int i = 0; i < binCountReadsperWrite.length; i++)
 		{
@@ -1638,15 +1649,43 @@ public class Cache extends SimulationElement {
 				break;
 			}
 		}
+		boolean isWriteIntensive=false;
+		if (writeratio>0.09||readsperwriteratio==0)
+			isWriteIntensive=true;
 		float criticalRatio = (float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getcriticalCount()/(float)CharacterisationTable.getRowByAddress(getLineAddress(address)).getloadAccessCount();
+		boolean criticalityCounted=false;
 		for (int i = 0; i < binCountCriticality.length; i++)
 		{
 			if(criticalRatio<=(float)i/(float)(binCountCriticality.length-1))
 			{
 				binCountCriticality[i]++;
+				criticalityCounted=true;
 				break;
 			}
 		}
+		if(!criticalityCounted)
+			numLineswithNoLoadAccesses++;
+		boolean isCritical=false;
+		if(criticalRatio>0.125) // inspired by fields model
+			isCritical = true;
+		if((isDead)&&(isCritical)&&(isWriteIntensive))
+			DeadCriticalWICount++;
+		else if((!isDead)&&(isCritical)&&(isWriteIntensive))
+			NotDeadCriticalWICount++;
+		else if((!isDead)&&(!isCritical)&&(isWriteIntensive))
+			NotDeadNotCriticalWICount++;
+		else if((!isDead)&&(!isCritical)&&(!isWriteIntensive))
+			NotDeadNotCriticalNotWICount++;
+		else if((!isDead)&&(isCritical)&&(!isWriteIntensive))
+			NotDeadCriticalNotWICount++;
+		else if((isDead)&&(isCritical)&&(!isWriteIntensive))
+			DeadCriticalNotWICount++;
+		else if((isDead)&&(!isCritical)&&(!isWriteIntensive))
+			DeadNotCriticalNotWICount++;
+		else if((isDead)&&(!isCritical)&&(isWriteIntensive))
+			DeadNotCriticalWICount++;
+		else
+			NotCategorised++;
 		CharacterisationTable.deleteRowByAddress(getLineAddress(address));
 	}
 	private void handleCleanToModified(long addr, AddressCarryingEvent event) {
