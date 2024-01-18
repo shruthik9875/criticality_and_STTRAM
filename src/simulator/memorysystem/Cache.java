@@ -807,12 +807,12 @@ public class Cache extends SimulationElement {
 				ReorderBuffer.writelog(msg);
 			}
 				//cacheHit(addr, requestType, cl, event);
-			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && event.getRequestType() == RequestType.Cache_Read)
+			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMTrain == true && event.getRequestType() == RequestType.Cache_Read)
 			{
 				((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.coreReadHit(event.PC, getLineAddress(addr));
 			}
 
-			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && event.getRequestType() == RequestType.Cache_Write)
+			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMTrain == true && event.getRequestType() == RequestType.Cache_Write)
 			{
 				((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.coreWriteHit(event.PC, getLineAddress(addr));
 			}
@@ -880,13 +880,13 @@ public class Cache extends SimulationElement {
 				} 
 				else 
 				{
-					if(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMModel == true)
+					if(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true)
 						sendRequestToNextLevel(addr, RequestType.Cache_Write);
 					else
 						sendRequestToNextLevel(addr, RequestType.Cache_Read);
 				}
 				
-				if(!(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMModel == true))
+				if(!(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true))
 					mshr.addToMSHR(event);
 				
 				if(this.myprefetcher != null && !(this.isL1cache() && numPartitions > 1))
@@ -955,10 +955,17 @@ public class Cache extends SimulationElement {
 		//XXX (hybrid-cache) do we want to do any migrations?
 		if(this.isL1cache() && numPartitions == 2 )
 		{
-			if(curPartition == 0 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP0toP1
+			if(curPartition == 0
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is not critical
+					&& containingMemSys.core.getCoreConfig().MigrateOnHitP0toP1
 					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0
-					&& incomingWriteBuffer[1].isFull() == false
-					&& containingMemSys.core.getCoreConfig().APMModel == false)
+					&& // if write aware, then not write intensive
+						(containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
+						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC) == false)
+					&& // if dead block aware, then not a dead block
+						(containingMemSys.core.getCoreConfig().APMDeadAware == false
+						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(event.PC) == false)
+					&& incomingWriteBuffer[1].isFull() == false)
 			{
 				p0p1Migration++;
 				sr_st_mig++;
@@ -969,12 +976,19 @@ public class Cache extends SimulationElement {
 			}
 		
 			if(curPartition == 1
-					&& ((containingMemSys.core.getCoreConfig().APMModel == false
-							&& ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP1toP0
-							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1)
-						|| (containingMemSys.core.getCoreConfig().APMModel == true
+					&& ((containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is critical
+							&& containingMemSys.core.getCoreConfig().MigrateOnHitP1toP0
+							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1
+							&& (containingMemSys.core.getCoreConfig().APMWriteBurstAware == false // it write aware, then the line is write intensive
+									|| (requestType == RequestType.Cache_Write
+										&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC))))
+						|| // not criticality aware
+							(containingMemSys.core.getCoreConfig().APMWriteBurstAware == true // it write aware, then the line is write intensive
 							&& requestType == RequestType.Cache_Write
-							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurst(event.PC)))
+							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC)))
+					&& // if dead block aware, then not a dead block
+						(containingMemSys.core.getCoreConfig().APMDeadAware == false
+						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(event.PC) == false)
 					&& incomingWriteBuffer[0].isFull() == false)
 			{
 				p1p0Migration++;
@@ -1053,8 +1067,16 @@ public class Cache extends SimulationElement {
 		//XXX (hybrid-cache) do we want to do any migrations?
 		if(this.isL1cache() && numPartitions == 2 )
 		{
-			if(curPartition == 0 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP0toP1
+			if(curPartition == 0
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is not critical
+					&& containingMemSys.core.getCoreConfig().MigrateOnHitP0toP1
 					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0
+					&& // if write aware, then not write intensive
+						(containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
+						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC) == false)
+					&& // if dead block aware, then not a dead block
+						(containingMemSys.core.getCoreConfig().APMDeadAware == false
+						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(event.PC) == false)
 					&& incomingWriteBuffer[1].isFull() == false)
 			{
 				p0p1Migration++;
@@ -1065,8 +1087,20 @@ public class Cache extends SimulationElement {
 				scheduleEventForPartition(migrationEvent);	
 			}
 		
-			if(curPartition == 1 && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnHitP1toP0
+			if(curPartition == 1
+					&& ((containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is critical
+					&& containingMemSys.core.getCoreConfig().MigrateOnHitP1toP0
 					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1
+					&& (containingMemSys.core.getCoreConfig().APMWriteBurstAware == false // it write aware, then the line is write intensive
+							|| (requestType == RequestType.Cache_Write
+								&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC))))
+						|| // not criticality aware
+							(containingMemSys.core.getCoreConfig().APMWriteBurstAware == true // it write aware, then the line is write intensive
+							&& requestType == RequestType.Cache_Write
+							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC)))
+					&& // if dead block aware, then not a dead block
+						(containingMemSys.core.getCoreConfig().APMDeadAware == false
+						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(event.PC) == false)
 					&& incomingWriteBuffer[0].isFull() == false)
 			{
 				p1p0Migration++;
@@ -1084,22 +1118,94 @@ public class Cache extends SimulationElement {
 		//XXX (hybrid-cache)
 		if (this.isL1cache() && numPartitions == 2)
 		{
-			if(containingMemSys.core.getCoreConfig().APMModel == true)
+			if(containingMemSys.core.getCoreConfig().APMTrain == true
+					&& containingMemSys.core.getCoreConfig().APMDeadAware == true
+					&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == true
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == false)
 			{
+				//pure APM
 				if(blockAddressesPrefetched.contains(getLineAddress(address)))
 					return 0;
-				else if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDead(PC))
+				else if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(PC))
 					return -1; // -1 indicates no-allocate : the cache line is not placed in any of the partitions
 				else
 					return 1;
 			}
-			else
+			else if(containingMemSys.core.getCoreConfig().APMTrain == true
+					&& containingMemSys.core.getCoreConfig().APMDeadAware == true
+					&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == false)
 			{
-				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
-					return 1;
+				//dead block aware
+				if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(PC))
+					return -1; // -1 indicates no-allocate : the cache line is not placed in any of the partitions
 				else
-					return 0;
+					return 1;
 			}
+			else if(containingMemSys.core.getCoreConfig().APMTrain == true
+					&& containingMemSys.core.getCoreConfig().APMDeadAware == false
+					&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == true
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == false)
+			{
+				//write burst aware
+				return 1;
+			}
+			else if(containingMemSys.core.getCoreConfig().APMTrain == false
+					&& containingMemSys.core.getCoreConfig().APMDeadAware == false
+					&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == true)
+			{
+				//criticality aware
+				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0)
+					return 0;
+				else
+					return 1;
+			}
+			else if(containingMemSys.core.getCoreConfig().APMTrain == true
+					&& containingMemSys.core.getCoreConfig().APMDeadAware == true
+					&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == true)
+			{
+				//criticality and dead block aware
+				if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(PC))
+					return -1; // -1 indicates no-allocate : the cache line is not placed in any of the partitions
+				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0)
+					return 0;
+				else
+					return 1;
+			}
+			else if(containingMemSys.core.getCoreConfig().APMTrain == true
+					&& containingMemSys.core.getCoreConfig().APMDeadAware == false
+					&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == true
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == true)
+			{
+				//criticality and write burst aware
+				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(PC)
+						&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
+					return -1; // not critical and write intensive
+				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0)
+					return 0; // critical
+				else
+					return 1; // not critical and not write intensive
+			}
+			else if(containingMemSys.core.getCoreConfig().APMTrain == true
+					&& containingMemSys.core.getCoreConfig().APMDeadAware == true
+					&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == true
+					&& containingMemSys.core.getCoreConfig().CriticalityAware == true)
+			{
+				//criticality, dead block, and write burst aware
+				if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(PC))
+					return -1; // dead
+				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(PC)
+						&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
+					return -1; // not critical and write intensive
+				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0)
+					return 0; // critical
+				else
+					return 1; // not critical and not write intensive
+			}
+			else
+				return 0;
 		}
 		else
 		{
@@ -1130,7 +1236,7 @@ public class Cache extends SimulationElement {
 		int partitionToPlaceLineIn;
 		if(memResponseEvent.partitionIndex == 0)
 		{
-			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true)
+			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMTrain == true)
 			{
 				long PC = (mshr.getFirstWaitingWriteEventInMSHR(addr) == null)?-1:mshr.getFirstWaitingWriteEventInMSHR(addr).PC;
 				partitionToPlaceLineIn = whichPartitionToPlaceLine(addr, PC);
@@ -1374,14 +1480,25 @@ public class Cache extends SimulationElement {
 	public int NotCategorised;
 	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin) {
 		
-		if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMModel == true && blockAddressesPrefetched.contains(getLineAddress(addr)))
+		if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMTrain == true && blockAddressesPrefetched.contains(getLineAddress(addr)))
 		{
 			((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.prefetchWrite(getLineAddress(addr));
 		}
 		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex);
 		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2
-				&& ((containingMemSys.core.getCoreConfig().APMModel == false && ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1)
-					|| (containingMemSys.core.getCoreConfig().APMModel == true && ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDead(addr) == false))
+				&& (
+						(containingMemSys.core.getCoreConfig().CriticalityAware == true
+						|| containingMemSys.core.getCoreConfig().APMDeadAware == true)
+					&& // if criticality aware, then migration requested
+						(containingMemSys.core.getCoreConfig().CriticalityAware == false
+						|| ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1)
+					&& // if write aware, then not write intensive
+						((containingMemSys.core.getCoreConfig().APMWriteBurstAware == false || containingMemSys.core.getCoreConfig().CriticalityAware == false /* APM does migrate write intensive lines from SRAM to STTRAM */)
+						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByAddress(addr) == false)
+					&& // if dead block aware, then not a dead block
+						(containingMemSys.core.getCoreConfig().APMDeadAware == false
+						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByAddress(addr) == false)
+					)
 				&& incomingWriteBuffer[1].isFull() == false)
 		{
 			p0p1Eviction++;
@@ -1908,8 +2025,7 @@ public class Cache extends SimulationElement {
 		//CALRU
 		if(fillLine == null)
 		{
-			if(evictionPolicy == EvictionPolicy.CALRU
-					&& (!(this.isL1cache() && this.numPartitions == 2 && this.containingMemSys.core.getCoreConfig().APMModel == true)))
+			if(evictionPolicy == EvictionPolicy.CALRU && this.containingMemSys.core.getCoreConfig().CriticalityAware == true)
 			{
 				double minTimeStamp = Double.MAX_VALUE;
 				for (int idx = 0; !addressAlreadyPresent && idx < assoc[partitionIndex]; idx++) {

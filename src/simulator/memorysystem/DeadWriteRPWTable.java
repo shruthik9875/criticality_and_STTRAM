@@ -13,7 +13,7 @@ public class DeadWriteRPWTable {
 	private int readCountThreshold = 1;
 
     public DeadWriteRPWTable() {
-        this.dataMap = new HashMap<>();
+        this.dataMap = new HashMap<Long, DataRow>();
     }
 
     public void addRow(DataRow row) {

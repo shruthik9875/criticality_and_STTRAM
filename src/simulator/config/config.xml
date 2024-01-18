@@ -481,7 +481,10 @@ TDP = 15W
 				<outputCharacterisationResultsinFile>/home/akash/APM/CharacterisationData/mcf_CharacterisationData.txt</outputCharacterisationResultsinFile>
             </cacheanalysis>
 			<Criticality>
-				<APMModel>false</APMModel>
+				<APMTrain>false</APMTrain> <!-- if using APMDeadAware or APMWriteBurstAware, set APMTrain to true -->
+				<APMDeadAware>false</APMDeadAware>
+				<APMWriteBurstAware>false</APMWriteBurstAware>
+				<CriticalityAware>false</CriticalityAware>
 				<GraphModel>Fields</GraphModel>
 				<WindowSize>448</WindowSize>
 				<ApportioningStrategy>None</ApportioningStrategy>

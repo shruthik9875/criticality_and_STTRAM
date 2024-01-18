@@ -600,34 +600,37 @@ public class Statistics {
 				if(ll.isValid())
 				c.CharacteriseEvictedLine(addresschar);
 			}
-	        try (FileWriter fileWriter = new FileWriter(c.containingMemSys.getCore().getCoreConfig().outputCharacterisationResultsinFile)) {
-	            // Writing array data
-	        	for (int i = 0; i < c.binCountWriteIntensive.length; i++) {
-	    			fileWriter.write((float)c.binCountWriteIntensive[i]/(float)c.totalNumLinesCharacterised + " ");
-	    		}
-	    		fileWriter.write("\n");
-	    		for (int i = 0; i < c.binCountReadsperWrite.length; i++) {
-	    			fileWriter.write((float)c.binCountReadsperWrite[i]/(float)c.totalNumLinesCharacterised + " ");
-	    		}
-	    		fileWriter.write("\n");
-	    		for (int i = 0; i < c.binCountCriticality.length; i++) {
-	    			fileWriter.write((float)c.binCountCriticality[i]/(float)c.totalNumLinesCharacterised + " ");
-	    		}
-	    		fileWriter.write("\n");
-	            fileWriter.write("Dead Count: " + (float)c.deadCount/(float)c.totalNumLinesCharacterised + "\n");
-	            fileWriter.write("Not Dead Count: " + (float)c.notDeadCount/(float)c.totalNumLinesCharacterised + "\n");
-	            fileWriter.write("Number of Characterised Lines: " + (float)c.totalNumLinesCharacterised + "\n");
-	            fileWriter.write("Number of Lines with 0 load accesses: " + (float)c.numLineswithNoLoadAccesses + "\n");
-	            fileWriter.write("((isDead)&&(isCritical)&&(isWriteIntensive))   :" + (float)c.DeadCriticalWICount + "\n");
-	            fileWriter.write("((!isDead)&&(isCritical)&&(isWriteIntensive))  :" + (float)c.NotDeadCriticalWICount + "\n");
-	            fileWriter.write("((!isDead)&&(!isCritical)&&(isWriteIntensive)) :" + (float)c.NotDeadNotCriticalWICount + "\n");
-	            fileWriter.write("((!isDead)&&(!isCritical)&&(!isWriteIntensive)): " + (float)c.NotDeadNotCriticalNotWICount + "\n");
-	            fileWriter.write("((!isDead)&&(isCritical)&&(!isWriteIntensive)) :" + (float)c.NotDeadCriticalNotWICount + "\n");
-	            fileWriter.write("((isDead)&&(isCritical)&&(!isWriteIntensive))  :" + (float)c.DeadCriticalNotWICount + "\n");
-	            fileWriter.write("((isDead)&&(!isCritical)&&(!isWriteIntensive)  :" + (float)c.DeadNotCriticalNotWICount + "\n");
-	            fileWriter.write("((isDead)&&(!isCritical)&&(isWriteIntensive))  :" + (float)c.DeadNotCriticalWICount + "\n");
-	            fileWriter.write("Not Categorized                                :" + (float)c.NotCategorised + "\n");
-	            System.out.println("Data has been written to CharacterisationData.txt");
+
+	        try
+			{
+				FileWriter fileWriter = new FileWriter(c.containingMemSys.getCore().getCoreConfig().outputCharacterisationResultsinFile);
+			        // Writing array data
+	        		for (int i = 0; i < c.binCountWriteIntensive.length; i++) {
+	    				fileWriter.write((float)c.binCountWriteIntensive[i]/(float)c.totalNumLinesCharacterised + " ");
+		    		}
+		    		fileWriter.write("\n");
+	    			for (int i = 0; i < c.binCountReadsperWrite.length; i++) {
+	    				fileWriter.write((float)c.binCountReadsperWrite[i]/(float)c.totalNumLinesCharacterised + " ");
+	    			}
+		    		fileWriter.write("\n");
+		    		for (int i = 0; i < c.binCountCriticality.length; i++) {
+	    				fileWriter.write((float)c.binCountCriticality[i]/(float)c.totalNumLinesCharacterised + " ");
+	    			}
+		    		fileWriter.write("\n");
+		    		fileWriter.write("Dead Count: " + (float)c.deadCount/(float)c.totalNumLinesCharacterised + "\n");
+			        fileWriter.write("Not Dead Count: " + (float)c.notDeadCount/(float)c.totalNumLinesCharacterised + "\n");
+					fileWriter.write("Number of Characterised Lines: " + (float)c.totalNumLinesCharacterised + "\n");
+					fileWriter.write("Number of Lines with 0 load accesses: " + (float)c.numLineswithNoLoadAccesses + "\n");
+					fileWriter.write("((isDead)&&(isCritical)&&(isWriteIntensive))   :" + (float)c.DeadCriticalWICount + "\n");
+					fileWriter.write("((!isDead)&&(isCritical)&&(isWriteIntensive))  :" + (float)c.NotDeadCriticalWICount + "\n");
+					fileWriter.write("((!isDead)&&(!isCritical)&&(isWriteIntensive)) :" + (float)c.NotDeadNotCriticalWICount + "\n");
+					fileWriter.write("((!isDead)&&(!isCritical)&&(!isWriteIntensive)): " + (float)c.NotDeadNotCriticalNotWICount + "\n");
+					fileWriter.write("((!isDead)&&(isCritical)&&(!isWriteIntensive)) :" + (float)c.NotDeadCriticalNotWICount + "\n");
+					fileWriter.write("((isDead)&&(isCritical)&&(!isWriteIntensive))  :" + (float)c.DeadCriticalNotWICount + "\n");
+					fileWriter.write("((isDead)&&(!isCritical)&&(!isWriteIntensive)  :" + (float)c.DeadNotCriticalNotWICount + "\n");
+					fileWriter.write("((isDead)&&(!isCritical)&&(isWriteIntensive))  :" + (float)c.DeadNotCriticalWICount + "\n");
+					fileWriter.write("Not Categorized                                :" + (float)c.NotCategorised + "\n");
+					System.out.println("Data has been written to CharacterisationData.txt");
 	        } catch (IOException e) {
 	            e.printStackTrace();
 	        }

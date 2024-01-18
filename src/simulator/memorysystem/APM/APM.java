@@ -53,14 +53,40 @@ public class APM {
 		}
 	}
 	
-	public boolean isLineDead(long requestingPC)
+	public boolean isLineDeadByPC(long requestingPC)
 	{
 		return DBPT.predict(requestingPC);
 	}
 	
-	public boolean isWriteBurst(long requestingPC)
+	public boolean isLineDeadByAddress(long address)
+	{
+		long lineAddress = address >>> 6; //hard-coded for 64B block size
+		long lastAccessPC = readPatternSimulator.getPCThatLastAccessedLineAddress(lineAddress);
+		return DBPT.predict(lastAccessPC);
+	}
+	
+	public boolean isLineDeadByLineAddress(long lineAddress)
+	{
+		long lastAccessPC = readPatternSimulator.getPCThatLastAccessedLineAddress(lineAddress);
+		return DBPT.predict(lastAccessPC);
+	}
+	
+	public boolean isWriteBurstByPC(long requestingPC)
 	{
 		return WBPT.predict(requestingPC);
+	}
+	
+	public boolean isWriteBurstByAddress(long address)
+	{
+		long lineAddress = address >>> 6; //hard-coded for 64B block size
+		long lastAccessPC = writePatternSimulator.getPCThatLastAccessedLineAddress(lineAddress);
+		return WBPT.predict(lastAccessPC);
+	}
+	
+	public boolean isWriteBurstByLineAddress(long lineAddress)
+	{
+		long lastAccessPC = writePatternSimulator.getPCThatLastAccessedLineAddress(lineAddress);
+		return WBPT.predict(lastAccessPC);
 	}
 
 }

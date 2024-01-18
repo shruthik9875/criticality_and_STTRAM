@@ -174,7 +174,10 @@ public class CoreConfig
 	public String outputCharacterisationResultsinFile;
 
 	//criticality
-    public boolean APMModel;
+    public boolean APMTrain;
+    public boolean APMDeadAware;
+    public boolean APMWriteBurstAware;
+    public boolean CriticalityAware;
 	public GraphModel graphModel;
 	public int windowSize;
 	public ApportioningStrategy apportioningStrategy;

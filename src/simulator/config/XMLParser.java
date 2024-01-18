@@ -768,7 +768,10 @@ public class XMLParser
                 core.outputCharacterisationResultsinFile = getImmediateString("outputCharacterisationResultsinFile", cacheanalysisElmnt);
                 //criticality parameters
 				Element criticalityElmnt = (Element)(coreElmnt.getElementsByTagName("Criticality")).item(0);
-				core.APMModel = Boolean.parseBoolean(getImmediateString("APMModel", criticalityElmnt));
+				core.APMTrain = Boolean.parseBoolean(getImmediateString("APMTrain", criticalityElmnt));
+				core.APMDeadAware = Boolean.parseBoolean(getImmediateString("APMDeadAware", criticalityElmnt));
+				core.APMWriteBurstAware = Boolean.parseBoolean(getImmediateString("APMWriteBurstAware", criticalityElmnt));
+				core.CriticalityAware = Boolean.parseBoolean(getImmediateString("CriticalityAware", criticalityElmnt));
 				String graphModelString = getImmediateString("GraphModel", criticalityElmnt);
 				if(graphModelString.equalsIgnoreCase("Fields"))
 				{

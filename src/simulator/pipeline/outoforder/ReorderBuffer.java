@@ -364,7 +364,7 @@ public class ReorderBuffer extends SimulationElement{
 				first.commitTime = GlobalClock.getCurrentTime();
 				
 				//criticality training
-				if(core.getCoreConfig().APMModel == false && execEngine.criticalitySubsystem.graph.isWindowFull())
+				if(execEngine.criticalitySubsystem.graph.isWindowFull())
 				{
 					execEngine.criticalitySubsystem.graph.computeEdges();					
 					execEngine.criticalitySubsystem.graph.computeCriticality();
@@ -373,8 +373,8 @@ public class ReorderBuffer extends SimulationElement{
 				}
 				if(firstInstruction.getCISCProgramCounter() == -1)
 					firstInstruction.setCISCProgramCounter(lastValidIPSeen);
-				if(core.getCoreConfig().APMModel == false)
-					execEngine.criticalitySubsystem.graph.insert(first);
+				
+				execEngine.criticalitySubsystem.graph.insert(first);
 				
 //				if(core.getNoOfInstructionsExecuted()%10000 == 0)
 //				{
