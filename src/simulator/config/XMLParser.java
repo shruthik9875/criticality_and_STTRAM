@@ -805,6 +805,7 @@ public class XMLParser
 				{
 					core.graphModel = GraphModel.Proposed7;
 				}
+				core.predictorTableIndex = getImmediateString("PredictorTableIndex", criticalityElmnt);
 				core.windowSize = Integer.parseInt(getImmediateString("WindowSize", criticalityElmnt));
 				String apportionString = getImmediateString("ApportioningStrategy", criticalityElmnt);
 				if(apportionString.equalsIgnoreCase("None"))

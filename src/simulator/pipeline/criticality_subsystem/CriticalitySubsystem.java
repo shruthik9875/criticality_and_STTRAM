@@ -13,6 +13,7 @@ public class CriticalitySubsystem {
 	public PredictorTable[] globalSlackPredictorTable;
 	public PredictorTable[] apportionedSlackPredictorTable;
 	public static PredictorTable datalinePredictorTable;
+	public static PredictorTable PCPredictorTable;
 	public APM APMsubsystem;
 	
 	public CriticalitySubsystem(Core containingCore)
@@ -46,6 +47,15 @@ public class CriticalitySubsystem {
 		}*/
 		
 		this.datalinePredictorTable = new PredictorTable(containingCore.getCoreConfig().counterModel,
+					containingCore.getCoreConfig().numEntriesPredictorTable,
+					containingCore.getCoreConfig().counterWidth,
+					containingCore.getCoreConfig().counterThreshold,
+				    containingCore.getCoreConfig().Increment, 
+				    containingCore.getCoreConfig().Decrement,
+				    containingCore.getCoreConfig().gslack,
+				    containingCore.getCoreConfig().CounterInitialValue);
+		
+		this.PCPredictorTable = new PredictorTable(containingCore.getCoreConfig().counterModel,
 					containingCore.getCoreConfig().numEntriesPredictorTable,
 					containingCore.getCoreConfig().counterWidth,
 					containingCore.getCoreConfig().counterThreshold,
@@ -432,6 +442,7 @@ public class CriticalitySubsystem {
 	
 	public void train()
 	{
+		long lastValidIPSeen = -1;
 		for(int i = graph.startIndex; i < graph.endIndex; i = i + graph.increment)
 		{
 			//long PC = graph.nodes[i].robEntry.getInstruction().getCISCProgramCounter();
@@ -493,17 +504,22 @@ public class CriticalitySubsystem {
 				}
 			}*/
 			
+			if(graph.nodes[i].robEntry.getInstruction().getCISCProgramCounter() != -1)
+				lastValidIPSeen = graph.nodes[i].robEntry.getInstruction().getCISCProgramCounter();
+			
 			if(graph.nodes[i].robEntry.getInstruction().getOperationType() == OperationType.load)
 			{
 				if(graph.nodes[i].globalSlack < ArchitecturalComponent.getCore(0).getCoreConfig().gslack)
 				{
 					datalinePredictorTable.train(
 							containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(graph.nodes[i].robEntry.getInstruction().getSourceOperand1MemValue()), true);
+					PCPredictorTable.train(lastValidIPSeen, true);
 				}
 				else
 				{
 					datalinePredictorTable.train(
 							containingCore.getExecEngine().getCoreMemorySystem().getL1Cache().getLineAddress(graph.nodes[i].robEntry.getInstruction().getSourceOperand1MemValue()), false);
+					PCPredictorTable.train(lastValidIPSeen, false);
 				}
 			}
 		}

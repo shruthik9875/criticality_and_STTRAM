@@ -187,7 +187,7 @@ public class DNucaBank extends NucaCache implements NucaInterface
 				if(activeEventsInNuca.get(event.parentEvent) == parent.bankSets.get(setId).size()-1)
 				{//Actual Miss -- Got miss from all the other banks in this bank set
 					activeEventsInNuca.remove(event.parentEvent);
-					sendRequestToNextLevel(addr, RequestType.Cache_Read);
+					sendRequestToNextLevel(addr, RequestType.Cache_Read, -1); //TODO PC not set properly assuming hybrid caches will not be NUCA
 				}
 			}//else means somebody has reported a hit. Leave this reply.
 		}

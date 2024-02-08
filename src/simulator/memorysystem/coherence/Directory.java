@@ -172,7 +172,7 @@ public class Directory extends Cache implements Coherence {
 			
 			// This events expect a directory entry to be present.
 			// Create a directory entry.
-			CacheLine evictedEntry = fill(addr, MESI.INVALID, 0);
+			CacheLine evictedEntry = fill(addr, MESI.INVALID, 0, -1); //TODO PC not set properly assuming hybrid cache will not be a coherent one
 			
 			if(evictedEntry!=null && evictedEntry.isValid()) {
 //				System.out.println("Evicted line : " + (evictedEntry.getAddress()>>blockSizeBits) + "\n" + evictedEntry);
@@ -302,7 +302,7 @@ public class Directory extends Cache implements Coherence {
 				// If the line is supposed to be fetched from the next level cache, 
 				// we will just send a cacheRead request to this cache
 				// Note that the directory is not coming into the picture. This is just a minor hack to maintain readability of the code
-				c.sendRequestToNextLevel(addr, RequestType.Cache_Read);
+				c.sendRequestToNextLevel(addr, RequestType.Cache_Read, -1); //TODO PC not set properly assuming hybrid caches will not be coherent
 				break;
 			}
 		}

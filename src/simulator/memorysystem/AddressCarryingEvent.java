@@ -29,6 +29,7 @@ public class AddressCarryingEvent extends Event implements Cloneable
 		this.address = address;
 		this.foundIn = foundIn;
 		partitionIndex = 0;
+		PC = -1;
 	}
 	public AddressCarryingEvent(EventQueue eventQ, long eventTime,
 			SimulationElement requestingElement,

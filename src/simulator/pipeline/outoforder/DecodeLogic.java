@@ -26,6 +26,7 @@ public class DecodeLogic extends SimulationElement {
 	long numAccesses;
 	public long sNum = 0;
 	int invalidCount;
+	long lastValidIPSeen = -1;
 	
 	public DecodeLogic(Core core, OutOrderExecutionEngine execEngine)
 	{
@@ -81,6 +82,9 @@ public class DecodeLogic extends SimulationElement {
 						break;
 					}
 				}
+				
+				if(headInstruction.getCISCProgramCounter() != -1)
+					lastValidIPSeen = headInstruction.getCISCProgramCounter();
 				
 				newROBEntry = makeROBEntries(headInstruction);
 				
@@ -151,7 +155,7 @@ public class DecodeLogic extends SimulationElement {
 					
 				containingExecutionEngine.getCoreMemorySystem().allocateLSQEntry(isLoad, 
 						newROBEntry.getInstruction().getSourceOperand1MemValue(),
-						newROBEntry,sNum, newROBEntry.getInstruction().getCISCProgramCounter());
+						newROBEntry,sNum, lastValidIPSeen);
 			}
 			
 			if(newInstruction.getOperationType() == OperationType.cpuid)

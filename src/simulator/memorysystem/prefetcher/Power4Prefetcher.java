@@ -38,7 +38,7 @@ public class Power4Prefetcher extends Prefetcher {
 	}
 	
 	@Override
-	public void handleMissAtAddress(long addr) {
+	public void handleMissAtAddress(long addr, long PCThatCausedAccessThatInitiatedPrefetch) {
 		long blockAddr = associatedCache.getLineAddress(addr);
 		numberOfAccesses++;
 		
@@ -86,7 +86,7 @@ public class Power4Prefetcher extends Prefetcher {
 					{
 						for(int j = 0; j < prefetchDegree; j++)
 						{
-							issuePrefetchRequest((trackingEntry.endingPointer+j)<<associatedCache.blockSizeBits);
+							issuePrefetchRequest((trackingEntry.endingPointer+j)<<associatedCache.blockSizeBits, PCThatCausedAccessThatInitiatedPrefetch);
 						}
 						if(trackingEntry.endingPointer - trackingEntry.beginningPointer < prefetchDistance - prefetchDegree)
 						{
@@ -102,7 +102,7 @@ public class Power4Prefetcher extends Prefetcher {
 					{
 						for(int j = 0; j < prefetchDegree; j++)
 						{
-							issuePrefetchRequest((trackingEntry.beginningPointer-j)<<associatedCache.blockSizeBits);
+							issuePrefetchRequest((trackingEntry.beginningPointer-j)<<associatedCache.blockSizeBits, PCThatCausedAccessThatInitiatedPrefetch);
 						}
 						if(trackingEntry.endingPointer - trackingEntry.beginningPointer < prefetchDistance - prefetchDegree)
 						{
@@ -148,11 +148,11 @@ public class Power4Prefetcher extends Prefetcher {
 		candidateEntry.timeLastAccessed = GlobalClock.getCurrentTime();
 	}
 	
-	private void issuePrefetchRequest(long addr) //NOTE: not blockAddr
+	private void issuePrefetchRequest(long addr, long PCThatCausedAccessThatInitiatedPrefetch) //NOTE: not blockAddr
 	{
 		if(associatedCache.accessValidAcrossPartitions(addr) == null)
 		{
-			associatedCache.sendRequestToNextLevel(addr, RequestType.Cache_Read);
+			associatedCache.sendRequestToNextLevel(addr, RequestType.Cache_Read, PCThatCausedAccessThatInitiatedPrefetch);
 			numberOfPrefetchesIssued++;
 			associatedCache.blockAddressesPrefetched.add(associatedCache.getLineAddress(addr));
 			if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)

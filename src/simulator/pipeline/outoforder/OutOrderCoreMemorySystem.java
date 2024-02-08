@@ -120,7 +120,7 @@ public class OutOrderCoreMemorySystem extends CoreMemorySystem {
 		AddressCarryingEvent addressEvent = new AddressCarryingEvent(getCore().getEventQueue(),
 			0, this, l1Cache, requestType, address, sNum, PC);		
 		
-		if(l1Cache.isBusy(address)) {
+		if(l1Cache.isBusy(address, PC)) {
 			return false;
 		}
 		if(requestType == RequestType.Cache_Write)

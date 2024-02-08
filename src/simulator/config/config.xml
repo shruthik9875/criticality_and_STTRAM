@@ -494,6 +494,7 @@ TDP = 15W
 				<Increment>8</Increment>
 				<Decrement>1</Decrement>
 				<NumEntriesPredictorTable>16384</NumEntriesPredictorTable>
+				<PredictorTableIndex>PC</PredictorTableIndex> <!-- LineAddress or PC -->
 				<CounterThreshold>8</CounterThreshold>
 				<CriticalityDump>false</CriticalityDump>
 				<GraphSnapshot>false</GraphSnapshot>

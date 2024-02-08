@@ -31,6 +31,7 @@ public class CacheLine implements Cloneable
 	private long address;
 	private MESI state = MESI.INVALID;
 	private boolean isDirectory = false;
+	private long PC; //PC of the instruction that brought this line to the cache
 	
 	private LinkedList<Cache> sharers = null;
 	
@@ -45,6 +46,8 @@ public class CacheLine implements Cloneable
 		if(isDirectory==true) {
 			sharers = new LinkedList<Cache>();
 		}
+		
+		PC = -1l;
 	}
 	
 	private void checkIsDirectory() {
@@ -215,4 +218,13 @@ public class CacheLine implements Cloneable
 		
 		return s.toString();
 	}
+
+	public long getPC() {
+		return PC;
+	}
+
+	public void setPC(long pC) {
+		PC = pC;
+	}
+	
 }

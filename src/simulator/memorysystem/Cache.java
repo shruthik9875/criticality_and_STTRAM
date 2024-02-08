@@ -181,6 +181,11 @@ public class Cache extends SimulationElement {
 	public boolean isBusy(long addr) {
 		return mshr.isMSHRFull(addr);
 	}
+	public boolean isBusy(long addr, long PC) {
+		int partitionToPlaceLine = whichPartitionToPlaceLine(addr, PC);
+		return (mshr.isMSHRFull(addr)
+				|| partitionToPlaceLine != -1 && incomingWriteBuffer != null && incomingWriteBuffer[partitionToPlaceLine].isFull());
+	}
 	
 	private int maximumNumberOfOutstandingWrites;
 	protected int numberOfOutstandingWrites;
@@ -494,7 +499,7 @@ public class Cache extends SimulationElement {
 				{
 					incomingWriteBuffer[1].removeFromLineBuffer(getLineAddress(addr));
 				}
-				fillAndSatisfyRequests(addr, ((AddressCarryingEvent) event).partitionIndex,fin);
+				fillAndSatisfyRequests(addr, ((AddressCarryingEvent) event).partitionIndex,fin, ((AddressCarryingEvent) event).PC);
 				break;
 			}
 	
@@ -542,7 +547,7 @@ public class Cache extends SimulationElement {
 			misc.Error.showErrorAndExit("Ack write hit expects cache line");
 			// writehit expects a line to be present
 			if(isThereAnUnlockedOrInvalidEntryInCacheSet(addr)) {
-				fillAndSatisfyRequests(addr, whichPartitionToPlaceLine(addr, -1),0);
+				fillAndSatisfyRequests(addr, whichPartitionToPlaceLine(addr, -1),0, -1); //TODO PC not set properly assuming hybrid cache will not be a coherent one
 				return;
 			} else {
 				event.setEventTime(event.getEventTime() + 1);
@@ -670,13 +675,13 @@ public class Cache extends SimulationElement {
 			{
 				portBusyUntil[partitionIndex][portType][portIndex] = portAvailableAt + writeOccupancy[partitionIndex] - writeLatency[0];//write latency of first partition has already been spent
 				event.setEventTime(portAvailableAt + writeLatency[partitionIndex] - writeLatency[0]);//write latency of first partition has already been spent
-				incomingWriteBuffer[partitionIndex].addToLineBuffer(getLineAddress(event.getAddress()));
+				incomingWriteBuffer[partitionIndex].addToLineBuffer(getLineAddress(event.getAddress()), event.PC);
 			}
 			else if(event.getRequestType() == RequestType.Cache_Line_Migrate_Partition)
 			{
 				portBusyUntil[partitionIndex][portType][portIndex] = portAvailableAt + writeOccupancy[partitionIndex];
 				event.setEventTime(portAvailableAt + writeLatency[partitionIndex]);
-				incomingWriteBuffer[partitionIndex].addToLineBuffer(getLineAddress(event.getAddress()));
+				incomingWriteBuffer[partitionIndex].addToLineBuffer(getLineAddress(event.getAddress()), event.PC);
 			}
 			event.getEventQ().addEvent(event);
 		}
@@ -800,7 +805,27 @@ public class Cache extends SimulationElement {
 			if(this.isL1cache() && curPartition == 1 ) {
 				noncriticalhits++;
 			}
-			cacheHit1(addr, requestType, cl, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
+			if(cl != null)
+				cacheHit1(addr, requestType, cl, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
+			else
+			{
+				if(incomingWriteBuffer[0].contains(getLineAddress(addr)))
+				{
+					CacheLine cl2 = new CacheLine(false);
+					cl2.setAddress(addr);
+					cl2.setPC(incomingWriteBuffer[0].get(getLineAddress(addr)));
+					cacheHit1(addr, requestType, cl2, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
+				}
+					
+				if(incomingWriteBuffer[1].contains(getLineAddress(addr)))
+				{
+					CacheLine cl2 = new CacheLine(false);
+					cl2.setAddress(addr);
+					cl2.setPC(incomingWriteBuffer[1].get(getLineAddress(addr)));
+					cacheHit1(addr, requestType, cl2, event, foundIn);//uncomment when foundIn is required & comment cacheHit.
+				}
+			}
+				
 			if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)
 			{
 				String msg = "@h.access-hit"+"\t"+"line.addr-"+String.format("0x%016X",getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+requestType+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"c.level-"+ this + "\t" + "partition-"+ curPartition + "\t" + "set.no.-"+ set_No+"\n";
@@ -852,7 +877,7 @@ public class Cache extends SimulationElement {
 				
 				if(this.myprefetcher != null && this.isL1cache() && numPartitions > 1)
 				{
-					this.myprefetcher.handleMissAtAddress(addr);
+					this.myprefetcher.handleMissAtAddress(addr, event.PC);
 				}
 				
 				//XXX (hybrid-cache) possible optimization:
@@ -881,9 +906,9 @@ public class Cache extends SimulationElement {
 				else 
 				{
 					if(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true)
-						sendRequestToNextLevel(addr, RequestType.Cache_Write);
+						sendRequestToNextLevel(addr, RequestType.Cache_Write, event.PC);
 					else
-						sendRequestToNextLevel(addr, RequestType.Cache_Read);
+						sendRequestToNextLevel(addr, RequestType.Cache_Read, event.PC);
 				}
 				
 				if(!(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true))
@@ -891,7 +916,7 @@ public class Cache extends SimulationElement {
 				
 				if(this.myprefetcher != null && !(this.isL1cache() && numPartitions > 1))
 				{
-					this.myprefetcher.handleMissAtAddress(addr);
+					this.myprefetcher.handleMissAtAddress(addr, event.PC);
 				}
 			}
 		}
@@ -906,7 +931,7 @@ public class Cache extends SimulationElement {
 		
 		if(blockAddressesPrefetched.contains(getLineAddress(addr)))
 		{
-			myprefetcher.incrementNumberOfUsefulPrefetches();;
+			myprefetcher.incrementNumberOfUsefulPrefetches();
 			while(blockAddressesPrefetched.contains(getLineAddress(addr)))
 				blockAddressesPrefetched.remove(getLineAddress(addr));
 		}
@@ -918,7 +943,7 @@ public class Cache extends SimulationElement {
 			}
 			if(this.isL1cache()&& this.containingMemSys.core.getCoreConfig().CharacteriseDeadWriteIntensiveRPWCritical)
 			{
-				updateOnWriteHit(addr);
+				updateOnWriteHit(addr);//TODO check
 			}
 			sendAcknowledgement1(event, foundIn);
 		} else if (requestType == RequestType.Cache_Write) {
@@ -940,7 +965,7 @@ public class Cache extends SimulationElement {
 			else
 			{
 				if(this.writePolicy == WritePolicy.WRITE_THROUGH) {
-					sendRequestToNextLevel(addr, RequestType.Cache_Write);
+					sendRequestToNextLevel(addr, RequestType.Cache_Write, -1); //TODO PC not set properly assuming lower level caches will not be hybrid
 				}
 				
 				if( cl != null && (cl.getState() == MESI.SHARED || cl.getState() == MESI.EXCLUSIVE)  && 
@@ -958,7 +983,7 @@ public class Cache extends SimulationElement {
 			if(curPartition == 0
 					&& containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is not critical
 					&& containingMemSys.core.getCoreConfig().MigrateOnHitP0toP1
-					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0
+					&& isLineCritical(addr, cl.getPC()) == false
 					&& // if write aware, then not write intensive
 						(containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
 						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC) == false)
@@ -972,13 +997,14 @@ public class Cache extends SimulationElement {
 				updateStateOfCacheLine(addr, MESI.INVALID);
 				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
 				migrationEvent.partitionIndex = 1;
+				migrationEvent.PC = cl.getPC();
 				scheduleEventForPartition(migrationEvent);	
 			}
 		
 			if(curPartition == 1
 					&& ((containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is critical
 							&& containingMemSys.core.getCoreConfig().MigrateOnHitP1toP0
-							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1
+							&& isLineCritical(addr, cl.getPC()) == true
 							&& (containingMemSys.core.getCoreConfig().APMWriteBurstAware == false // it write aware, then the line is write intensive
 									|| (requestType == RequestType.Cache_Write
 										&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC))))
@@ -996,6 +1022,7 @@ public class Cache extends SimulationElement {
 				updateStateOfCacheLine(addr, MESI.INVALID);
 				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr, foundIn);
 				migrationEvent.partitionIndex = 0;
+				migrationEvent.PC = cl.getPC();
 				scheduleEventForPartition(migrationEvent);						
 			}
 		}
@@ -1052,7 +1079,7 @@ public class Cache extends SimulationElement {
 			else
 			{
 				if(this.writePolicy == WritePolicy.WRITE_THROUGH) {
-					sendRequestToNextLevel(addr, RequestType.Cache_Write);
+					sendRequestToNextLevel(addr, RequestType.Cache_Write, -1); //TODO PC not set properly assuming lower level caches will not be hybrid
 				}
 				
 				if(cl != null &&  (cl.getState() == MESI.SHARED || cl.getState() == MESI.EXCLUSIVE)  && 
@@ -1070,7 +1097,7 @@ public class Cache extends SimulationElement {
 			if(curPartition == 0
 					&& containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is not critical
 					&& containingMemSys.core.getCoreConfig().MigrateOnHitP0toP1
-					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 0
+					&& isLineCritical(addr, cl.getPC()) == false
 					&& // if write aware, then not write intensive
 						(containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
 						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC) == false)
@@ -1084,13 +1111,14 @@ public class Cache extends SimulationElement {
 				updateStateOfCacheLine(addr, MESI.INVALID);
 				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr);
 				migrationEvent.partitionIndex = 1;
+				migrationEvent.PC = cl.getPC();
 				scheduleEventForPartition(migrationEvent);	
 			}
 		
 			if(curPartition == 1
 					&& ((containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is critical
 					&& containingMemSys.core.getCoreConfig().MigrateOnHitP1toP0
-					&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(addr)) == 1
+					&& isLineCritical(addr, cl.getPC()) == true
 					&& (containingMemSys.core.getCoreConfig().APMWriteBurstAware == false // it write aware, then the line is write intensive
 							|| (requestType == RequestType.Cache_Write
 								&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC))))
@@ -1108,6 +1136,7 @@ public class Cache extends SimulationElement {
 				updateStateOfCacheLine(addr, MESI.INVALID);
 				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr, foundIn);
 				migrationEvent.partitionIndex = 0;
+				migrationEvent.PC = cl.getPC();
 				scheduleEventForPartition(migrationEvent);						
 			}
 		}
@@ -1156,7 +1185,7 @@ public class Cache extends SimulationElement {
 					&& containingMemSys.core.getCoreConfig().CriticalityAware == true)
 			{
 				//criticality aware
-				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0)
+				if(isLineCritical(address, PC))
 					return 0;
 				else
 					return 1;
@@ -1169,7 +1198,7 @@ public class Cache extends SimulationElement {
 				//criticality and dead block aware
 				if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(PC))
 					return -1; // -1 indicates no-allocate : the cache line is not placed in any of the partitions
-				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0)
+				if(isLineCritical(address, PC))
 					return 0;
 				else
 					return 1;
@@ -1181,9 +1210,9 @@ public class Cache extends SimulationElement {
 			{
 				//criticality and write burst aware
 				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(PC)
-						&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
+						&& isLineCritical(address, PC) == false)
 					return -1; // not critical and write intensive
-				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0)
+				if(isLineCritical(address, PC))
 					return 0; // critical
 				else
 					return 1; // not critical and not write intensive
@@ -1197,9 +1226,9 @@ public class Cache extends SimulationElement {
 				if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(PC))
 					return -1; // dead
 				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(PC)
-						&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) == 0)
+						&& isLineCritical(address, PC) == false)
 					return -1; // not critical and write intensive
-				if(((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0)
+				if(isLineCritical(address, PC))
 					return 0; // critical
 				else
 					return 1; // not critical and not write intensive
@@ -1211,6 +1240,14 @@ public class Cache extends SimulationElement {
 		{
 			return 0;
 		}
+	}
+	
+	boolean isLineCritical(long address, long PC)
+	{
+		if(ArchitecturalComponent.getCore(0).getCoreConfig().predictorTableIndex == "LineAddress")
+			return (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(address)) != 0);
+		else
+			return (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.PCPredictorTable.predict(PC) != 0);
 	}
 
 	protected void handleMemResponse(AddressCarryingEvent memResponseEvent) {
@@ -1236,15 +1273,14 @@ public class Cache extends SimulationElement {
 		int partitionToPlaceLineIn;
 		if(memResponseEvent.partitionIndex == 0)
 		{
-			if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMTrain == true)
+			//if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMTrain == true)
 			{
-				long PC = (mshr.getFirstWaitingWriteEventInMSHR(addr) == null)?-1:mshr.getFirstWaitingWriteEventInMSHR(addr).PC;
-				partitionToPlaceLineIn = whichPartitionToPlaceLine(addr, PC);
+				partitionToPlaceLineIn = whichPartitionToPlaceLine(addr, memResponseEvent.PC);
 			}
-			else
-			{
-				partitionToPlaceLineIn = whichPartitionToPlaceLine(addr, -1);
-			}
+//			else
+//			{
+//				partitionToPlaceLineIn = whichPartitionToPlaceLine(addr, -1);
+//			}
 			if(partitionToPlaceLineIn > 0)
 			{
 				// (hybrid-cache) only write latency of first partition has been spent; to spend write latency of current partition
@@ -1294,7 +1330,7 @@ public class Cache extends SimulationElement {
 					if(cl != null)
 						cl.setState(MESI.INVALID);
 				}
-				this.fillAndSatisfyRequests(addr, partitionToPlaceLineIn,foundIn);
+				this.fillAndSatisfyRequests(addr, partitionToPlaceLineIn,foundIn, memResponseEvent.PC);
 			} else {
 				memResponseEvent.setEventTime(GlobalClock.getCurrentTime()+1);
 				this.getEventQueue().addEvent(memResponseEvent);
@@ -1320,7 +1356,7 @@ public class Cache extends SimulationElement {
 		}
 
 	}
-	public void sendRequestToNextLevel(long addr, RequestType requestType) {
+	public void sendRequestToNextLevel(long addr, RequestType requestType, long PCThatRequestedLine) {
 		Cache c = this.nextLevel;
 		AddressCarryingEvent event = null;
 		if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)
@@ -1354,6 +1390,7 @@ public class Cache extends SimulationElement {
 				}
 				event = new AddressCarryingEvent(c.getEventQueue(), 0, this, c,
 						requestType, addr);
+				event.PC= PCThatRequestedLine;
 				addEventAtLowerCache(event, c);
 				if(requestType == RequestType.Cache_Write)
 				{
@@ -1376,6 +1413,7 @@ public class Cache extends SimulationElement {
 
 			event = new AddressCarryingEvent(core0.getEventQueue(), 0, this,
 					memController, requestType, addr);
+			event.PC= PCThatRequestedLine;
 			sendEvent(event);
 		}		
 	}
@@ -1478,13 +1516,13 @@ public class Cache extends SimulationElement {
 	public int DeadNotCriticalNotWICount;
 	public int DeadNotCriticalWICount;
 	public int NotCategorised;
-	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin) {
+	public void fillAndSatisfyRequests(long addr, int partitionIndex, int fin, long PCThatRequestedLine) {
 		
 		if(this.isL1cache() && numPartitions == 2 && containingMemSys.core.getCoreConfig().APMTrain == true && blockAddressesPrefetched.contains(getLineAddress(addr)))
 		{
 			((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.prefetchWrite(getLineAddress(addr));
 		}
-		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex);
+		CacheLine evictedLine = this.fill(addr, MESI.SHARED, partitionIndex, PCThatRequestedLine);
 		if(this.isL1cache() && evictedLine!=null && partitionIndex==0 && numPartitions==2
 				&& (
 						(containingMemSys.core.getCoreConfig().CriticalityAware == true
@@ -1510,6 +1548,7 @@ public class Cache extends SimulationElement {
 			updateStateOfCacheLine(evictedlineaddr, MESI.INVALID);
 			AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, evictedlineaddr, fin);
 			migrationEvent.partitionIndex = 1;
+			migrationEvent.PC = evictedLine.getPC();
 			scheduleEventForPartition(migrationEvent);
 		}
 		else
@@ -1572,7 +1611,7 @@ public class Cache extends SimulationElement {
 		}
 		
 		if(writeEvent!=null && writePolicy==WritePolicy.WRITE_THROUGH) {
-			sendRequestToNextLevel(addr, RequestType.Cache_Write);
+			sendRequestToNextLevel(addr, RequestType.Cache_Write, -1); //TODO PC not set properly assuming lower level caches will not be hybrid
 		}
 		
 		processEventsInPendingList();
@@ -1631,7 +1670,7 @@ public class Cache extends SimulationElement {
 		}
 		
 		if(writeEvent!=null && writePolicy==WritePolicy.WRITE_THROUGH) {
-			sendRequestToNextLevel(addr, RequestType.Cache_Write);
+			sendRequestToNextLevel(addr, RequestType.Cache_Write, -1); //TODO PC not set properly assuming lower level caches will not be hybrid
 		}
 		
 		processEventsInPendingList();
@@ -1686,7 +1725,7 @@ public class Cache extends SimulationElement {
 			
 			switch(event.getRequestType()) {
 				case Cache_Write: {
-					sendRequestToNextLevel(event.getAddress(), RequestType.Cache_Write);
+					sendRequestToNextLevel(event.getAddress(), RequestType.Cache_Write, -1); //TODO PC not set properly assuming lower level caches are not hybrid
 					return;
 				}
 			}
@@ -1729,7 +1768,7 @@ public class Cache extends SimulationElement {
 				 AddressCarryingEvent evictEvent = mycoherence.evictedFromCoherentCache(evictedLine.getAddress(), this);
 				 mshr.addToMSHR(evictEvent);
 			} else if (evictedLine.isModified() && writePolicy == WritePolicy.WRITE_BACK) {
-				sendRequestToNextLevel(evictedLine.getAddress(), RequestType.Cache_Write);
+				sendRequestToNextLevel(evictedLine.getAddress(), RequestType.Cache_Write, evictedLine.getPC());
 			}
 			while(blockAddressesPrefetched.contains(getLineAddress(evictedLine.getAddress())))
 				blockAddressesPrefetched.remove(getLineAddress(evictedLine.getAddress()));
@@ -1810,7 +1849,7 @@ public class Cache extends SimulationElement {
 			mycoherence.writeHit(addr, this);
 			mshr.addToMSHR(event);
 		} else {
-			sendRequestToNextLevel(addr, RequestType.Cache_Write);
+			sendRequestToNextLevel(addr, RequestType.Cache_Write, -1); //TODO PC not set properly assuming hybrid cache will not be a coherent one
 		}		
 	}
 
@@ -1841,6 +1880,7 @@ public class Cache extends SimulationElement {
 				event.getEventQ(), 0, event.getProcessingElement(),
 				event.getRequestingElement(), returnType,
 				event.getAddress(), foundIn);
+		memResponseEvent.PC = event.PC;
 		
 		sendEvent(memResponseEvent);
 		noOfResponsesSent++;
@@ -1976,7 +2016,7 @@ public class Cache extends SimulationElement {
 		return cl;
 	}
 
-	public CacheLine fill(long addr, MESI stateToSet, int partitionIndex) // Returns a copy of the
+	public CacheLine fill(long addr, MESI stateToSet, int partitionIndex, long PCThatRequestedLine) // Returns a copy of the
 														// evicted line
 	{
 		//XXX (hybrid-cache) factor in criticality in the eviction policy
@@ -2032,7 +2072,8 @@ public class Cache extends SimulationElement {
 					int nextIdx = getNextIdx(startIdx, idx, partitionIndex);
 					CacheLine ll = this.lines[partitionIndex][nextIdx];
 					
-					if (((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.datalinePredictorTable.predict(getLineAddress(ll.getAddress())) == 0) 						{
+					if (isLineCritical(ll.getAddress(), ll.getPC()) == false)
+					{
 						if(mshr.isAddrInMSHR(ll.getAddress())==true) {
 							continue;
 						}
@@ -2097,6 +2138,9 @@ public class Cache extends SimulationElement {
 		fillLine.setState(stateToSet);
 		fillLine.setAddress(addr);
 		mark(fillLine, tag);
+//		if(this.isL1cache())
+//			System.out.println();
+		fillLine.setPC(PCThatRequestedLine);
 		
 		if(srammigrate)
 		{
@@ -2414,17 +2458,23 @@ class LineBuffer
 {
         int maxSize;
         ArrayList<Long> linesInCache;
+        ArrayList<Long> PCsThatRequestedTheLine;
 
         LineBuffer(int maxSize)
         {
                 this.maxSize = maxSize;
                 linesInCache = new ArrayList<Long>();
+                PCsThatRequestedTheLine = new ArrayList<Long>();
         }
 
-        void addToLineBuffer(long lineAddress)
+        void addToLineBuffer(long lineAddress, long PC)
         {
+            //TODO seems like the PC field is unused
                 if(linesInCache.contains(lineAddress) == false && linesInCache.size() < maxSize)
-                        linesInCache.add(lineAddress);
+                {
+                	linesInCache.add(lineAddress);
+                	PCsThatRequestedTheLine.add(PC);
+                }
         }
 
         void removeFromLineBuffer(long lineAddress)
@@ -2434,9 +2484,22 @@ class LineBuffer
                         if(linesInCache.get(i) == lineAddress)
                         {
                                 linesInCache.remove(i);
+                                PCsThatRequestedTheLine.remove(i);
                                 i--;
                         }
                 }
+        }
+
+        long get(long lineAddress)
+        {
+                for(int i = 0; i < linesInCache.size(); i++)
+                {
+                        if(linesInCache.get(i) == lineAddress)
+                        {
+                                return PCsThatRequestedTheLine.get(i);
+                        }
+                }
+                return -1;
         }
 
         boolean contains(long lineAddress)
@@ -2449,3 +2512,68 @@ class LineBuffer
                 return linesInCache.size() >= maxSize;
         }
 }
+
+/*class LineBuffer
+{
+        int maxSize;
+        ArrayList<CacheLine> linesInCache;
+
+        LineBuffer(int maxSize)
+        {
+                this.maxSize = maxSize;
+                linesInCache = new ArrayList<CacheLine>();
+        }
+
+        void addToLineBuffer(long lineAddress, long PC)
+        {
+            //TODO seems like the PC field is unused
+                if(linesInCache.contains(lineAddress) == false && linesInCache.size() < maxSize)
+                {
+                	CacheLine cl = new CacheLine(false);
+                	cl.setAddress(lineAddress << ArchitecturalComponent.getCore(0).getExecEngine().getCoreMemorySystem().getL1Cache().blockSizeBits);
+                	cl.setPC(PC);
+                	linesInCache.add(cl);
+                }                        
+        }
+
+        void removeFromLineBuffer(long lineAddress)
+        {
+                for(int i = 0; i < linesInCache.size(); i++)
+                {
+                        if(linesInCache.get(i).getAddress() == lineAddress << ArchitecturalComponent.getCore(0).getExecEngine().getCoreMemorySystem().getL1Cache().blockSizeBits)
+                        {
+                                linesInCache.remove(i);
+                                i--;
+                        }
+                }
+        }
+
+        boolean contains(long lineAddress)
+        {
+        	for(int i = 0; i < linesInCache.size(); i++)
+            {
+                    if(linesInCache.get(i).getAddress() == lineAddress << ArchitecturalComponent.getCore(0).getExecEngine().getCoreMemorySystem().getL1Cache().blockSizeBits)
+                    {
+                            return true;
+                    }
+            }
+        	return false;
+        }
+
+        CacheLine get(long lineAddress)
+        {
+        	for(int i = 0; i < linesInCache.size(); i++)
+            {
+                    if(linesInCache.get(i).getAddress() == lineAddress << ArchitecturalComponent.getCore(0).getExecEngine().getCoreMemorySystem().getL1Cache().blockSizeBits)
+                    {
+                            return linesInCache.get(i);
+                    }
+            }
+        	return null;
+        }
+
+        boolean isFull()
+        {
+                return linesInCache.size() >= maxSize;
+        }
+}*/

@@ -223,7 +223,7 @@ public class NucaCache extends Cache
 	}
 
 	public void fillAndSatisfyRequestsMigration(long addr, RequestType requestType) {
-		CacheLine evictedLine = this.fill(addr, MESI.SHARED, 0);
+		CacheLine evictedLine = this.fill(addr, MESI.SHARED, 0, -1); //TODO PC not set properly assuming hybrid cache will not be a NUCA one
 		handleEvictedLine(evictedLine);
 		if(requestType == RequestType.Migrate_Block)
 		{

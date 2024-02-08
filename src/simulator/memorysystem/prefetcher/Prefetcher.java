@@ -9,7 +9,7 @@ public abstract class Prefetcher {
 	int numberOfPrefetchesIssued;
 	int numberOfUsefulPrefetches;
 
-	public abstract void handleMissAtAddress(long addr);
+	public abstract void handleMissAtAddress(long addr, long PCThatCausedAccessThatInitiatedPrefetch);
 	
 	public int getNumberOfPrefetchesIssued() {
 		return numberOfPrefetchesIssued;

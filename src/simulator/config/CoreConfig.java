@@ -179,6 +179,7 @@ public class CoreConfig
     public boolean APMWriteBurstAware;
     public boolean CriticalityAware;
 	public GraphModel graphModel;
+	public String predictorTableIndex;
 	public int windowSize;
 	public ApportioningStrategy apportioningStrategy;
 	public CounterModel counterModel;
