@@ -4,9 +4,11 @@ public class PredictorTable {
 	
 	int table[];
 	int tablesize = 12288; //12288;
-	public PredictorTable()
+	public PredictorTable(int initialCounterValue)
 	{
 		table = new int[tablesize];
+		for(int i = 0; i < tablesize; i++)
+			table[i] = initialCounterValue;
 	}
 	
 	public void incrementCounter(long PC)

@@ -9,8 +9,8 @@ public class APM {
 	
 	public APM()
 	{
-		DBPT = new PredictorTable();
-		WBPT = new PredictorTable();
+		DBPT = new PredictorTable(0);
+		WBPT = new PredictorTable(1);
 		readPatternSimulator = new PatternSimulator(64, 12);
 		writePatternSimulator = new PatternSimulator(64, 4);
 	}
