@@ -769,8 +769,16 @@ public class XMLParser
                 //criticality parameters
 				Element criticalityElmnt = (Element)(coreElmnt.getElementsByTagName("Criticality")).item(0);
 				core.APMTrain = Boolean.parseBoolean(getImmediateString("APMTrain", criticalityElmnt));
+				core.APM2014 = Boolean.parseBoolean(getImmediateString("APM2014", criticalityElmnt));
 				core.APMDeadAware = Boolean.parseBoolean(getImmediateString("APMDeadAware", criticalityElmnt));
 				core.APMWriteBurstAware = Boolean.parseBoolean(getImmediateString("APMWriteBurstAware", criticalityElmnt));
+				core.DBPTCounter= Integer.parseInt(getImmediateString("DBPTCounter", criticalityElmnt));
+				core.WBPTCounter= Integer.parseInt(getImmediateString("WBPTCounter", criticalityElmnt));
+				core.PredictorTableSize=Integer.parseInt(getImmediateString("PredictorTableSize", criticalityElmnt));
+				core.RPSsize= Integer.parseInt(getImmediateString("RPSsize", criticalityElmnt));
+				core.RPSassociativity= Integer.parseInt(getImmediateString("RPSassociativity", criticalityElmnt));
+				core.WPSsize= Integer.parseInt(getImmediateString("WPSsize", criticalityElmnt));
+				core.WPSassociativity= Integer.parseInt(getImmediateString("WPSassociativity", criticalityElmnt));
 				core.CriticalityAware = Boolean.parseBoolean(getImmediateString("CriticalityAware", criticalityElmnt));
 				String graphModelString = getImmediateString("GraphModel", criticalityElmnt);
 				if(graphModelString.equalsIgnoreCase("Fields"))

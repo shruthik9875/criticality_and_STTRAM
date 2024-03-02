@@ -3,9 +3,11 @@ package memorysystem.APM;
 public class PredictorTable {
 	
 	int table[];
-	int tablesize = 12288; //12288;
-	public PredictorTable(int initialCounterValue)
+	//int tablesize = 12288; //12288;
+	int tablesize;
+	public PredictorTable(int initialCounterValue, int ptsize)
 	{
+		tablesize = ptsize;
 		table = new int[tablesize];
 		for(int i = 0; i < tablesize; i++)
 			table[i] = initialCounterValue;

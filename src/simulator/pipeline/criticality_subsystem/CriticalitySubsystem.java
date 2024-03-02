@@ -19,7 +19,8 @@ public class CriticalitySubsystem {
 	public CriticalitySubsystem(Core containingCore)
 	{
 		this.containingCore = containingCore;
-		APMsubsystem = new APM();
+		APMsubsystem = new APM(containingCore.getCoreConfig().DBPTCounter,containingCore.getCoreConfig().WBPTCounter,containingCore.getCoreConfig().PredictorTableSize, 
+		containingCore.getCoreConfig().RPSsize, containingCore.getCoreConfig().RPSassociativity, containingCore.getCoreConfig().WPSsize, containingCore.getCoreConfig().WPSassociativity);
 		this.graph = new Graph(containingCore.getCoreConfig().graphModel,
 					containingCore.getCoreConfig().windowSize,
 					containingCore);

@@ -154,7 +154,7 @@ public class Power4Prefetcher extends Prefetcher {
 		{
 			associatedCache.sendRequestToNextLevel(addr, RequestType.Cache_Read, PCThatCausedAccessThatInitiatedPrefetch);
 			numberOfPrefetchesIssued++;
-			associatedCache.blockAddressesPrefetched.add(associatedCache.getLineAddress(addr));
+			associatedCache.blockAddressesPrefetched.put(associatedCache.getLineAddress(addr),true);
 			if(ArchitecturalComponent.getCore(0).getCoreConfig().LogMemorySystemFunctioning==true)
 			{
 				String msg = "@prefetch issued"+"\t"+"line_addr-"+String.format("0x%016X",associatedCache.getLineAddress(addr))+"\t"+"req.byte-"+String.format("0x%016X",addr)+"\t"+"req.type-"+"prefetch"+"\t"+"time-"+GlobalClock.getCurrentTime()+"\t"+"other.details"+":"+"cache.level-"+ associatedCache+"\n";

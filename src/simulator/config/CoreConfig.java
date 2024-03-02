@@ -174,10 +174,18 @@ public class CoreConfig
 	public String outputCharacterisationResultsinFile;
 
 	//criticality
-    public boolean APMTrain;
-    public boolean APMDeadAware;
-    public boolean APMWriteBurstAware;
-    public boolean CriticalityAware;
+    	public boolean APMTrain;
+    	public boolean APM2014;
+    	public boolean APMDeadAware;
+    	public boolean APMWriteBurstAware;
+    	public  int DBPTCounter;
+    	public  int WBPTCounter;
+    	public  int PredictorTableSize;
+	public  int RPSsize;
+    	public  int RPSassociativity;
+	public  int WPSsize;
+    	public  int WPSassociativity;
+    	public boolean CriticalityAware;
 	public GraphModel graphModel;
 	public String predictorTableIndex;
 	public int windowSize;

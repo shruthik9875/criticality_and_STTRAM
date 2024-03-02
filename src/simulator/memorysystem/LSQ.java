@@ -439,7 +439,7 @@ public class LSQ extends SimulationElement
 
 		if(requestIssued == false)
 		{
-			event.addEventTime(1);
+			event.addEventTime(24);
 			event.setRequestType(RequestType.Attempt_L1_Issue);
 			event.getEventQ().addEvent(event);
 		}
@@ -535,7 +535,7 @@ committed
 
 				if(requestIssued == false)
 				{
-					event.addEventTime(1);
+					event.addEventTime(24);
 					event.getEventQ().addEvent(event);
 					break; //removals must be in-order : if u can't commit the operation at the head, u can't commit the ones that follow it
 				}

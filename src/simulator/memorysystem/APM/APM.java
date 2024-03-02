@@ -7,12 +7,12 @@ public class APM {
 	public PatternSimulator readPatternSimulator;
 	public PatternSimulator writePatternSimulator;
 	
-	public APM()
+	public APM(int dbpt, int wbpt, int ptsize, int RPSsize, int RPSassociativity, int WPSsize, int WPSassociativity)
 	{
-		DBPT = new PredictorTable(0);
-		WBPT = new PredictorTable(1);
-		readPatternSimulator = new PatternSimulator(64, 12);
-		writePatternSimulator = new PatternSimulator(64, 4);
+		DBPT = new PredictorTable(dbpt, ptsize);
+		WBPT = new PredictorTable(wbpt, ptsize);
+		readPatternSimulator = new PatternSimulator(RPSsize, RPSassociativity);
+		writePatternSimulator = new PatternSimulator(WPSsize, WPSassociativity);
 	}
 	
 	public void coreReadHit(long PC, long lineAddress)/* call for only core read */
