@@ -910,16 +910,22 @@ public class Cache extends SimulationElement {
 				} 
 				else 
 				{
-					if(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true)
+					//if(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true)
+					if(this.isL1cache() && requestType == RequestType.Cache_Write)	
 						sendRequestToNextLevel(addr, RequestType.Cache_Write, event.PC);
 					else
 						sendRequestToNextLevel(addr, RequestType.Cache_Read, event.PC);
 				}
 				
-				if(!(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true))
+				//if(!(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true))
+				if(!(this.isL1cache() && requestType == RequestType.Cache_Write))	
 					mshr.addToMSHR(event);
 				
-				if(this.myprefetcher != null && !(this.isL1cache() && numPartitions > 1))
+				//if(this.myprefetcher != null && !(this.isL1cache() && numPartitions > 1))
+				if(this.myprefetcher != null 
+					&& (!(numPartitions > 1) //not a hybrid cache
+					&& (this.isL1cache()  && requestType == RequestType.Cache_Read //read miss at L1
+						|| !this.isL1cache() )))//miss at L2 or Lower
 				{
 					this.myprefetcher.handleMissAtAddress(addr, event.PC);
 				}
