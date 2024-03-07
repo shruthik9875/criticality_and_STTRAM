@@ -878,7 +878,7 @@ public class Cache extends SimulationElement {
 				if(event.getRequestType() == RequestType.Cache_Write)
 					noOfWritesReceived--;
 				//misses[curPartition]--;
-				if(requestType==RequestType.Cache_Read)
+				if(requestType==RequestType.Cache_Read && containingMemSys.core.getCoreConfig().APM2014 == false )
 				{
 				if(this.myprefetcher != null && this.isL1cache() && numPartitions > 1)
 				{
@@ -910,20 +910,20 @@ public class Cache extends SimulationElement {
 				} 
 				else 
 				{
-					//if(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true)
+					
 					if(this.isL1cache() && requestType == RequestType.Cache_Write)	
 						sendRequestToNextLevel(addr, RequestType.Cache_Write, event.PC);
 					else
 						sendRequestToNextLevel(addr, RequestType.Cache_Read, event.PC);
 				}
 				
-				//if(!(this.isL1cache() && numPartitions == 2 && requestType == RequestType.Cache_Write && containingMemSys.core.getCoreConfig().APMTrain == true))
+				
 				if(!(this.isL1cache() && requestType == RequestType.Cache_Write))	
 					mshr.addToMSHR(event);
 				
-				//if(this.myprefetcher != null && !(this.isL1cache() && numPartitions > 1))
+				
 				if(this.myprefetcher != null 
-					&& (!(numPartitions > 1) //not a hybrid cache
+					&& ((!(numPartitions > 1)||(numPartitions > 1 && containingMemSys.core.getCoreConfig().APM2014 == true)) //not a hybrid cache
 					&& (this.isL1cache()  && requestType == RequestType.Cache_Read //read miss at L1
 						|| !this.isL1cache() )))//miss at L2 or Lower
 				{
@@ -1012,20 +1012,7 @@ public class Cache extends SimulationElement {
 				scheduleEventForPartition(migrationEvent);	
 			}
 		
-			//APM case
-			/*if(curPartition == 1 && (containingMemSys.core.getCoreConfig().APMWriteBurstAware == true // it write aware, then the line is write intensive
-							&& requestType == RequestType.Cache_Write
-							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC))
-		&& incomingWriteBuffer[0].isFull() == false)
-			{
-				p1p0Migration++;
-				st_sr_mig++;
-				updateStateOfCacheLine(addr, MESI.INVALID);
-				AddressCarryingEvent migrationEvent = new AddressCarryingEvent(getEventQueue(), 0, this, this, RequestType.Cache_Line_Migrate_Partition, addr, foundIn);
-				migrationEvent.partitionIndex = 0;
-				migrationEvent.PC = cl.getPC();
-				scheduleEventForPartition(migrationEvent);						
-			}*/
+			
 			if(
 				curPartition == 1 && incomingWriteBuffer[0].isFull() == false &&
 				//hybrid cache
@@ -1289,7 +1276,7 @@ public class Cache extends SimulationElement {
 					return 1; // not critical and not write intensive
 			}
 			else if(containingMemSys.core.getCoreConfig().APM2014 == false
-					&&containingMemSys.core.getCoreConfig().APMTrain == true
+					&& containingMemSys.core.getCoreConfig().APMTrain == true
 					&& containingMemSys.core.getCoreConfig().APMDeadAware == true
 					&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == true
 					&& containingMemSys.core.getCoreConfig().CriticalityAware == true)
@@ -1613,6 +1600,7 @@ public class Cache extends SimulationElement {
 //						|| containingMemSys.core.getCoreConfig().APMDeadAware == true)
 //					&&
 					(
+					(
 					
 						(
 							containingMemSys.core.getCoreConfig().CriticalityAware == true
@@ -1632,9 +1620,9 @@ public class Cache extends SimulationElement {
 						||
 						(
 							containingMemSys.core.getCoreConfig().CriticalityAware == false
-							//&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
+							&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
 						)
-					
+					)
 					&& // not dead block aware, or not a dead block
 					(
 						containingMemSys.core.getCoreConfig().APMDeadAware == false
