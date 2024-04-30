@@ -1014,33 +1014,35 @@ public class Cache extends SimulationElement {
 		
 			
 			if(
-				curPartition == 1 && incomingWriteBuffer[0].isFull() == false &&
-				//hybrid cache
+				curPartition == 1 && incomingWriteBuffer[0].isFull() == false
+				&&
 				(
-					containingMemSys.core.getCoreConfig().APM2014 == false &&
-					(
-					(
-						(
-							containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is critical
-							&& containingMemSys.core.getCoreConfig().MigrateOnHitP1toP0
-							&& isLineCritical(addr, cl.getPC()) == true
-							/*&& (containingMemSys.core.getCoreConfig().APMWriteBurstAware == false // it write aware, then the line is write intensive
-									|| (requestType == RequestType.Cache_Write
-										&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC)))*/
-						)
-						||
-						(
-							containingMemSys.core.getCoreConfig().APMWriteBurstAware == true // it write aware, then the line is write intensive
-							&& requestType == RequestType.Cache_Write
-							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC)
-						)
-					)
+					//not APM
+					containingMemSys.core.getCoreConfig().APM2014 == false
 					&&
-					// if dead block aware, then not a dead block
 					(
-						containingMemSys.core.getCoreConfig().APMDeadAware == false
-						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(event.PC) == false
-					)
+						(
+							(
+								containingMemSys.core.getCoreConfig().CriticalityAware == true // if criticality aware, then the line is critical
+								&& containingMemSys.core.getCoreConfig().MigrateOnHitP1toP0
+								&& isLineCritical(addr, cl.getPC()) == true
+								/*&& (containingMemSys.core.getCoreConfig().APMWriteBurstAware == false // it write aware, then the line is write intensive
+										|| (requestType == RequestType.Cache_Write
+											&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC)))*/
+							)
+							||
+							(
+								containingMemSys.core.getCoreConfig().APMWriteBurstAware == true // it write aware, then the line is write intensive
+								&& requestType == RequestType.Cache_Write
+								&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByPC(event.PC)
+							)
+						)
+						&&
+						// if dead block aware, then not a dead block
+						(
+							containingMemSys.core.getCoreConfig().APMDeadAware == false
+							|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByPC(event.PC) == false
+						)
 					)
 				)
 				||
@@ -1595,40 +1597,37 @@ public class Cache extends SimulationElement {
 			&&
 			(
 				(
-					containingMemSys.core.getCoreConfig().APM2014 == false &&
-//						(containingMemSys.core.getCoreConfig().CriticalityAware == true
-//						|| containingMemSys.core.getCoreConfig().APMDeadAware == true)
-//					&&
+					containingMemSys.core.getCoreConfig().APM2014 == false
+					&&
 					(
-					(
-					
-						(
-							containingMemSys.core.getCoreConfig().CriticalityAware == true
-							&& ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1
-							&&
+						(						
 							(
-								containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
-								|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByAddress(addr) == false
+								containingMemSys.core.getCoreConfig().CriticalityAware == true
+								&& ArchitecturalComponent.getCore(0).getCoreConfig().MigrateOnEvictionP0toP1
+								&&
+								(
+									containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
+									|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByAddress(addr) == false
+								)
+							)
+							||
+							(
+								containingMemSys.core.getCoreConfig().CriticalityAware == false
+								&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == true /*|| containingMemSys.core.getCoreConfig().CriticalityAware == false*/ /* APM does migrate write intensive lines from SRAM to STTRAM */
+								&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByAddress(addr) == false
+							)
+							||
+							(
+								containingMemSys.core.getCoreConfig().CriticalityAware == false
+								&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
 							)
 						)
-						||
+						&& // not dead block aware, or not a dead block
 						(
-							containingMemSys.core.getCoreConfig().CriticalityAware == false
-							&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == true /*|| containingMemSys.core.getCoreConfig().CriticalityAware == false*/ /* APM does migrate write intensive lines from SRAM to STTRAM */
-							&& ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isWriteBurstByAddress(addr) == false
-						)
-						||
-						(
-							containingMemSys.core.getCoreConfig().CriticalityAware == false
-							&& containingMemSys.core.getCoreConfig().APMWriteBurstAware == false
+							containingMemSys.core.getCoreConfig().APMDeadAware == false
+							|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByAddress(addr) == false
 						)
 					)
-					&& // not dead block aware, or not a dead block
-					(
-						containingMemSys.core.getCoreConfig().APMDeadAware == false
-						|| ((OutOrderExecutionEngine)containingMemSys.core.getExecEngine()).criticalitySubsystem.APMsubsystem.isLineDeadByAddress(addr) == false
-					)
-				)
 				)
 				||
 				(
